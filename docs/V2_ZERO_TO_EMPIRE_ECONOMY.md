@@ -2,6 +2,7 @@
 
 **Status:** Approved product direction; **proposed numeric economy / implementation draft** for review, not approved for merge or deployment.  
 **Date:** 2026-11-18  
+**Consolidation note (28 Nov 2026):** how the code implements this canon, what is still draft, and the open founder decisions are tracked in `docs/operation-consolidation/ECONOMIC_DECISION_REGISTER.md`. Nothing here is newly approved.  
 **Platform:** Telegram Mini App only  
 **Currency:** Non-transferable in-game G; no cash value, token, withdrawals, swaps or redemptions.
 
