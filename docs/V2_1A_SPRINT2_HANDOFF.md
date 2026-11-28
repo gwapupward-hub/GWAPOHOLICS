@@ -1,5 +1,7 @@
 # Build Your Empire — engineering and release handoff
 
+> **28 Nov 2026 update:** PRs #55, #57 and #58 are consolidated in draft PR #60 (`integration/v21-unified-empire`). Current status, open founder decisions and the next sprint are in `docs/operation-consolidation/` (`V2_1_COMPLETION_MATRIX.md`, `NEXT_SPRINT_HANDOFF.md`). This file remains the engineering contract for releases A–F.
+
 **19 November 2026 · Integration of PRs #53 and #54 · Invited-player acceptance pending.** The branch includes a gated path from qualification through opening, operations and reinvestment. The registry contains no approved purchasable business. The READY test deployment therefore cannot demonstrate the whole path with a real founder. Replays remain available under an enabled Origin policy. Virtual G has no cash value.
 
 ## Release status against the roadmap
