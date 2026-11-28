@@ -28,9 +28,9 @@ function mockTelegram(){
  }};
 }
 // `probeStatus` and `postStatus` simulate authentication failures; `enabled:false` simulates the flag being off.
-async function open(engine,{enabled=true,seed=SEED,cfg=config,probeStatus=200,postStatus=0,graduate=false}={}){
+async function open(engine,{enabled=true,seed=SEED,cfg=config,probeStatus=200,postStatus=0,graduate=false,viewport={width:390,height:844}}={}){
  const browser=await launch(engine);
- const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:2,reducedMotion:'reduce'});
  await context.addInitScript(mockTelegram);
  const store=createMemoryFounderStore({commandBudget:{limit:100000,windowSeconds:60}});
  if (graduate) {
@@ -223,9 +223,10 @@ for(const engine of ENGINES){
 
  t('first company: review terms, confirm supplier, recover a lost response and reopen the receipt',async()=>{
   const cfg={...config,businessSchemaEnabled:true,operationsSchemaEnabled:true,operatingPolicy:operationsFixture,starterOffer:{businessTypeId:'barbershop',version:1,name:'Barbershop',setupCostG:17,minimumOperatingReserveG:5}};
-  const {browser,page,store,posts,pageErrors}=await open(engine,{cfg,graduate:true});
+  // A 320 px phone is created at that size. Resizing a mobile-emulated page mid-boot changes Chromium's page scale
+  // and makes Playwright's layout-coordinate taps miss; a physical device does not resize during launch.
+  const {browser,page,store,posts,pageErrors}=await open(engine,{cfg,graduate:true,viewport:{width:320,height:640}});
   try{
-   await page.setViewportSize({width:320,height:640});
    await openFounderTab(page);
    await page.getByRole('button',{name:/review opening terms/i}).click();
    await page.getByRole('radio',{name:/reserve a delivery slot/i}).check();
