@@ -96,6 +96,23 @@ The following six requirements are part of **v2.1**, not a new numbered phase or
 
 **Offline-economy anti-inflation acceptance:** Simulate profitable/unprofitable/closed/underfunded businesses, absence durations past the cap, concurrent logins, rollback/retry and clock-boundary cases. Test that accumulated *gross* revenue and costs reconcile with the persistent ledger and that net G creation stays inside policy bounds across daily cohorts. Daily login must **not** be rewarded with unconditional minting, and multiple sessions must not affect elapsed-time rewards. If the system cannot prove bounded settlement, keep the offline earning flag disabled rather than introducing a competing idle-income subsystem.
 
+#### Story Mode roadmap addendum — From Nothing to Everything (founder concept approved November 28, 2026)
+
+Story Mode is an approved cross-cutting narrative layer within Operation Consolidation — V2.1 Unified Empire Build, not a ninth pillar or a second active numbered phase. It extends the existing cinematic Origin and founder-business experience with branching educational scenarios, recurring fictional NPCs, choice callbacks, relationship and skill progression, persistent checkpoints, a legacy journal, and accessible cinematic presentation (dialogue, fades, adaptive audio/haptics using existing settings, skip/reduced-motion). Empire Mode is the business sandbox; Underworld multiplayer remains future scope. Chapter titles and numeric progression are working proposals.
+
+**Open founder decision — entry and rewards:** Recommended hybrid: preserve the exact five existing Origin quests and full-run settlement as the prologue (The Come Up); after graduation offer Continue My Story, Build My Empire, and Replay Origin. Allow eligible players to move between campaign and sandbox with a single authenticated founder account and no reset. The additional narrative missions are optional, not part of the original five-quest score or a new qualification requirement. This routing model and any new G-earning policy are proposed pending explicit founder approval; do not implement or activate them on the basis of this addendum alone. Keep existing unlimited Origin replay and personal-best delta settlement unchanged. Proposed new story reward policy: bounded, versioned, server-verified first-completion entitlements, no duplicate credit on alternate branches or replay; separate reward namespace from Origin and operations; no double payment for business actions already settled by existing ledger. No reward amounts, caps, costs or XP thresholds approved here. G remains fictional, nontransferable and without cash value.
+
+| Build | Story Mode planning alignment (within existing v2.1 boundaries) |
+| --- | --- |
+| 2.1-A | Preserve Origin; define prologue completion, versioned chapter/scene IDs, founder checkpoints and mode navigation contract. |
+| 2.1-B | First Motion: narrate the approved first business and existing fictional NPC supplier/financing decision. |
+| 2.1-C | Under Pressure: narrate active operations and capped offline return report; use existing business receipts as outcome authority. |
+| 2.1-D | Prior-choice callback, reinvestment, insolvency and bounded comeback story; no new economic event engine. |
+| 2.1-E | Refine branching, NPC relationships, skills and optional educational content within approved scope; defer unsupported features. |
+| 2.1-F | Consolidated QA for continuity, checkpoint resume, accessibility, branch/replay behavior, reward idempotency, ledger reconciliation and future chapter extension seams. |
+
+Future campaign arcs (The Art of the Deal, Power Moves, The Legacy, advanced endings and New Game+ variants) remain subject to their corresponding phase authorization. No live Deal Room, player contracts, marketplace, corporate wars, live events, external GwapScore linking or token features are enabled. Prioritize a narrow playable story slice integrated into the existing engine; do not fork the economy or reset legacy testers. Manual/balance/device acceptance remains consolidated at end of v2.1. No merge, deployment, production database change or implementation of the unresolved routing/reward policy is authorized by this documentation update.
+
 #### Deferred post-v2.1 retention extensions (not active Build B/C/D work)
 
 The following are **candidate future experiences**, not authorized within v2.1 or executable now. They may be reconsidered **only after the v2.1 exit checklist and separate founder scope approval**; any phase mapping must respect the one-active-phase rule.
