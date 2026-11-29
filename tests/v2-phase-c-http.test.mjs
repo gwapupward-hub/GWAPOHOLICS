@@ -11,6 +11,9 @@ import { seedWithRegimes } from "./support/phase-b-suite.mjs";
 
 const SECRET = "h".repeat(48), NOW = 1_800_000_000_000, UID = "5300000001", SEED = seedWithRegimes([true, false, true, false, true]);
 const cookie = (uid, now = NOW) => issueSessionCookie(uid, { secret: SECRET, now }).split(";")[0];
+// Change a SIGNIFICANT signature character. The last base64url character of a 32-byte MAC carries two padding bits, so changing only it can
+// leave the decoded signature identical (about one run in sixteen), which would make a "forged" cookie valid.
+const tampered = (value) => { const dot = value.lastIndexOf("."); const at = dot + 1; return value.slice(0, at) + (value[at] === "A" ? "B" : "A") + value.slice(at + 1); };
 const req = (method, body, headers = {}) => Object.assign(Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]), {
   method, headers: { host: "app.example.test", origin: "https://app.example.test", "x-gwap-request": "1", "content-type": "application/json", cookie: cookie(UID), ...headers }
 });
@@ -28,7 +31,7 @@ const post = (body) => req("POST", { requestId: `http-${Math.random().toString(3
 
 test("market commands reach the service only with a valid session, origin and the exact key set", async () => {
   const config = phaseCConfig;
-  for (const headers of [{ cookie: undefined }, { cookie: "" }, { cookie: cookie(UID).replace(/.$/, (c) => (c === "A" ? "B" : "A")) }, { cookie: issueSessionCookie(UID, { secret: SECRET, now: NOW - 4_000_000 }).split(";")[0] }]) {
+  for (const headers of [{ cookie: undefined }, { cookie: "" }, { cookie: tampered(cookie(UID)) }, { cookie: issueSessionCookie(UID, { secret: SECRET, now: NOW - 4_000_000 }).split(";")[0] }]) {
     const store = spy(); const out = await call(req("POST", { command: "market_commit", requestId: "r1", policyVersion: 2 }, headers), { config, store });
     assert.equal(out.statusCode, 401); assert.equal(store.calls.length, 0);
   }
