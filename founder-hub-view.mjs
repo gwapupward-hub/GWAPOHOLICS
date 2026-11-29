@@ -131,6 +131,7 @@ export function originRunPage(state, quests) {
   return `<div class="fh-page page-enter"><div class="eyebrow with-line">ORIGIN RUN ${q.runNumber} <span>${done.size} / ${q.questIds.length} QUESTS</span></div>
     <div class="page-heading"><h1>YOUR<br><em>ORIGIN.</em></h1><p>Finish all five to verify your score. Capital is credited once, when the run is complete.</p></div>
     ${draftChip(state)}
+    ${progressionStrip(state.progression)}
     <div class="fh-score"><span>SCORE SO FAR</span><strong>${fmt(q.provisionalScoreG)}<small> / ${fmt(max)}</small></strong><em>Provisional until all five are done</em></div>
     <div class="case-list">${quests.map((entry) => {
       const row = q.completed.find((c) => c.caseId === entry.id);
