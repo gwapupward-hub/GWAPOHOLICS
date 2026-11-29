@@ -12,6 +12,7 @@ import { policy as SW } from "../../server/v2/phase-c-economics.mjs";
 import { xpThreshold } from "../../server/v2-xp-policy.mjs";
 import { QUEST_IDS, bestPath, harness } from "./origin-play.mjs";
 import { seedWithRegimes } from "./phase-b-suite.mjs";
+import { config as draftConfig } from "./founder-suite.mjs";
 import { H, level, phaseCConfig, phaseCEnv, pickerForScore, rollsFor } from "./phase-c-suite.mjs";
 
 export const phaseDEnv = Object.freeze({ ...phaseCEnv, GWAP_V2_XP_SCHEMA: "1", GWAP_V2_PHASE_D_TEST_ONLY: "isolated-local-test-only" });
@@ -169,6 +170,22 @@ export function definePhaseDSuite(label, factory) {
     }
   });
 
+  t("graduation pays its 400 XP even when the verified Origin score is 0 G, and quest XP does not depend on the quest band", async (env) => {
+    const f = await founder(env, { balance: 0 });                             // five completed quests, verified score 0 G: no credit, still graduated
+    const snap = await snapshot(env, f.uid);
+    assert.equal(snap.capital.balanceG, 0);
+    assert.equal(snap.origin.graduation.status, "graduated");
+    assert.equal((await env.counts()).ledger, 0, "no capital was credited");
+    assert.deepEqual([snap.progression.totalXp, snap.progression.level], [775, 5]);
+    assert.deepEqual((await env.xpRows(f.uid)).map((r) => r.amount), [75, 75, 75, 75, 75, 400]);
+    // Level 5 without capital still cannot open: the opening needs every prerequisite, not XP alone
+    assert.equal(snap.progression.businessEligibility.status, "locked");
+    assert.deepEqual(snap.progression.businessEligibility.requirements.map((r) => r.met), [true, true, false]);
+    await reject("insufficient_capital", () => cmd(env, f.uid, "business_open", OPEN, f.now));
+    assert.equal(await total(env, f.uid), 775);
+    await env.assertReconciled();
+  });
+
   // ------------------------------------------------------------------ authoritative level provider
   t("the level comes only from the journal: injected providers are ignored, a graduate without XP cannot open, nothing shortcuts graduation", async (env) => {
     // graduated BEFORE the journal existed (Phase C configuration): no XP, whatever a caller injects
@@ -309,6 +326,24 @@ export function definePhaseDSuite(label, factory) {
     const after = await env.historicalRows(g.uid);
     for (const row of before) assert.ok(after.includes(row), "every historical row is byte-identical");
     assert.deepEqual(await env.pendingEntitlements(g.uid), pendingBefore, "the entitlements remain pending for the founder's decision");
+    await env.assertReconciled();
+  });
+
+  t("replays across Origin policy versions never pay: first completion is by founder and quest, not by policy", async (env) => {
+    const uid = nextUid();
+    const old = harness({ store: env.store, config: draftConfig, telegramUserId: uid, seed: 7, startAt: START });       // the unapproved draft policy of the first sprint
+    await old.playRun(bestPath); await old.send("enter_hub");
+    assert.equal(await total(env, uid), 0);
+    const before = await env.historicalRows(uid);
+    const pending = await env.pendingEntitlements(uid);
+    assert.deepEqual(pending, ["quest:brand-backlash", "quest:founder-runway", "quest:inflation-trap", "quest:streaming-pivot", "quest:supply-shock", "v1:graduated"]);
+    // the same founder now replays under the normalised policy with the journal on: nothing is a first completion
+    const now = harness({ store: env.store, config: phaseDConfig, telegramUserId: uid, seed: SEED, startAt: old.now + 1000 });
+    await now.playRun(bestPath);
+    assert.equal(await total(env, uid), 0);
+    assert.deepEqual(await env.pendingEntitlements(uid), pending);
+    for (const row of before) assert.ok((await env.historicalRows(uid)).includes(row));
+    await reject("level_required", () => cmd(env, uid, "business_open", OPEN, now.now + 1000));
     await env.assertReconciled();
   });
 

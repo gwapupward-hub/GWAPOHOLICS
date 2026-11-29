@@ -11,6 +11,9 @@ import { buildProgressionView } from "../server/v2/progression-view.mjs";
 import { XP_LEVEL_CAP, levelFromXp, xpThreshold } from "../server/v2-xp-policy.mjs";
 import { phaseCEnv } from "./support/phase-c-suite.mjs";
 import { phaseDConfig, phaseDEnv } from "./support/phase-d-suite.mjs";
+import { createMemoryFounderStore } from "./support/memory-founder-store.mjs";
+import { bestPath } from "./support/origin-play.mjs";
+import { seedWithRegimes } from "./support/phase-b-suite.mjs";
 
 const ON = "isolated-local-test-only";
 
@@ -160,4 +163,35 @@ test("without a session the journal is unreachable, and a hosted configuration s
   const hostedStore = spy(), hosted = res();
   await handleFounder(Object.assign(req({}), { method: "GET" }), hosted, { config: loadV2Config({}), sessionSecret: SECRET, now: NOW, store: hostedStore });
   assert.equal(hosted.statusCode, 404); assert.equal(hostedStore.calls.length, 0);
+});
+
+test("over HTTP an authenticated session earns the journal's XP once, and a forged, expired or foreign session earns nothing", async () => {
+  const SEED = seedWithRegimes([true, false, true, false, true]);
+  const store = createMemoryFounderStore({ commandBudget: { limit: 100000, windowSeconds: 60 } });
+  const tampered = (value) => { const at = value.lastIndexOf(".") + 1; return value.slice(0, at) + (value[at] === "A" ? "B" : "A") + value.slice(at + 1); };
+  const post = (body, headers = {}, at = NOW) => ({ r: req({ requestId: "h-" + Math.random().toString(36).slice(2, 10), ...body }, headers), at });
+  const send = async (body, headers = {}, at = NOW) => {
+    const { r } = post(body, headers), out = res();
+    await handleFounder(r, out, { config: phaseDConfig, sessionSecret: SECRET, now: at, store, newSeed: () => SEED });
+    return out;
+  };
+  assert.equal((await send({ command: "origin_start_run" })).statusCode, 200);
+  assert.equal((await send({ command: "origin_start_quest", caseId: "streaming-pivot" })).statusCode, 200);
+  const path = bestPath("streaming-pivot", SEED);
+  // none of these may reach the service, let alone award anything
+  for (const headers of [{ cookie: tampered(cookie(UID)) }, { cookie: issueSessionCookie(UID, { secret: SECRET, now: NOW - 4_000_000 }).split(";")[0] }, { cookie: issueSessionCookie(UID, { secret: "z".repeat(48), now: NOW }).split(";")[0] }, { origin: "https://evil.example" }, { "x-gwap-request": "0" }]) {
+    const out = await send({ command: "origin_choose", caseId: "streaming-pivot", choiceId: path[0] }, headers);
+    assert.ok([401, 403].includes(out.statusCode), `${JSON.stringify(Object.keys(headers))} ${out.statusCode}`);
+  }
+  assert.equal(store.db.quests.length, 0); assert.equal(store.db.xp.size, 0);
+  let out;
+  for (const choiceId of path) out = await send({ command: "origin_choose", caseId: "streaming-pivot", choiceId });
+  assert.equal(out.statusCode, 200);
+  assert.deepEqual([out.json.founder.progression.totalXp, out.json.founder.progression.level], [75, 1]);
+  // a different founder's session sees only its own (empty) journal
+  const other = res();
+  const readOnly = Object.assign(Readable.from([]), { method: "GET", headers: { host: "app.example.test", origin: "https://app.example.test", "x-gwap-request": "1", cookie: cookie("5400000002") } });
+  await handleFounder(readOnly, other, { config: phaseDConfig, sessionSecret: SECRET, now: NOW, store });
+  assert.ok(other.statusCode === 200 && !other.json.founder.progression, "an unenrolled identity has no journal to read");
+  assert.equal([...store.db.xp.values()].flat().length, 1);
 });
