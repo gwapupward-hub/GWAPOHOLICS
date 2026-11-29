@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createPostgresFounderStore } from "../../server/v2/postgres-founder-store.mjs";
 import { executeFounderCommand } from "../../server/v2/founder-service.mjs";
-import { applyManifest, assertRehearsalTarget, buildManifest, manifestDigest, redactedSummary, REHEARSAL_ACK, RehearsalRefused } from "../../scripts/xp-reconciliation-rehearsal.mjs";
+import { applyManifest, assertDisposableServer, assertRehearsalTarget, buildManifest, manifestDigest, redactedSummary, REHEARSAL_ACK, RehearsalRefused } from "../../scripts/xp-reconciliation-rehearsal.mjs";
 import { phaseDConfig } from "../support/phase-d-suite.mjs";
 import { phaseCConfig, level, rollsFor, pickerForScore } from "../support/phase-c-suite.mjs";
 import { bestPath, worstPath, harness, QUEST_IDS } from "../support/origin-play.mjs";
@@ -214,6 +214,18 @@ for (const [name, issue, damage] of damageCases) {
     assert.equal(await env.xp(clean.uid), cleanXp);
   });
 }
+
+dbTest("the server-side gate refuses a database whose real name is not a rehearsal copy, whatever the URL said", async (env) => {
+  const c = await env.pool.connect();
+  try { await assertDisposableServer(c); } finally { c.release(); }   // the scratch database passes
+  const other = new Pool({ connectionString: database, max: 1 });     // the shared CI database (gwapoholics_ci) does not
+  try {
+    const c2 = await other.connect();
+    try { await assert.rejects(() => assertDisposableServer(c2), (e) => e instanceof RehearsalRefused && e.code === "database_name_refused"); } finally { c2.release(); }
+    const m = await env.manifest();
+    await assert.rejects(() => applyManifest(other, { manifest: m, approvedDigest: m.digest }), (e) => e.code === "database_name_refused");
+  } finally { await other.end(); }
+});
 
 // ---------------------------------------------------------------------------------------------------- apply rehearsal
 dbTest("apply: manifest-bound, all-or-nothing, through the journal's own guards; capital and legacy byte-identical; idempotent rerun", async (env) => {

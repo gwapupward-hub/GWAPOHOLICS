@@ -56,6 +56,16 @@ export function assertRehearsalTarget({ env = process.env, connectionString }) {
   return name;
 }
 
+/**
+ * Server-side second gate, because a loopback URL can be a tunnel: the server itself must not look hosted (no Neon
+ * settings) and the database it actually serves must pass the same name rule as the URL.
+ */
+export async function assertDisposableServer(client) {
+  const { rows: [r] } = await client.query("SELECT current_database() AS name, (SELECT count(*) FROM pg_settings WHERE name LIKE 'neon.%') AS hosted");
+  if (Number(r.hosted) > 0) refuse("hosted_server_refused", "The server exposes hosted (Neon) settings");
+  if (!DATABASE_NAME.test(r.name)) refuse("database_name_refused", "The connected database is not a rehearsal or restore copy");
+}
+
 let dryRunText;
 async function dryRunStatement() {
   dryRunText ??= (async () => {
@@ -122,6 +132,7 @@ export async function applyManifest(pool, { manifest, approvedDigest, hooks = {}
   validateAwards(manifest);
   const client = await pool.connect();
   try {
+    await assertDisposableServer(client);
     await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
     await client.query("SET LOCAL lock_timeout = '15s'");
     const uids = (await client.query(`SELECT a.telegram_user_id::text AS uid FROM public.v2_founder_telegram_accounts a
@@ -191,6 +202,7 @@ async function main(argv) {
       const client = await pool.connect();
       let manifest;
       try {
+        await assertDisposableServer(client);
         await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
         manifest = await buildManifest(client);
         await client.query("COMMIT");
