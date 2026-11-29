@@ -36,7 +36,7 @@ export function buildProgressionView({ progression, graduated, balanceG, hasBusi
   ];
   return {
     contract: 1, available: true, policyVersion: progression.policyVersion,
-    totalXp: progression.totalXp, level: progression.level, rank: progression.rank, levelCap: 30,
+    totalXp: progression.totalXp, level: progression.level, rank: progression.rank ?? "Unranked", levelCap: 30,
     nextLevelXp: progression.nextLevelXp, xpToNext: progression.xpToNext, progressPercent: progression.progressPercent,
     accomplishments,
     businessEligibility: { status: hasBusiness ? "open" : requirements.every((r) => r.met) ? "eligible" : "locked", requirements },

@@ -230,6 +230,14 @@ dbTest("the XP reconciliation view detects out-of-band damage, and pending entit
   } finally { client.release(); }
   await env.assertReconciled();
   assert.equal((await env.pool.query("SELECT count(*)::int AS n FROM v2_xp_pending_entitlements WHERE founder_id = $1", [bid])).rows[0].n, 6, "informational rows are not defects");
+  // the owner's read-only audit reports aggregates only: no identifier of any kind, and it writes nothing
+  const before = await env.counts();
+  const [, pending, totals] = await env.pool.query(await scriptText("audit-xp-entitlements.sql"));
+  assert.deepEqual(pending.rows.map((r) => [r.award_key, r.founders_pending, r.xp_if_ratified]),
+    [["quest:brand-backlash", 1, 75], ["quest:founder-runway", 1, 75], ["quest:inflation-trap", 1, 75], ["quest:streaming-pivot", 1, 75], ["quest:supply-shock", 1, 75], ["v1:graduated", 1, 400]]);
+  assert.deepEqual(totals.rows, [{ journal_defects: 0, founders_with_xp: 1, xp_issued: 1075, founders_with_pending: 1 }]);
+  assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-/i.test(JSON.stringify([pending.rows, totals.rows])), "no identifier in the audit output");
+  assert.deepEqual(await env.counts(), before, "the audit changed nothing");
 });
 
 dbTest("migration 006 is additive and re-runnable, refuses rollback over history, and rolls back cleanly when empty", async (env) => {

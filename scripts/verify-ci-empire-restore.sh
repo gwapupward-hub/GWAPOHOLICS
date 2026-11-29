@@ -25,7 +25,11 @@ pg pg_restore --use-list=/tmp/empire-restore.list --single-transaction --exit-on
 for script in verify-restored-backup.sql verify-founder-schema.sql; do
   docker cp "scripts/$script" "$CI_POSTGRES_CONTAINER:/tmp/$script"
 done
-pg env PGOPTIONS='-c gwap.require_operations_schema=yes' psql -X -qAt -F '|' -v ON_ERROR_STOP=1 \
+# The restored database must carry every schema generation the source was declared to have (never silently fewer).
+options='-c gwap.require_operations_schema=yes'
+if [ "$generation" -ge 5 ]; then options="$options -c gwap.require_market_schema=yes"; fi
+if [ "$generation" -ge 6 ]; then options="$options -c gwap.require_xp_schema=yes"; fi
+pg env PGOPTIONS="$options" psql -X -qAt -F '|' -v ON_ERROR_STOP=1 \
   -d "$restore_db" -f /tmp/verify-restored-backup.sql | tee "$local_counts/reconciliation"
 # The legacy verifier prints its four structural checks and five discrepancy counts.
 grep -Fxq 't|t|t|t' "$local_counts/reconciliation"
