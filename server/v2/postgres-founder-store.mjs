@@ -148,6 +148,59 @@ export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGE
               [r.transactionId,founderId,businessId,r.cycleNumber,r.policyVersion,r.choiceId,r.supplier,r.unitsSold,r.unitPriceG,
                r.costG,r.revenueG,r.balanceBeforeG,r.balanceAfterG,r.xp,r.settledAt,r.nextAt]);
           },
+          // --- Operation Capital Phase C (migration 005). Every query is bounded by an indexed primary key. ---
+          async getMarketState(founderId, businessId) {
+            const open = await q(`SELECT c.opportunity_number, c.policy_version, c.market, c.forecast, ${MS("c.committed_at", "committed")}
+                FROM v2_market_commitments c
+               WHERE c.business_id = $1 AND c.founder_id = $2
+                 AND NOT EXISTS (SELECT 1 FROM v2_opportunity_resolutions r WHERE r.business_id = c.business_id AND r.opportunity_number = c.opportunity_number)
+               ORDER BY c.opportunity_number DESC LIMIT 2`, [businessId, founderId]);
+            const last = await q("SELECT COALESCE(max(opportunity_number), 0) AS n FROM v2_market_commitments WHERE business_id = $1", [businessId]);
+            const resolved = await q(`SELECT ${MS("max(resolved_at)", "at")} FROM v2_opportunity_resolutions WHERE business_id = $1`, [businessId]);
+            const cycles = await q(`SELECT cycle_number, ${MS("settled_at", "settled")} FROM v2_operating_cycles
+               WHERE business_id = $1 ORDER BY cycle_number DESC LIMIT 2`, [businessId]);
+            const profit = await q("SELECT EXISTS (SELECT 1 FROM v2_operating_cycles WHERE business_id = $1 AND revenue_g > cost_g) AS ever", [businessId]);
+            const settled = cycles.rows.map((r) => num(r.settled));
+            const row = open.rows[0];
+            return {
+              open: row ? { founderId, businessId, number: row.opportunity_number, version: row.policy_version, market: row.market,
+                forecast: row.forecast, committedAt: num(row.committed) } : null,
+              openCount: open.rowCount,
+              lastNumber: Number(last.rows[0].n),
+              lastResolvedAt: [num(resolved.rows[0].at), settled[0] ?? null].reduce((a, b) => (a === null ? b : b === null ? a : Math.max(a, b)), null),
+              lastOperatedAts: settled,
+              lastCycleNumber: cycles.rows[0]?.cycle_number ?? 0,
+              everProfitable: profit.rows[0].ever
+            };
+          },
+          async insertMarketCommitment({ founderId, businessId, number, version, market, forecast, committedAt }) {
+            await q(`INSERT INTO v2_market_commitments (business_id, founder_id, opportunity_number, policy_version, market, forecast, committed_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, ${TS(7)})`, [businessId, founderId, number, version, market, forecast, committedAt]);
+          },
+          async insertOpportunityResolution({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId, resolvedAt, nextAt }) {
+            await q(`INSERT INTO v2_opportunity_resolutions (business_id, founder_id, opportunity_number, policy_version, kind, choice_id,
+                       operating_transaction_id, resolved_at, next_at) VALUES ($1, $2, $3, $4, $5, $6, $7, ${TS(8)}, ${TS(9)})`,
+              [businessId, founderId, number, version, kind, choiceId, operatingTransactionId ?? null, resolvedAt, nextAt]);
+          },
+          async listOpportunityHistory(founderId, businessId, limit) {
+            const r = await q(`SELECT r.opportunity_number, r.kind, r.choice_id, r.operating_transaction_id, ${MS("r.resolved_at", "resolved")},
+                  c.market, c.forecast, o.supplier, o.units_sold, o.unit_price_g, o.cost_g, o.revenue_g, o.balance_before_g, o.balance_after_g
+                FROM v2_opportunity_resolutions r
+                JOIN v2_market_commitments c ON c.business_id = r.business_id AND c.opportunity_number = r.opportunity_number
+                LEFT JOIN v2_operating_cycles o ON o.transaction_id = r.operating_transaction_id
+               WHERE r.business_id = $1 AND r.founder_id = $2 ORDER BY r.opportunity_number DESC LIMIT $3`, [businessId, founderId, limit]);
+            return r.rows.map((x) => ({
+              opportunityNumber: x.opportunity_number, kind: x.kind, choiceId: x.choice_id, transactionId: x.operating_transaction_id,
+              resolvedAt: num(x.resolved), market: x.market, forecast: x.forecast, supplier: x.supplier ?? null,
+              unitsSold: num(x.units_sold), unitPriceG: num(x.unit_price_g), costG: num(x.cost_g), revenueG: num(x.revenue_g),
+              balanceBeforeG: num(x.balance_before_g), balanceAfterG: num(x.balance_after_g)
+            }));
+          },
+          async recordMilestoneEvidence({ founderId, businessId, kind, awardKey, openingTransactionId, cycleTransactionId, policyReference, occurredAt }) {
+            await q(`INSERT INTO v2_milestone_evidence (founder_id, business_id, kind, award_key, opening_transaction_id, cycle_transaction_id, policy_reference, occurred_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, ${TS(8)})`,
+              [founderId, businessId, kind, awardKey, openingTransactionId ?? null, cycleTransactionId ?? null, policyReference, occurredAt]);
+          },
           async getOpenRun(founderId) {
             const r = await q(
               `SELECT origin_run_id, run_number, policy_version, seed, draft, ${MS("started_at", "started")}

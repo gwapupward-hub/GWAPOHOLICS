@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { FounderError, applyChoice, finishQuest, generateRunSeed, isChainComplete, startQuest } from "./origin-engine.mjs";
 import { computeCredit, scoreBand, scoreRun, questScoreBand, policyForStoredRun } from "./origin-policy.mjs";
 import { assertOriginEntitlement, REGIME_POLICY_VERSION } from "./origin-regime-policy.mjs";
@@ -9,6 +9,8 @@ import { classifyCapital, entryCapitalThresholdG, SUPPLIER_DECISION } from "./bu
 import { GOAL_LADDER_VERSION, GOAL_DEFINITIONS } from "./goals.mjs";
 
 import { operatingPolicyFor, settleCycle } from "./operations.mjs";
+import { policy as SW, openingDecision, opportunityGate, commitOpportunity, settleOpportunity, milestoneIntent } from "./phase-c-economics.mjs";
+import { gateInput } from "./market-view.mjs";
 
 export { FounderError };
 
@@ -25,7 +27,7 @@ export { FounderError };
  */
 export const SESSION_GAP_MS = 30 * 60 * 1000;
 const PRESENCE_WRITE_INTERVAL_MS = 60 * 1000;
-export const COMMANDS = Object.freeze(["snapshot", "origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest"]);
+export const COMMANDS = Object.freeze(["snapshot", "origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve"]);
 
 function requireIdentity(userId) {
   if (!/^[1-9][0-9]{0,18}$/.test(String(userId || ""))) throw new FounderError("identity_required", "Valid Telegram identity required", 401);
@@ -72,8 +74,54 @@ async function loadBundle(ctx) {
   const latest = await tx.getLatestRun(founder.founderId);
   const settlements = await tx.listSettlements(founder.founderId, 10);
   const business = ctx.config.businessSchemaEnabled && founder.enteredV2At ? await tx.getBusiness(founder.founderId) : null;
-  const operations = business && ctx.config.operationsSchemaEnabled ? await tx.getOperations(founder.founderId) : null;
-  return { founder, qualification, capital, latest, settlements, business, operations };
+  const streetwear = isStreetwear(business);
+  // The legacy operations journal and the Streetwear market never share a panel.
+  const operations = business && !streetwear && ctx.config.operationsSchemaEnabled ? await tx.getOperations(founder.founderId) : null;
+  let market = null;
+  if (ctx.config.phaseC?.enabled && founder.enteredV2At) {
+    market = { now: ctx.now, state: null, history: [], levelMet: null };
+    if (streetwear) {
+      market.state = await tx.getMarketState(founder.founderId, business.businessId);
+      market.history = await tx.listOpportunityHistory(founder.founderId, business.businessId, 10);
+    } else if (!business) market.levelMet = await readLevel(ctx).then((level) => (level === null ? null : level >= SW.minimumLevel));
+  }
+  return { founder, qualification, capital, latest, settlements, business, operations, market };
+}
+
+const isStreetwear = (business) => Boolean(business && business.businessTypeId === SW.businessTypeId && business.version === SW.templateVersion);
+
+/** The authoritative level comes from a server-owned provider (Phase D). Missing, throwing or non-integer = unknown. */
+async function readLevel(ctx) {
+  if (typeof ctx.levelProvider !== "function") return null;
+  try {
+    const level = await ctx.levelProvider({ tx: ctx.tx, founderId: ctx.founder.founderId, now: ctx.now });
+    return Number.isSafeInteger(level) ? level : null;
+  } catch { return null; }
+}
+
+const PHASE_C_ERRORS = Object.freeze({
+  origin_required: ["not_graduated", "Complete all five Origin quests first", 409],
+  level_required: ["level_required", "Reach the required founder level first", 409],
+  already_open_or_unknown: ["already_open", "Your first business is already open", 409],
+  insufficient_capital: ["insufficient_capital", "Insufficient capital for this action", 409],
+  invalid_supplier: ["invalid_supplier_choice", "Choose a supplier schedule", 400],
+  cycle_wait: ["cycle_wait", "The next opportunity is not open yet", 409],
+  rolling_limit: ["rolling_limit", "Two operations are already complete in the last 24 hours", 409],
+  cycle_changed: ["cycle_changed", "This opportunity has changed. Review the latest one", 409],
+  invalid_choice: ["invalid_choice", "That decision is not available", 409],
+  business_terms_mismatch: ["market_unavailable", "Market operations are unavailable", 409],
+  invalid_server_time: ["invalid_request", "Invalid server time", 400],
+  invalid_history: ["market_review_required", "Market history requires review", 409],
+  history_unavailable: ["market_review_required", "Market history requires review", 409],
+  invalid_commitment: ["market_review_required", "Market history requires review", 409],
+  invalid_capital: ["market_review_required", "Market history requires review", 409],
+  invalid_server_entropy: ["market_review_required", "Market history requires review", 409]
+});
+/** Pure-domain rejections become typed, client-safe errors; anything unexpected stays an internal error. */
+function phaseCError(error) {
+  if (error instanceof FounderError) return error;
+  const row = Object.hasOwn(PHASE_C_ERRORS, error?.code) ? PHASE_C_ERRORS[error.code] : null;
+  return row ? new FounderError(row[0], row[1], row[2]) : error;
 }
 
 function capitalStatusOf(config, balanceG) {
@@ -239,6 +287,7 @@ async function enterHubCommand(ctx) {
 }
 
 async function openFirstBusiness(ctx, businessTypeId, templateVersion, choiceId) {
+  if (businessTypeId === SW.businessTypeId && templateVersion === SW.templateVersion) return openStreetwear(ctx, choiceId);
   const offer = ctx.config.starterOffer;
   if (!ctx.config.businessSchemaEnabled || !offer || offer.businessTypeId !== businessTypeId || offer.version !== templateVersion)
     throw new FounderError("offer_unavailable", "The opening terms are unavailable. Refresh your business offer.", 409);
@@ -280,8 +329,116 @@ async function manageBusiness(ctx, command, choiceId, cycleNumber, policyVersion
   if (receipt.netG < 0) await emit(ctx, "first_operating_loss", { properties: {} });
 }
 
+
+/**
+ * OC-A-001 D3. Graduation, level, ownership and capital are all checked inside this founder transaction BEFORE the
+ * debit; the store repeats the capital check atomically with the debit itself. No XP is issued.
+ */
+async function openStreetwear(ctx, supplier) {
+  const { tx, founder, config, now } = ctx;
+  if (!config.phaseC?.enabled || !config.businessSchemaEnabled)
+    throw new FounderError("offer_unavailable", "The opening terms are unavailable. Refresh your business offer.", 409);
+  if (!founder.enteredV2At) throw new FounderError("hub_required", "Enter the Founder Hub first", 409);
+  const qualification = await tx.getQualification(founder.founderId);
+  const existing = await tx.getBusiness(founder.founderId);
+  const capital = await tx.getCapital(founder.founderId);
+  const level = await readLevel(ctx);
+  let decision;
+  try {
+    decision = openingDecision({ graduated: Boolean(qualification.graduatedAt), level, balanceG: capital.balanceG, existingBusiness: Boolean(existing), supplier });
+  } catch (error) { throw phaseCError(error); }
+  const businessId = randomUUID(), transactionId = randomUUID();
+  await tx.openFirstBusiness({
+    founderId: founder.founderId, businessId, transactionId, now,
+    offer: { businessTypeId: decision.businessTypeId, version: decision.templateVersion, setupCostG: decision.setupCostG, minimumOperatingReserveG: decision.reserveG },
+    decision: { id: randomUUID(), version: SUPPLIER_DECISION.version, choiceId: supplier }
+  });
+  const intent = milestoneIntent({ founderId: founder.founderId, businessId, kind: "v2_first_business_opened", sourceId: transactionId });
+  await tx.recordMilestoneEvidence({
+    founderId: founder.founderId, businessId, kind: intent.kind, awardKey: intent.awardKey, openingTransactionId: transactionId,
+    cycleTransactionId: null, policyReference: intent.policyReference, occurredAt: now
+  });
+  await emit(ctx, "first_company_opened", { properties: {}, sourceId: businessId });
+}
+
+async function requireStreetwear(ctx) {
+  if (!ctx.config.phaseC?.enabled || !ctx.founder.enteredV2At) throw new FounderError("market_unavailable", "Market operations are unavailable", 409);
+  const business = await ctx.tx.getBusiness(ctx.founder.founderId);
+  if (!isStreetwear(business)) throw new FounderError("market_unavailable", "Market operations are unavailable", 409);
+  const state = await ctx.tx.getMarketState(ctx.founder.founderId, business.businessId);
+  let gate;
+  try { gate = gateInput(state); } catch (error) { throw phaseCError(error); }
+  return { business, state, gate };
+}
+
+/** Commits the next market once, server-side. A retry or refresh returns the same commitment and never rerolls it. */
+async function marketCommit(ctx, policyVersion, marketRolls) {
+  const { tx, founder, now } = ctx;
+  const { business, state, gate } = await requireStreetwear(ctx);
+  if (policyVersion !== SW.version) throw new FounderError("cycle_changed", "This opportunity has changed. Review the latest one", 409);
+  if (state.open) return;
+  const rolls = marketRolls ? await marketRolls() : [randomInt(100), randomInt(100)];
+  let commitment;
+  try {
+    commitment = commitOpportunity({ founderId: founder.founderId, businessId: business.businessId, gate, existing: null, now, marketRoll: rolls?.[0], forecastRoll: rolls?.[1] });
+  } catch (error) { throw phaseCError(error); }
+  await tx.insertMarketCommitment({
+    founderId: founder.founderId, businessId: business.businessId, number: commitment.number, version: commitment.version,
+    market: commitment.market, forecast: commitment.forecast, committedAt: now
+  });
+}
+
+/**
+ * Resolves the single open opportunity: pause, or operate with one of the three approved plans. Capital, the
+ * operating receipt, the immutable resolution and any milestone evidence commit together or not at all.
+ */
+async function marketResolve(ctx, choiceId, opportunityNumber, policyVersion) {
+  const { tx, founder, now } = ctx;
+  const { business, state, gate } = await requireStreetwear(ctx);
+  if (!state.open || policyVersion !== SW.version || opportunityNumber !== state.open.number)
+    throw new FounderError("cycle_changed", "This opportunity has changed. Review the latest one", 409);
+  const capital = await tx.getCapital(founder.founderId);
+  let outcome;
+  try {
+    outcome = settleOpportunity({
+      founderId: founder.founderId, businessId: business.businessId, businessTypeId: business.businessTypeId, templateVersion: business.version,
+      supplier: business.decision.choiceId, capacity: SW.capacity, balanceG: capital.balanceG, gate, commitment: state.open,
+      number: opportunityNumber, version: policyVersion, choiceId, now
+    });
+  } catch (error) { throw phaseCError(error); }
+
+  if (outcome.kind === "paused") {
+    await tx.insertOpportunityResolution({
+      founderId: founder.founderId, businessId: business.businessId, number: outcome.number, version: outcome.version, kind: "paused",
+      choiceId: "pause", operatingTransactionId: null, resolvedAt: outcome.at, nextAt: outcome.nextAt
+    });
+    return;
+  }
+  const balance = await tx.creditCapital({ founderId: founder.founderId, deltaG: outcome.netG, now });
+  if (balance !== outcome.balanceAfterG) throw new Error("Opportunity and capital balances disagree");
+  const transactionId = randomUUID();
+  await tx.recordCycle(founder.founderId, business.businessId, {
+    transactionId, cycleNumber: state.lastCycleNumber + 1, policyVersion: outcome.version, choiceId: outcome.choiceId, supplier: outcome.supplier,
+    unitsSold: outcome.unitsSold, unitPriceG: outcome.unitPriceG, costG: outcome.costG, revenueG: outcome.revenueG, netG: outcome.netG,
+    balanceBeforeG: outcome.balanceBeforeG, balanceAfterG: outcome.balanceAfterG, xp: 0, settledAt: outcome.at, nextAt: outcome.nextAt
+  });
+  await tx.insertOpportunityResolution({
+    founderId: founder.founderId, businessId: business.businessId, number: outcome.number, version: outcome.version, kind: "operated",
+    choiceId: outcome.choiceId, operatingTransactionId: transactionId, resolvedAt: outcome.at, nextAt: outcome.nextAt
+  });
+  // First profit may follow earlier losses. The evidence is a receipt reference only; Phase D decides any award.
+  const intent = milestoneIntent({ founderId: founder.founderId, businessId: business.businessId, kind: "v2_first_positive_cashflow_cycle", sourceId: transactionId, netG: outcome.netG, priorProfitable: state.everProfitable });
+  if (intent) {
+    await tx.recordMilestoneEvidence({
+      founderId: founder.founderId, businessId: business.businessId, kind: intent.kind, awardKey: intent.awardKey,
+      openingTransactionId: null, cycleTransactionId: transactionId, policyReference: intent.policyReference, occurredAt: now
+    });
+  }
+  if (outcome.netG < 0) await emit(ctx, "first_operating_loss", { properties: {} });
+}
+
 export async function executeFounderCommand({
-  store, config, telegramUserId, command, requestId, caseId, choiceId, businessTypeId, templateVersion, cycleNumber, policyVersion, now = Date.now(), newSeed = generateRunSeed
+  store, config, telegramUserId, command, requestId, caseId, choiceId, businessTypeId, templateVersion, cycleNumber, policyVersion, opportunityNumber, now = Date.now(), newSeed = generateRunSeed, levelProvider, marketRolls
 } = {}) {
   if (!config?.founderHubEnabled) throw new FounderError("not_found", "Not found", 404);
   const uid = requireIdentity(telegramUserId);
@@ -294,7 +451,7 @@ export async function executeFounderCommand({
     if (!config.policy && command.startsWith("origin_")) throw new FounderError("origin_unavailable", "Origin qualification is not open", 409);
   }
   const hash = mutating
-    ? createHash("sha256").update(JSON.stringify({ command, caseId: caseId ?? null, choiceId: choiceId ?? null, ...(command === "business_open" ? { businessTypeId, templateVersion } : {}), ...(["operate","reinvest"].includes(command) ? { cycleNumber, policyVersion } : {}) })).digest("hex")
+    ? createHash("sha256").update(JSON.stringify({ command, caseId: caseId ?? null, choiceId: choiceId ?? null, ...(command === "business_open" ? { businessTypeId, templateVersion } : {}), ...(["operate","reinvest"].includes(command) ? { cycleNumber, policyVersion } : {}), ...(command === "market_commit" ? { policyVersion } : {}), ...(command === "market_resolve" ? { opportunityNumber, policyVersion } : {}) })).digest("hex")
     : null;
 
   return store.transaction(uid, async (tx) => {
@@ -302,7 +459,7 @@ export async function executeFounderCommand({
       const receipt = await tx.getReceipt(requestId, hash);
       if (receipt) return receipt;
     }
-    const ctx = { tx, config, now, founder: await tx.findFounder() };
+    const ctx = { tx, config, now, levelProvider, founder: await tx.findFounder() };
 
     if (command === "snapshot") {
       if (!ctx.founder) return buildNotEnrolledSnapshot({ config });
@@ -317,6 +474,8 @@ export async function executeFounderCommand({
       else if (command === "origin_choose") await chooseCommand(ctx, caseId, choiceId);
       else if (command === "business_open") await openFirstBusiness(ctx, businessTypeId, templateVersion, choiceId);
       else if (command === "operate" || command === "reinvest") await manageBusiness(ctx, command, choiceId, cycleNumber, policyVersion);
+      else if (command === "market_commit") await marketCommit(ctx, policyVersion, marketRolls);
+      else if (command === "market_resolve") await marketResolve(ctx, choiceId, opportunityNumber, policyVersion);
       else await enterHubCommand(ctx);
     }
     const result = await snapshotOf(ctx, { impression: command === "enter_hub" });

@@ -15,6 +15,7 @@ export const policy=deepFreeze({
   "cooldownMs": 21600000,
   "windowMs": 86400000,
   "maxCompletedCycles": 2,
+  "pauseStartsCooldown": true,
   "market": [
     "weak",
     "normal",
@@ -99,13 +100,47 @@ function nextOpportunity(history,now){validateTimeline(history,now);const latest
 
 function requireId(s){if(typeof s!=="string"||!/^[a-zA-Z0-9_-]{1,96}$/.test(s))reject("invalid_id")}
 
-function commitOpportunity({founderId,businessId,history,existing,now,marketRoll,forecastRoll}){requireId(founderId);requireId(businessId);const number=nextOpportunity(history,now);if(existing!==null&&existing!==undefined){if(existing.founderId!==founderId||existing.businessId!==businessId||existing.number!==number||existing.version!==policy.version||!whole(existing.committedAt)||existing.committedAt>now||!policy.market.includes(existing.market)||!policy.market.includes(existing.forecast))reject("invalid_commitment");return deepFreeze({...existing})}const terms=marketFromRolls(marketRoll,forecastRoll);return deepFreeze({founderId,businessId,number,version:policy.version,committedAt:now,...terms})}
+function commitOpportunity({founderId,businessId,history,gate,existing,now,marketRoll,forecastRoll}){requireId(founderId);requireId(businessId);const number=gate?opportunityGate(gate,now):nextOpportunity(history,now);if(existing!==null&&existing!==undefined){if(existing.founderId!==founderId||existing.businessId!==businessId||existing.number!==number||existing.version!==policy.version||!whole(existing.committedAt)||existing.committedAt>now||!policy.market.includes(existing.market)||!policy.market.includes(existing.forecast))reject("invalid_commitment");return deepFreeze({...existing})}const terms=marketFromRolls(marketRoll,forecastRoll);return deepFreeze({founderId,businessId,number,version:policy.version,committedAt:now,...terms})}
 
 function publicOpportunity(commitment){if(!commitment||!policy.market.includes(commitment.forecast))reject("invalid_commitment");return deepFreeze({number:commitment.number,version:commitment.version,forecast:commitment.forecast,disclosure:"Forecasts can be wrong. Unsold stock is written down; no carryover. Profit is not guaranteed.",strategies:Object.entries(policy.strategies).map(([id,o])=>({id,stock:o.stock,costG:o.stock*o.unitCostG+o.overheadG,unitPriceG:o.priceG})),canPause:true})}
 
-function settleOpportunity({founderId,businessId,businessTypeId,templateVersion,supplier,capacity,balanceG,history,commitment,number,version,choiceId,now}){requireId(founderId);requireId(businessId);const expected=nextOpportunity(history,now);if(businessTypeId!==policy.businessTypeId||templateVersion!==policy.templateVersion||capacity!==policy.capacity||!["scheduled","flexible"].includes(supplier))reject("business_terms_mismatch");if(!whole(balanceG))reject("invalid_capital");if(number!==expected||version!==policy.version||!commitment)reject("cycle_changed");const committed=commitOpportunity({founderId,businessId,history,existing:commitment,now});if(choiceId==="pause")return deepFreeze({number,version,kind:"paused",at:now,market:committed.market,forecast:committed.forecast,choiceId,costG:0,revenueG:0,netG:0,balanceBeforeG:balanceG,balanceAfterG:balanceG,xp:0,nextAt:now+policy.cooldownMs});if(!Object.hasOwn(policy.strategies,choiceId))reject("invalid_choice");const o=policy.strategies[choiceId],costG=o.stock*o.unitCostG+o.overheadG;if(balanceG<Math.max(policy.minimumRiskBalanceG,costG))reject("insufficient_capital");const unitsSold=Math.min(o.stock,o[supplier][policy.market.indexOf(committed.market)],capacity);const revenueG=unitsSold*o.priceG,netG=revenueG-costG,balanceAfterG=balanceG+netG;if(!whole(balanceAfterG))reject("invalid_capital");return deepFreeze({number,version,kind:"operated",at:now,market:committed.market,forecast:committed.forecast,choiceId,supplier,stock:o.stock,unitsSold,unsoldUnits:o.stock-unitsSold,unitPriceG:o.priceG,costG,revenueG,netG,balanceBeforeG:balanceG,balanceAfterG,xp:0,nextAt:now+policy.cooldownMs})}
+function settleOpportunity({founderId,businessId,businessTypeId,templateVersion,supplier,capacity,balanceG,history,gate,commitment,number,version,choiceId,now}){requireId(founderId);requireId(businessId);const expected=gate?opportunityGate(gate,now):nextOpportunity(history,now);if(businessTypeId!==policy.businessTypeId||templateVersion!==policy.templateVersion||capacity!==policy.capacity||!["scheduled","flexible"].includes(supplier))reject("business_terms_mismatch");if(!whole(balanceG))reject("invalid_capital");if(number!==expected||version!==policy.version||!commitment)reject("cycle_changed");const committed=commitOpportunity({founderId,businessId,history,gate,existing:commitment,now});if(choiceId==="pause")return deepFreeze({number,version,kind:"paused",at:now,market:committed.market,forecast:committed.forecast,choiceId,costG:0,revenueG:0,netG:0,balanceBeforeG:balanceG,balanceAfterG:balanceG,xp:0,nextAt:now+policy.cooldownMs});if(!Object.hasOwn(policy.strategies,choiceId))reject("invalid_choice");const o=policy.strategies[choiceId],costG=o.stock*o.unitCostG+o.overheadG;if(balanceG<Math.max(policy.minimumRiskBalanceG,costG))reject("insufficient_capital");const unitsSold=Math.min(o.stock,o[supplier][policy.market.indexOf(committed.market)],capacity);const revenueG=unitsSold*o.priceG,netG=revenueG-costG,balanceAfterG=balanceG+netG;if(!whole(balanceAfterG))reject("invalid_capital");return deepFreeze({number,version,kind:"operated",at:now,market:committed.market,forecast:committed.forecast,choiceId,supplier,stock:o.stock,unitsSold,unsoldUnits:o.stock-unitsSold,unitPriceG:o.priceG,costG,revenueG,netG,balanceBeforeG:balanceG,balanceAfterG,xp:0,nextAt:now+policy.cooldownMs})}
 
 function milestoneIntent({founderId,businessId,kind,sourceId,netG,priorProfitable}){requireId(founderId);requireId(businessId);requireId(sourceId);if(kind==="v2_first_positive_cashflow_cycle"){if(typeof priorProfitable!=="boolean"||!Number.isSafeInteger(netG))reject("unverified_profit_evidence");if(priorProfitable||netG<=0)return null}else if(kind!=="v2_first_business_opened")reject("invalid_milestone");return deepFreeze({founderId,businessId,kind,awardKey:"milestone:"+kind,sourceId,policyReference:policy.reference})}
 
 function health(balanceG){if(!whole(balanceG))reject("invalid_capital");return balanceG>=250?"healthy":balanceG>=100?"vulnerable":balanceG>0?"insolvent":"depleted"}
-export { permitsPhaseC, openingDecision, marketFromRolls, nextOpportunity, commitOpportunity, publicOpportunity, settleOpportunity, milestoneIntent, health };
+
+/**
+ * Bounded, snapshot-based gate for stores that must not load unbounded history.
+ *   state = { lastNumber,        highest committed opportunity number (0 when none)
+ *             lastResolvedAt,    time of the latest resolution of ANY kind, or of the latest completed operating cycle if later (null when none)
+ *             lastOperatedAts }  the (at most two) most recent COMPLETED operating cycle times, newest first, including cycles recorded before this policy
+ * The rolling limit counts only completed operations. Whether a pause starts the six-hour wait is the provisional
+ * interpretation recorded in policy.pauseStartsCooldown (founder decision FD-C1); the alternative is available for analysis only.
+ */
+function opportunityGate(state,now,{pauseStartsCooldown=policy.pauseStartsCooldown}={}){
+  checkTime(now);
+  if(!state||!whole(state.lastNumber)||!Array.isArray(state.lastOperatedAts)||state.lastOperatedAts.length>policy.maxCompletedCycles)reject("history_unavailable");
+  const ops=state.lastOperatedAts,last=state.lastResolvedAt;
+  for(let i=0;i<ops.length;i++)if(!whole(ops[i])||ops[i]>now||(i>0&&ops[i]>ops[i-1]))reject("invalid_history");
+  if(last!==null&&(!whole(last)||last>now||(ops.length&&last<ops[0])))reject("invalid_history");
+  if(last===null&&(ops.length||state.lastNumber>0))reject("invalid_history");
+  const anchor=pauseStartsCooldown?last:(ops[0]??null);
+  if(anchor!==null&&now-anchor<policy.cooldownMs)reject("cycle_wait");
+  if(ops.filter(t=>t>now-policy.windowMs).length>=policy.maxCompletedCycles)reject("rolling_limit");
+  return state.lastNumber+1
+}
+/** Non-throwing view of the same gate for the player UI: { open, reason, number, availableAt }. */
+function gateStatus(state,now,options){
+  try{return Object.freeze({open:true,reason:null,number:opportunityGate(state,now,options),availableAt:now})}
+  catch(e){
+    if(e.code==="cycle_wait"||e.code==="rolling_limit"){
+      const pause=options?.pauseStartsCooldown??policy.pauseStartsCooldown,ops=state.lastOperatedAts,anchor=pause?state.lastResolvedAt:(ops[0]??null);
+      const cooldown=anchor===null?0:anchor+policy.cooldownMs;
+      const rolling=ops.length>=policy.maxCompletedCycles?ops[policy.maxCompletedCycles-1]+policy.windowMs:0;
+      return Object.freeze({open:false,reason:e.code,number:null,availableAt:Math.max(cooldown,rolling)})
+    }
+    throw e
+  }
+}
+export { permitsPhaseC, openingDecision, marketFromRolls, nextOpportunity, opportunityGate, gateStatus, commitOpportunity, publicOpportunity, settleOpportunity, milestoneIntent, health };
