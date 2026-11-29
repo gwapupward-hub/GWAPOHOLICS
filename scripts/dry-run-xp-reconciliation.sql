@@ -1,5 +1,7 @@
 -- OC-D-002 dry-run ONLY. Private operator evidence on a restored disposable database.
 -- Never use production or share founder IDs. No writes, no legacy XP or capital-derived entitlements.
+-- The statement between BEGIN and COMMIT is also executed verbatim by scripts/xp-reconciliation-rehearsal.mjs inside
+-- its locked apply transaction, so the dry run and the rehearsal can never disagree about what is owed.
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 WITH canonical AS (
  SELECT founder_id, 'quest:'||case_id AS award_key, 75 AS amount_xp,
@@ -26,12 +28,19 @@ WITH canonical AS (
 ), defects AS (
  SELECT founder_id,issue FROM public.v2_xp_reconciliation_issues
  UNION ALL SELECT founder_id,issue FROM public.v2_market_reconciliation_issues
+ UNION ALL SELECT founder_id,'capital_'||issue FROM public.v2_origin_reconciliation_issues
  UNION ALL SELECT s.founder_id,'invalid_finalized_run_evidence' FROM public.v2_origin_settlements s
  LEFT JOIN public.v2_origin_runs r ON r.origin_run_id=s.origin_run_id AND r.founder_id=s.founder_id
  WHERE r.status IS DISTINCT FROM 'finalized' OR
  (SELECT count(*) FROM public.v2_origin_quest_results q WHERE q.origin_run_id=s.origin_run_id
  AND q.founder_id=s.founder_id AND q.completed_at<=s.settled_at
  AND q.case_id IN ('streaming-pivot','brand-backlash','supply-shock','founder-runway','inflation-trap'))<>5
+ UNION ALL SELECT m.founder_id,'invalid_milestone_evidence' FROM public.v2_milestone_evidence m
+ WHERE (m.kind='v2_first_business_opened' AND NOT EXISTS (SELECT 1 FROM public.v2_capital_debit_ledger d
+   WHERE d.transaction_id=m.opening_transaction_id AND d.business_id=m.business_id AND d.founder_id=m.founder_id))
+ OR (m.kind='v2_first_positive_cashflow_cycle' AND NOT EXISTS (SELECT 1 FROM public.v2_operating_cycles c
+   WHERE c.transaction_id=m.cycle_transaction_id AND c.business_id=m.business_id AND c.founder_id=m.founder_id AND c.revenue_g>c.cost_g
+   AND NOT EXISTS (SELECT 1 FROM public.v2_operating_cycles p WHERE p.business_id=c.business_id AND p.cycle_number<c.cycle_number AND p.revenue_g>p.cost_g)))
  UNION ALL SELECT founder_id,'ambiguous_first_source' FROM first_sources WHERE ties<>1
  UNION ALL SELECT e.founder_id,'journal_source_mismatch' FROM existing e
  LEFT JOIN first_sources s USING(founder_id,award_key)
