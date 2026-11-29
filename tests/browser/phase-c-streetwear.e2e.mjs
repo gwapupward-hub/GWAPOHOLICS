@@ -37,7 +37,8 @@ async function open(engine,{level=5,viewport={width:390,height:844}}={}){
   if(req.method()==='POST'){input=JSON.parse(req.postData());server.posts.push(input)}
   try{
    const founder=await executeFounderCommand({store,config:phaseCConfig,telegramUserId:UID,now:server.clock,levelProvider:async()=>level,marketRolls:()=>server.rolls.shift(),...input});
-   await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({founder})});
+   const body=JSON.stringify({founder});server.last=body;
+   await route.fulfill({status:200,contentType:'application/json',body});
   }catch(e){
    await route.fulfill({status:e instanceof FounderError?e.status:503,contentType:'application/json',body:JSON.stringify({error:e.code||'founder_service_unavailable'})});
   }
@@ -68,6 +69,9 @@ for(const engine of ENGINES){
    await press(page.locator('#fh-offer summary'));
    const terms=await text(page,'#fh-offer');
    assert.match(terms,/Streetwear & Resale/);assert.match(terms,/Pay 500 G once\. Keep at least 250 G/);
+   // the ratified supplier-risk disclosure is visible BEFORE the choice is made
+   assert.match(terms,/Recommended for new and low-capital founders\. More protection in weak markets and higher expected returns for conservative and balanced plans under baseline conditions\. Your choice is fixed in v2\.1\./);
+   assert.match(terms,/Higher downside risk in weak markets, with higher expected returns for the aggressive plan under baseline conditions\. Not recommended for low-capital founders\. Your choice is fixed in v2\.1\./);
    assert.match(terms,/All five Origin quests complete: ✓ met/);assert.match(terms,/Founder level 5 or higher: ✓ met/);assert.match(terms,/750 G in cash/);
    await page.getByRole('radio',{name:/reserve a delivery slot/i}).check();
    await press(page.getByRole('button',{name:/confirm opening/i}));
@@ -83,11 +87,21 @@ for(const engine of ENGINES){
    await page.locator('[data-forecast="weak"]').waitFor();
    const panel=await text(page,'#fh-market');
    assert.match(panel,/Forecast: WEAK/);assert.match(panel,/Forecasts can be wrong/);assert.match(panel,/Unsold stock is written down/);
-   assert.ok(!/turned out/i.test(panel)&&!/strong/i.test(panel.replace(/Streetwear/gi,'')),'the actual market is not disclosed before settlement');
+   // The ratified disclosure legitimately names the three markets ("strong 25%"), so the no-leak proof is made on the
+   // response body (the actual market is simply not in it) and on the visible panel with the disclosure removed.
+   const visible=await page.evaluate(()=>{const c=document.querySelector('#fh-market').cloneNode(true);c.querySelectorAll('details.fh-note').forEach(d=>d.remove());return c.textContent.replace(/\s+/g,' ')});
+   assert.ok(!/turned out/i.test(visible)&&!/strong/i.test(visible.replace(/Streetwear/gi,'')),'the actual market is not disclosed before settlement');
+   assert.ok(!/"market":"/.test(server.last),'the response body carries no actual market before settlement');
+   assert.ok(!/"(marketRoll|forecastRoll|demand|roll)"/.test(server.last),'and no roll or demand table');
    assert.equal(await page.locator('[data-action="fh-market-resolve"]').count(),4,'three plans and a pause');
    assert.match(panel,/Conservative plan · stock 6, pay 100 G, sell at 22 G each/);assert.match(panel,/Balanced plan · stock 10, pay 150 G/);assert.match(panel,/Aggressive plan · stock 12, pay 180 G/);
    await noHorizontalScroll(page);
    assert.equal(await page.evaluate(()=>document.activeElement?.id),'fh-market-title','focus moves to the opportunity heading');
+   // the ratified market-probability disclosure, opened, at 320 px
+   await press(page.locator('#fh-market details.fh-note summary'));
+   const intel=await text(page,'#fh-market details.fh-note');
+   assert.match(intel,/Market intelligence Baseline market probabilities: weak 25%, normal 50%, strong 25%\. Forecast accuracy: 70%; each incorrect signal has a 15% chance given the actual market\. The actual market remains hidden until you settle or pause\. Profit is not guaranteed\./);
+   await noHorizontalScroll(page);
 
    // the response to the settlement is lost after the server committed; the page resyncs and shows the one saved receipt
    let aborted=0;

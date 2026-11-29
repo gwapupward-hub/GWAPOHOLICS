@@ -20,6 +20,10 @@ function safeUid(userId) {
 // Exact epoch-millisecond conversions (no float rounding).
 const TS = (n) => `('epoch'::timestamptz + ($${n}::bigint * interval '1 millisecond'))`;
 const MS = (col, alias) => `(floor(extract(epoch from ${col}) * 1000))::bigint AS ${alias}`;
+const XP_SOURCE_TYPES = Object.freeze({
+  v1_quest_first_completion: "origin_quest_result", v1_graduation: "origin_finalization",
+  v2_first_business_opened: "opening_milestone", v2_first_positive_cashflow_cycle: "first_profit_milestone"
+});
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
 export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGET } = {}) {
@@ -200,6 +204,48 @@ export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGE
             await q(`INSERT INTO v2_milestone_evidence (founder_id, business_id, kind, award_key, opening_transaction_id, cycle_transaction_id, policy_reference, occurred_at)
                      VALUES ($1, $2, $3, $4, $5, $6, $7, ${TS(8)})`,
               [founderId, businessId, kind, awardKey, openingTransactionId ?? null, cycleTransactionId ?? null, policyReference, occurredAt]);
+          },
+          // --- Operation Capital Phase D (migration 006). Bounded by the primary key: at most eight rows per founder. ---
+          async listXpAwards(founderId) {
+            const r = await q(`SELECT a.award_key, a.kind, a.quest_id, a.policy_version, a.amount_xp, a.quest_run_id, a.graduation_run_id,
+                      ${MS("a.evidence_at", "evidence")}, ${MS("a.awarded_at", "awarded")},
+                      COALESCE(m.opening_transaction_id, m.cycle_transaction_id) AS milestone_source
+                 FROM v2_xp_awards a LEFT JOIN v2_milestone_evidence m ON m.founder_id = a.founder_id AND m.award_key = a.milestone_key
+                WHERE a.founder_id = $1
+                ORDER BY CASE a.kind WHEN 'v1_quest_first_completion' THEN 0 WHEN 'v1_graduation' THEN 1
+                           WHEN 'v2_first_business_opened' THEN 2 ELSE 3 END, a.awarded_at, a.award_key`, [founderId]);
+            return r.rows.map((x) => ({
+              founderId, kind: x.kind, questId: x.quest_id, sourceType: XP_SOURCE_TYPES[x.kind],
+              sourceId: x.quest_run_id ?? x.graduation_run_id ?? x.milestone_source, evidenceAt: num(x.evidence), awardKey: x.award_key,
+              amount: x.amount_xp, policyVersion: x.policy_version, awardedAt: num(x.awarded)
+            }));
+          },
+          /** Canonical, founder-owned source of one XP event (null when it does not exist for this founder). */
+          async getXpEvidence(founderId, { kind, questId, sourceId }) {
+            let r;
+            if (kind === "v1_quest_first_completion") {
+              r = await q(`SELECT q.origin_run_id AS source_id, ${MS("q.completed_at", "at")},
+                    NOT EXISTS (SELECT 1 FROM v2_origin_quest_results e WHERE e.founder_id = q.founder_id AND e.case_id = q.case_id
+                      AND (e.completed_at < q.completed_at OR (e.completed_at = q.completed_at AND e.origin_run_id <> q.origin_run_id))) AS first
+                  FROM v2_origin_quest_results q WHERE q.founder_id = $1 AND q.case_id = $2 AND q.origin_run_id::text = $3`, [founderId, questId, sourceId]);
+            } else if (kind === "v1_graduation") {
+              r = await q(`SELECT s.origin_run_id AS source_id, ${MS("s.settled_at", "at")},
+                    NOT EXISTS (SELECT 1 FROM v2_origin_settlements o WHERE o.founder_id = s.founder_id AND o.origin_run_id <> s.origin_run_id AND o.settled_at <= s.settled_at) AS first
+                  FROM v2_origin_settlements s WHERE s.founder_id = $1 AND s.origin_run_id::text = $2`, [founderId, sourceId]);
+            } else {
+              r = await q(`SELECT COALESCE(m.opening_transaction_id, m.cycle_transaction_id) AS source_id, ${MS("m.occurred_at", "at")}, true AS first
+                  FROM v2_milestone_evidence m WHERE m.founder_id = $1 AND m.kind = $2 AND COALESCE(m.opening_transaction_id, m.cycle_transaction_id)::text = $3`, [founderId, kind, sourceId]);
+            }
+            const row = r.rows[0];
+            return row ? { founderId, kind, questId: questId ?? null, sourceType: XP_SOURCE_TYPES[kind], sourceId: row.source_id, evidenceAt: num(row.at), first: row.first } : null;
+          },
+          async insertXpAward(a) {
+            const quest = a.kind === "v1_quest_first_completion", graduation = a.kind === "v1_graduation";
+            await q(`INSERT INTO v2_xp_awards (founder_id, award_key, kind, quest_id, policy_version, amount_xp, quest_run_id, quest_case_id,
+                       graduation_run_id, milestone_key, evidence_at, awarded_at)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ${TS(11)}, ${TS(12)})`,
+              [a.founderId, a.awardKey, a.kind, quest ? a.questId : null, a.policyVersion, a.amount, quest ? a.sourceId : null,
+                quest ? a.questId : null, graduation ? a.sourceId : null, quest || graduation ? null : a.awardKey, a.evidenceAt, a.awardedAt]);
           },
           async getOpenRun(founderId) {
             const r = await q(

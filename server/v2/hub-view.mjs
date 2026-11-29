@@ -4,6 +4,7 @@ import { buildQuestView } from "./origin-engine.mjs";
 import { deriveGoals, GOAL_LADDER_VERSION } from "./goals.mjs";
 import { classifyCapital, entryCapitalThresholdG, previewBusinessTemplates, SUPPLIER_DECISION } from "./business-templates.mjs";
 import { buildMarketView } from "./market-view.mjs";
+import { buildProgressionView } from "./progression-view.mjs";
 
 /**
  * Builds the player-visible Founder Hub snapshot (contract hubSnapshot v1)
@@ -149,6 +150,8 @@ export function buildFounderSnapshot({ config, bundle }) {
       }
     },
     capital: { balanceG: capital.balanceG, status: capitalStatus, currency: "G", note: "Fictional, non-transferable G. No cash value." },
+    // Present only while the authoritative XP journal is enabled (Phase D), so every earlier snapshot is byte-identical.
+    ...(bundle.progression ? { progression: buildProgressionView({ progression: bundle.progression, graduated, balanceG: capital.balanceG, hasBusiness: Boolean(bundle.business) }) } : {}),
     quest: questView,
     receipts: settlements.map((s) => ({
       runNumber: s.runNumber, verifiedScoreG: s.verifiedScoreG, previousBestG: s.previousBestG,
@@ -175,7 +178,7 @@ export function buildFounderSnapshot({ config, bundle }) {
       } : null },
       business: bundle.business ?? null,
       market: marketView,
-      openingOffer: !bundle.business && offer ? { ...offer, supplierDecision: SUPPLIER_DECISION,
+      openingOffer: !bundle.business && offer ? { ...offer, supplierDecision: phaseCOffer ? { ...SUPPLIER_DECISION, options: SUPPLIER_DECISION.options.map(option => ({ ...option, detail: option.id === "scheduled" ? "Recommended for new and low-capital founders. More protection in weak markets and higher expected returns for conservative and balanced plans under baseline conditions. Your choice is fixed in v2.1." : "Higher downside risk in weak markets, with higher expected returns for the aggressive plan under baseline conditions. Not recommended for low-capital founders. Your choice is fixed in v2.1." })) } : SUPPLIER_DECISION,
         affordable: phaseCOffer ? Boolean(graduated && phaseCOffer.requirements.levelMet === true && capital.balanceG >= threshold) : capital.balanceG >= threshold } : null,
       businessPreviews: previewBusinessTemplates({ showIllustrativeEconomics: config.showIllustrativeEconomics }),
       recovery: {

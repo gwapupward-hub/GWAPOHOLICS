@@ -54,3 +54,13 @@ jobs:
           CI_RESTORE_DB: gwapoholics_phasec_restore_ci
           CI_SCHEMA_GENERATION: '5'
         run: bash scripts/verify-ci-empire-restore.sh
+      # Operation Capital Phase D: its own scratch database (migrations 001-006); never the shared founder database above.
+      - name: Exercise the authoritative XP journal, migration 006 and award atomicity on real Postgres
+        run: node --test tests/integration/postgres-phase-d.test.mjs
+      - name: Restore populated Phase D economy (schema generation 6) into a fresh disposable database
+        env:
+          CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          CI_SOURCE_DB: gwapoholics_phased_ci
+          CI_RESTORE_DB: gwapoholics_phased_restore_ci
+          CI_SCHEMA_GENERATION: '6'
+        run: bash scripts/verify-ci-empire-restore.sh

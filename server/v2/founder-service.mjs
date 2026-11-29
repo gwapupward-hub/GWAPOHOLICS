@@ -11,6 +11,7 @@ import { GOAL_LADDER_VERSION, GOAL_DEFINITIONS } from "./goals.mjs";
 import { operatingPolicyFor, settleCycle } from "./operations.mjs";
 import { policy as SW, openingDecision, opportunityGate, commitOpportunity, settleOpportunity, milestoneIntent } from "./phase-c-economics.mjs";
 import { gateInput } from "./market-view.mjs";
+import { planAward, validateJournal, progressionView, journalLevelProvider } from "./phase-d-xp.mjs";
 
 export { FounderError };
 
@@ -85,7 +86,41 @@ async function loadBundle(ctx) {
       market.history = await tx.listOpportunityHistory(founder.founderId, business.businessId, 10);
     } else if (!business) market.levelMet = await readLevel(ctx).then((level) => (level === null ? null : level >= SW.minimumLevel));
   }
-  return { founder, qualification, capital, latest, settlements, business, operations, market };
+  return { founder, qualification, capital, latest, settlements, business, operations, market, progression: await readProgression(ctx) };
+}
+
+/**
+ * OC-A-001 D6. The journal is the only XP of record. Every read is validated, so a missing, corrupt or inconsistent
+ * journal never produces a level or a number: the view says it is unavailable and every dependent gate fails closed.
+ */
+async function readProgression(ctx) {
+  if (!ctx.config.phaseD?.enabled) return null;
+  try { return progressionView(ctx.founder.founderId, await ctx.tx.listXpAwards(ctx.founder.founderId)); }
+  catch { return { unavailable: true }; }
+}
+
+const XP_HISTORY_GAPS = new Set(["quests_required", "graduation_required", "business_required"]);
+const xpReviewRequired = () => new FounderError("xp_review_required", "Progression requires review", 409);
+
+/**
+ * Pays one approved award for one verified event, inside the founder transaction that settles the event itself.
+ * The source is re-read from canonical, founder-owned records (never from request data). A replay is not an error and
+ * pays nothing; an event whose earlier history predates the journal pays nothing and is only reported
+ * (v2_xp_pending_entitlements); a corrupt journal or a source that does not verify fails the whole command closed.
+ * There is no public award command: this function is reachable only from the settlement paths below.
+ */
+async function awardXp(ctx, { kind, questId = null, sourceId }) {
+  if (!ctx.config.phaseD?.enabled) return;
+  const { tx, founder, now } = ctx;
+  const evidence = await tx.getXpEvidence(founder.founderId, { kind, questId, sourceId });
+  if (!evidence) throw xpReviewRequired();
+  if (!evidence.first) return;
+  const rows = await tx.listXpAwards(founder.founderId);
+  try { validateJournal(founder.founderId, rows); } catch { throw xpReviewRequired(); }
+  let plan;
+  try { plan = planAward({ founderId: founder.founderId, rows, evidence: { ...evidence, questId }, now }); }
+  catch (error) { if (XP_HISTORY_GAPS.has(error?.code)) return; throw xpReviewRequired(); }
+  if (plan.receipt) await tx.insertXpAward(plan.receipt);
 }
 
 const isStreetwear = (business) => Boolean(business && business.businessTypeId === SW.businessTypeId && business.version === SW.templateVersion);
@@ -194,6 +229,7 @@ async function chooseCommand(ctx, caseId, choiceId) {
   // finalize the run and settle capital in this same transaction.
   const done = finishQuest({ policy, seed: run.seed, caseId, path: draft.path });
   await tx.insertQuestResult({ originRunId: run.originRunId, founderId: ctx.founder.founderId, ...done, completedAt: ctx.now });
+  await awardXp(ctx, { kind: "v1_quest_first_completion", questId: caseId, sourceId: run.originRunId });
   await tx.setDraft({ founderId: ctx.founder.founderId, originRunId: run.originRunId, draft: null });
   const results = await tx.getRunResults({ founderId: ctx.founder.founderId, originRunId: run.originRunId });
   await emit(ctx, "origin_quest_completed", {
@@ -243,6 +279,8 @@ async function settleFinalizedRun(ctx, run, results) {
     founderId: founder.founderId, bestScoreG: credit.bestAfterG, creditDeltaG: credit.creditDeltaG,
     bestRunId: credit.creditDeltaG > 0 ? run.originRunId : null, graduatedAt: now, now
   });
+
+  if (!wasGraduated) await awardXp(ctx, { kind: "v1_graduation", sourceId: run.originRunId });
 
   await tx.addReputationEvent({ founderId: founder.founderId, ...buildReputationEvent({
     eventId: randomUUID(), type: "origin_run_finalized", subjectRef: run.originRunId, policyVersion: policy.version,
@@ -332,7 +370,7 @@ async function manageBusiness(ctx, command, choiceId, cycleNumber, policyVersion
 
 /**
  * OC-A-001 D3. Graduation, level, ownership and capital are all checked inside this founder transaction BEFORE the
- * debit; the store repeats the capital check atomically with the debit itself. No XP is issued.
+ * debit; the store repeats the capital check atomically with the debit itself. The XP journal (Phase D, when enabled) pays the opening award in this same transaction.
  */
 async function openStreetwear(ctx, supplier) {
   const { tx, founder, config, now } = ctx;
@@ -358,6 +396,7 @@ async function openStreetwear(ctx, supplier) {
     founderId: founder.founderId, businessId, kind: intent.kind, awardKey: intent.awardKey, openingTransactionId: transactionId,
     cycleTransactionId: null, policyReference: intent.policyReference, occurredAt: now
   });
+  await awardXp(ctx, { kind: "v2_first_business_opened", sourceId: transactionId });
   await emit(ctx, "first_company_opened", { properties: {}, sourceId: businessId });
 }
 
@@ -426,13 +465,14 @@ async function marketResolve(ctx, choiceId, opportunityNumber, policyVersion) {
     founderId: founder.founderId, businessId: business.businessId, number: outcome.number, version: outcome.version, kind: "operated",
     choiceId: outcome.choiceId, operatingTransactionId: transactionId, resolvedAt: outcome.at, nextAt: outcome.nextAt
   });
-  // First profit may follow earlier losses. The evidence is a receipt reference only; Phase D decides any award.
+  // First profit may follow earlier losses. The evidence is a receipt reference; the journal (Phase D) alone decides any award.
   const intent = milestoneIntent({ founderId: founder.founderId, businessId: business.businessId, kind: "v2_first_positive_cashflow_cycle", sourceId: transactionId, netG: outcome.netG, priorProfitable: state.everProfitable });
   if (intent) {
     await tx.recordMilestoneEvidence({
       founderId: founder.founderId, businessId: business.businessId, kind: intent.kind, awardKey: intent.awardKey,
       openingTransactionId: null, cycleTransactionId: transactionId, policyReference: intent.policyReference, occurredAt: now
     });
+    await awardXp(ctx, { kind: "v2_first_positive_cashflow_cycle", sourceId: transactionId });
   }
   if (outcome.netG < 0) await emit(ctx, "first_operating_loss", { properties: {} });
 }
@@ -459,7 +499,9 @@ export async function executeFounderCommand({
       const receipt = await tx.getReceipt(requestId, hash);
       if (receipt) return receipt;
     }
-    const ctx = { tx, config, now, levelProvider, founder: await tx.findFounder() };
+    // With the journal active its provider is the ONLY level source: an injected provider is ignored, so no fixture,
+    // shortcut or caller-supplied level can reach the opening gate.
+    const ctx = { tx, config, now, levelProvider: config.phaseD?.enabled ? journalLevelProvider : levelProvider, founder: await tx.findFounder() };
 
     if (command === "snapshot") {
       if (!ctx.founder) return buildNotEnrolledSnapshot({ config });

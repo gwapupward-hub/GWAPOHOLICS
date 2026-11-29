@@ -48,6 +48,13 @@ BEGIN
       OR to_regclass('public.v2_opportunity_resolutions') IS NOT NULL OR to_regclass('public.v2_milestone_evidence') IS NOT NULL THEN
     RAISE EXCEPTION 'Missing market migration record';
   END IF;
+  IF EXISTS (SELECT FROM public.v2_schema_meta WHERE migration='006_v2_xp_journal') THEN
+    IF NOT EXISTS (SELECT FROM public.v2_schema_meta WHERE migration='005_v2_streetwear_market') THEN RAISE EXCEPTION 'XP journal migration requires the market migration'; END IF;
+    required_tables := required_tables || ARRAY['v2_xp_awards'];
+    guards := guards || ARRAY['v2_xp_award_source','v2_xp_awards_append_only'];
+  ELSIF current_setting('gwap.require_xp_schema',true)='yes' OR to_regclass('public.v2_xp_awards') IS NOT NULL THEN
+    RAISE EXCEPTION 'Missing XP journal migration record';
+  END IF;
   FOREACH item IN ARRAY required_tables LOOP
     EXECUTE format('SELECT count(*) FROM public.%I',item) INTO n;
     RAISE NOTICE '% rows=%',item,n;
@@ -73,6 +80,9 @@ BEGIN
   END IF;
   IF to_regclass('public.v2_market_reconciliation_issues') IS NOT NULL THEN
     IF EXISTS (SELECT FROM public.v2_market_reconciliation_issues) THEN RAISE EXCEPTION 'Market reconciliation failed'; END IF;
+  END IF;
+  IF to_regclass('public.v2_xp_reconciliation_issues') IS NOT NULL THEN
+    IF EXISTS (SELECT FROM public.v2_xp_reconciliation_issues) THEN RAISE EXCEPTION 'XP reconciliation failed'; END IF;
   END IF;
 END;
 $verify$;

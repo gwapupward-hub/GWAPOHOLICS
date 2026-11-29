@@ -5,7 +5,8 @@
       "main": false,
       "integration/v21-unified-empire": false,
       "integration/oc-phase-b": false,
-      "integration/oc-phase-c": false
+      "integration/oc-phase-c": false,
+      "integration/oc-phase-d": false
     }
   }
 }

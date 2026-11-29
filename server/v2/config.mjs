@@ -16,6 +16,10 @@ import { REGIME_POLICY_VERSION, permitsRegimePolicy } from "./origin-regime-poli
  *   GWAP_V2_PHASE_C_TEST_ONLY=isolated-local-test-only
  *                                               with NODE_ENV=test, enables the Streetwear & Resale
  *                                               template; refused in EVERY hosted environment
+ *   GWAP_V2_XP_SCHEMA=1                         migration 006 is present (needed by Phase D only)
+ *   GWAP_V2_PHASE_D_TEST_ONLY=isolated-local-test-only
+ *                                               with NODE_ENV=test, enables the authoritative XP journal on top of the
+ *                                               Phase B and Phase C guards; refused in EVERY hosted environment
  *   GWAP_V2_SHOW_ILLUSTRATIVE_ECONOMICS=isolated-preview-only
  *                                               show unapproved illustrative business
  *                                               prices in previews (default: hidden)
@@ -23,6 +27,8 @@ import { REGIME_POLICY_VERSION, permitsRegimePolicy } from "./origin-regime-poli
 import { BUSINESS_TEMPLATES, approvedStarterOffer } from "./business-templates.mjs";
 import { permitsPhaseC } from "./phase-c-economics.mjs";
 import { streetwearOffer } from "./phase-c-registry.mjs";
+import { permitsPhaseD } from "./phase-d-xp.mjs";
+import { XP_POLICY_VERSION } from "../v2-xp-policy.mjs";
 
 const ACK = "isolated-preview-only";
 
@@ -50,11 +56,17 @@ export function loadV2Config(env = process.env) {
   const marketSchemaEnabled = operationsSchemaEnabled && env.GWAP_V2_MARKET_SCHEMA === "1";
   // Phase C is a conjunction of independent gates; none of them is an approval flag, and VERCEL/VERCEL_ENV always deny.
   const phaseCEnabled = founderHubEnabled && marketSchemaEnabled && !production && !env.VERCEL && !env.VERCEL_ENV && permitsPhaseC(env);
+  // Phase D (OC-A-001 D6) adds its own opt-in to BOTH earlier guards; it never replaces either of them, and nothing
+  // here is an approval flag. A hosted variable, production or a missing schema/regime policy leaves it null.
+  const xpSchemaEnabled = marketSchemaEnabled && env.GWAP_V2_XP_SCHEMA === "1";
+  const phaseDEnabled = phaseCEnabled && xpSchemaEnabled && policy?.version === REGIME_POLICY_VERSION
+    && !production && !env.VERCEL && !env.VERCEL_ENV && permitsPhaseD(env);
   const starterOffer = businessSchemaEnabled && !production ? approvedStarterOffer() : null;
   const template = BUSINESS_TEMPLATES.find(t => t.businessTypeId === starterOffer?.businessTypeId);
   return Object.freeze({
     founderHubEnabled,
-    businessSchemaEnabled, starterOffer, operationsSchemaEnabled, marketSchemaEnabled,
+    businessSchemaEnabled, starterOffer, operationsSchemaEnabled, marketSchemaEnabled, xpSchemaEnabled,
+    phaseD: phaseDEnabled ? Object.freeze({ enabled: true, policyVersion: XP_POLICY_VERSION }) : null,
     phaseC: phaseCEnabled ? Object.freeze({ enabled: true, offer: streetwearOffer() }) : null,
     operatingPolicy: operationsSchemaEnabled ? template?.economics.operatingPolicy ?? null : null,
     policy,

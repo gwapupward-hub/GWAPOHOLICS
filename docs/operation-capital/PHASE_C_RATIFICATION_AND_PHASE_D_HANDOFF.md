@@ -1,0 +1,29 @@
+# OC-C-001 — Phase C owner ratification and Phase D continuation
+
+Founder approved all eight FD-C decisions, no revisions. Phase C automated scope accepted subject to refinements and outstanding balancing targets. Baseline 91881744a231ee3c73c3d368d3f2624297b38a96 (PR #62 draft/unmerged). Phase D D6 only; no merge, deployment, economy activation, live DB, bot, token, D5 or Phase E.
+
+| ID | Ratified decision |
+|---|---|
+| FD-C1 | Free pause consumes opportunity, starts six-hour wait; does not count toward two completed operations. |
+| FD-C2 | Disclose 25/50/25 market odds and 70% forecast accuracy, no hidden outcome disclosure. |
+| FD-C3 | Authoritative Level 5; fail closed without provider. |
+| FD-C4 | First opportunity immediately after formation. |
+| FD-C5 | Persist unresolved committed forecast indefinitely; no expiry or reroll. |
+| FD-C6 | 250 G reserve guidance, not hard restriction. |
+| FD-C7 | Preserve economics pending pilot telemetry. |
+| FD-C8 | Explain economic supplier trade-offs, recommend scheduled to beginners, retain <5% responsible baseline insolvency target for both. Flexible at minimum capital remains above target (7.58% conservative, 12.23% adaptive). |
+
+Changes: Phase C-only disclosure copy in Founder Hub market panel and opening offer; no numerical changes. Browser regression and disclosure assertions required before formal closure. Deployment guard extended before branch creation. Original OC-A-001 remains unchanged.
+
+## Phase D isolated domain candidate
+
+New module server/v2/phase-d-xp.mjs reuses approved threshold and policy version from v2-xp-policy.mjs, but limits awards to five quest keys, graduation, opening, first profit (eight keys, maximum 1,075 XP during D6 scope). No future award type is accepted. Server-owned evidence required; validation is not proof of origin; adapters MUST verify canonical persisted sources before passing evidence. Journal validates founder identity, source type, amount, prerequisites, key uniqueness, time and policy. Provides a fail-closed read-only level-provider adapter for a transaction implementing listXpAwards, and a sanitized progression view. No DB/API/runtime wiring, no XP issuance. 109 assertions executed on matching JS functions (threshold implementation equivalent to original); checked-in Node tests import actual threshold. Full exact candidate verification still required.
+
+## Required continuation
+
+1. Verify main unchanged, PR #62 unmerged, branch ancestry and Vercel suppression. Review disclosures with 320px Chromium/WebKit and confirm hidden actual market does not leak. Record Phase C closure only after required refinements pass.
+2. Inspect migrations and existing XP storage. Add migration 006 (additive, guarded rollback) with append-only founder-owned XP award journal, unique (founder_id, award_key), versioned amount constraints, canonical quest-result composite FK, finalized-run/graduation evidence, existing v2_milestone_evidence linkage and validated positive-profit/opening source. Require proof of first unique completion and first qualifying event; protect against cross-founder and orphan evidence. Preserve 001–005 byte-identically. Derive bounded total from eight rows or reconcile any cached total. Reconcile XP independently of G and legacy cycle XP. No new real issuance. Update schema/backup/audit/restore tooling for gen6 without triggering hosted workflows.
+3. Implement both transaction stores and source-verification APIs. Award first quest once on completed verified quest; graduation only after all five and finalized run; first business and first positive operating cycle via durable Phase C milestone evidence in the same founder transaction, including first profit after earlier losses. Roll back whole command if XP insert fails. Replays/pauses/losses/purchases/repeated operations/recovery give zero XP. Stable award key, no client-supplied amount, level, source, evidence or time. Ensure source and journal rows are transaction-bound and verify all historical source records before catch-up. No arbitrary XP repair. Existing v1 and legacy operating-cycle XP preserved, not automatically converted or added; document reconciliation and escalate ambiguous historical entitlements before awarding. No unrestricted legacy backfill.
+4. Wire default-off, hosted-denied test config, require Phase B/C guards, migration flag and exact Phase D test opt-in. The authoritative level provider reads validated persisted XP in the same lock; no production fixture or graduation shortcut. Keep Phase C fixture path only for existing isolated tests; Phase D test path uses journal, not injected caller level. No business opening with missing/corrupt journal; no external endpoint for awarding XP. Distinguish design approval from runtime activation.
+5. Integrate sanitized progression view into Origin and Founder Hub (XP, level, approved ranks L1–10, progress, receipts without private IDs). No rank invented above 10, no later features unlocked. 775 XP after graduation, 975 after first business, 1,075 after first positive cycle; Level 5 = 700, Level 6 = 1,000. D5 expansion remains unavailable. Keep Story, contract, daily, weekly awards inactive. Preserve cinematic UX and other approved behavior.
+6. Unit, service twin and PostgreSQL tests: exhaustive level boundaries, first completion/graduation including 0 G, duplicate/race/rollback/forged evidence, replay across policies, first-profit after losses, no double XP, migration apply/reapply/rollback, populated restore, historical legacy rows unchanged, ledger and XP reconciliation, auth and privacy, hosted refusal and no activation, browser tests including exact C disclosure copy. Exact head SHA and all CI evidence. No production changes or live DB/backup runs. PR may be draft only if deployment suppression confirmed; no merge; Phase E stays locked. Deliver acceptance report with defects/unknowns and actual evidence.

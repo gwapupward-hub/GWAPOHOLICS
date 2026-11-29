@@ -1,0 +1,170 @@
+{
+  "phase": "D",
+  "scope": "OC-A-001 D6 authoritative XP journal (test-only, default-off, not activated)",
+  "baseline": "bfbf5fc9d7942857df5d626012fe4f37b6e202b9",
+  "founderCandidate": "a60638e8baeeeb80301f98b4c6fcd3094b3f4347",
+  "verifiedPhaseCParent": "91881744a231ee3c73c3d368d3f2624297b38a96",
+  "codeCandidate": "933ea6a3d41fae1a46c0c60407c1bc53853321c9",
+  "draftPullRequest": 63,
+  "approvedJourney": {
+    "start": {
+      "xp": 0,
+      "level": 1,
+      "rank": "Beginner"
+    },
+    "afterFiveQuests": {
+      "xp": 375,
+      "level": 3
+    },
+    "afterGraduation": {
+      "xp": 775,
+      "level": 5,
+      "rank": "Founder",
+      "threshold": 700
+    },
+    "afterFirstBusiness": {
+      "xp": 975,
+      "level": 5
+    },
+    "afterFirstProfitableCycle": {
+      "xp": 1075,
+      "level": 6,
+      "rank": "Operator",
+      "threshold": 1000
+    }
+  },
+  "thresholds": {
+    "formula": "25*(L-1)^2+75*(L-1)",
+    "level5": 700,
+    "level6": 1000,
+    "level30": 23200,
+    "ceiling": 30
+  },
+  "localResults": {
+    "unit": {
+      "tests": 342,
+      "pass": 342,
+      "fail": 0,
+      "newForPhaseD": 29
+    },
+    "postgres": {
+      "ledger": "1/1",
+      "founder": "43/43",
+      "phaseC": "30/30",
+      "phaseD": "19/19"
+    },
+    "chromiumBrowser": {
+      "pass": 22,
+      "failedLocallyOnlyBecauseWebKitIsNotInstalled": 4
+    },
+    "levelBoundaryAssertions": "every XP total 0..23500 and every level 1..30"
+  },
+  "mutationChecks": {
+    "suite": "tests/v2-phase-d-service.test.mjs",
+    "mutants": [
+      {
+        "defect": "skip the first-completion check (replays pay)",
+        "killed": true
+      },
+      {
+        "defect": "drop the first-profit award",
+        "killed": true
+      },
+      {
+        "defect": "honour an injected level provider",
+        "killed": true
+      },
+      {
+        "defect": "swallow journal corruption instead of failing closed",
+        "killed": true
+      },
+      {
+        "defect": "treat history gaps as corruption",
+        "killed": true
+      }
+    ]
+  },
+  "migrations": {
+    "preservedByteForByte": [
+      "001_initial",
+      "002_v2_founder_entry",
+      "003_v2_first_business",
+      "004_v2_operating_cycles",
+      "005_v2_streetwear_market",
+      "005_v2_streetwear_market.down"
+    ],
+    "added": "006_v2_xp_journal",
+    "checks": [
+      "apply",
+      "re-apply",
+      "refuse unconfirmed rollback",
+      "refuse rollback over history",
+      "confirmed rollback when empty",
+      "re-apply after rollback",
+      "pre-existing catalogue unchanged"
+    ]
+  },
+  "populatedGeneration6Restore": {
+    "run": "local disposable PostgreSQL 16 only; the hosted backup workflow was not executed",
+    "verifierLines": [
+      "t|t|t|t",
+      "0|0|0|0|0"
+    ],
+    "sourceAndRestoredCopyCountsIdentical": true,
+    "rows": {
+      "v2_founders": 3,
+      "v2_origin_quest_results": 20,
+      "v2_origin_settlements": 4,
+      "v2_milestone_evidence": 2,
+      "v2_xp_awards": 10
+    },
+    "xpIssuedAcrossFixtureFounders": 1225,
+    "pendingEntitlementRows": 10,
+    "journalDefects": 0,
+    "negative": "a generation-6 audit of an archive without v2_xp_awards fails"
+  },
+  "hostedSystemsTouched": [],
+  "activation": {
+    "phaseD": null,
+    "reason": "default off; every gate independent; refused in all hosted environments"
+  },
+  "ci": {
+    "candidate": "933ea6a3d41fae1a46c0c60407c1bc53853321c9",
+    "baseline": {
+      "push": 46237419284,
+      "pullRequest": 46237491620,
+      "result": "success"
+    },
+    "postgresLedger": {
+      "run": 46237491619,
+      "postgres": "17",
+      "steps": 12,
+      "result": "success",
+      "includes": [
+        "phase-d suite 19/19",
+        "generation-6 populated restore"
+      ]
+    },
+    "mobileEngines": {
+      "run": 46237491588,
+      "engines": [
+        "chromium",
+        "webkit"
+      ],
+      "tests": 45,
+      "pass": 45,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "vercelSuppression": {
+    "project": "prj_CHWo2Us3P0WDd4LkRNe1iMlcyRWF",
+    "deploymentsSinceBaseline": 0,
+    "deploymentsForBranch": 0,
+    "deploymentsForCandidateSha": 0,
+    "checkedBeforePush": true,
+    "checkedAfterPush": true,
+    "checkedAfterPullRequest": true
+  }
+}
