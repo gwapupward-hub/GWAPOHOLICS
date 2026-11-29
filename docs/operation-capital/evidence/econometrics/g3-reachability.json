@@ -1,0 +1,193 @@
+{
+  "kind": "deterministic-analysis",
+  "originHeadroom": {
+    "regimeClasses": 32,
+    "minimumOfMaximumRunScore": 2500,
+    "note": "Every one of the 32 regime classes can score 2,500, so a founder with headroom can always (with perfect play) be credited all of it."
+  },
+  "nonOwnerIdentity": "A non-owner's capital is Origin credits (plus any grant): it never falls, so c = best + grants and headroom = 2,500 - best > 1,750 whenever c < 750. No non-owner can be rule-locked below 750 G; the gap is skill, not rules.",
+  "variants": {
+    "implemented-v2.1": {
+      "comeback": false,
+      "sponsored": false,
+      "description": "What the code does today: no recovery mechanic exists.",
+      "checked": 751800,
+      "lockedOut": 15150,
+      "examples": [
+        {
+          "owner": true,
+          "capitalG": 0,
+          "originHeadroomG": 0,
+          "grantsUsed": 0,
+          "grantedG": 0
+        },
+        {
+          "owner": true,
+          "capitalG": 0,
+          "originHeadroomG": 0,
+          "grantsUsed": 1,
+          "grantedG": 250
+        },
+        {
+          "owner": true,
+          "capitalG": 0,
+          "originHeadroomG": 0,
+          "grantsUsed": 2,
+          "grantedG": 500
+        }
+      ]
+    },
+    "approved-recovery-spec": {
+      "comeback": true,
+      "sponsored": "after-grants-exhausted",
+      "assetDenial": false,
+      "description": "OC-A-001 D7 Comeback plus OC-D-002 Sponsored, as written, no asset denial.",
+      "checked": 751800,
+      "lockedOut": 0,
+      "examples": []
+    },
+    "approved-recovery-spec+asset-denial": {
+      "comeback": true,
+      "sponsored": "after-grants-exhausted",
+      "assetDenial": true,
+      "description": "As written, where the asset-aware Comeback rule denies an owner whose business assets are counted.",
+      "checked": 751800,
+      "lockedOut": 10100,
+      "examples": [
+        {
+          "owner": true,
+          "capitalG": 0,
+          "originHeadroomG": 0,
+          "grantsUsed": 0,
+          "grantedG": 0
+        },
+        {
+          "owner": true,
+          "capitalG": 0,
+          "originHeadroomG": 0,
+          "grantsUsed": 1,
+          "grantedG": 250
+        },
+        {
+          "owner": true,
+          "capitalG": 0,
+          "originHeadroomG": 1,
+          "grantsUsed": 0,
+          "grantedG": 0
+        }
+      ]
+    },
+    "proposed-sponsored-eligibility-fix": {
+      "comeback": true,
+      "sponsored": "after-grants-exhausted-or-comeback-ineligible",
+      "assetDenial": true,
+      "description": "PROPOSAL for review: Sponsored also opens when Comeback is ineligible, not only when exhausted.",
+      "checked": 751800,
+      "lockedOut": 0,
+      "examples": []
+    }
+  },
+  "sponsoredBounds": {
+    "maxIssuanceG": {
+      "days7": 35,
+      "days30": 140,
+      "days90": 370,
+      "days365": 1435
+    },
+    "daysToFloorFrom": {
+      "0": 20,
+      "25": 17,
+      "50": 9,
+      "65": 3,
+      "80": 1,
+      "99": 1
+    }
+  },
+  "witnesses": {
+    "CE-1": [
+      {
+        "supplier": "scheduled",
+        "openingBalanceG": 2000,
+        "steps": 24,
+        "endBalanceG": 92,
+        "lossPath": [
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -93,
+          -12,
+          -12,
+          -12,
+          -12
+        ],
+        "originReplayCredits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "operateAttempts": {
+          "conservative": "insufficient_capital",
+          "balanced": "insufficient_capital",
+          "aggressive": "insufficient_capital"
+        },
+        "otherImplementedSources": "none: pause moves no capital, a second business is not allowed, no recovery mechanic exists",
+        "lockedOut": true
+      },
+      {
+        "supplier": "flexible",
+        "openingBalanceG": 2000,
+        "steps": 16,
+        "endBalanceG": 92,
+        "lossPath": [
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -122,
+          -78
+        ],
+        "originReplayCredits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "operateAttempts": {
+          "conservative": "insufficient_capital",
+          "balanced": "insufficient_capital",
+          "aggressive": "insufficient_capital"
+        },
+        "otherImplementedSources": "none: pause moves no capital, a second business is not allowed, no recovery mechanic exists",
+        "lockedOut": true
+      }
+    ]
+  },
+  "runHash": "7a2e588df5968adca465abc49b63e7ef0e45666f05a8fadf1a232ac4f37e2706"
+}
