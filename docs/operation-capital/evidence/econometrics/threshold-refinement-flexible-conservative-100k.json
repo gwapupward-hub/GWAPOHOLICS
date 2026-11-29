@@ -1,0 +1,522 @@
+{
+  "kind": "synthetic-model-not-player-evidence",
+  "supplier": "flexible",
+  "strategy": "conservative",
+  "seed": 20261129,
+  "days": 30,
+  "foundersPerCell": 100000,
+  "grid": [
+    750,
+    760,
+    770,
+    780,
+    790,
+    800,
+    810,
+    820,
+    830,
+    840,
+    850
+  ],
+  "cells": [
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 750,
+      "reserveAfterOpeningG": 250,
+      "founders": 100000,
+      "failures": 7495,
+      "rate": 0.07495,
+      "firstProfit": 99912,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 0,
+        "baselineFailures": 7495,
+        "candidateFailures": 7495,
+        "delta": 0,
+        "interval95": null,
+        "blockPendingReview": false,
+        "absoluteTargetMet": false,
+        "exactMcNemarP": 1
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.0749585008299834,
+          "credibleInterval95": [
+            0.0733345236695013,
+            0.0765985807294223
+          ],
+          "probabilityAboveTarget": 1
+        },
+        "jeffreys": {
+          "mean": 0.07495425045749543,
+          "credibleInterval95": [
+            0.07333030782143979,
+            0.07659429615455071
+          ],
+          "probabilityAboveTarget": 1
+        }
+      },
+      "meetsTargetObserved": false,
+      "meetsTargetWithUpper95BelowTarget": false
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 760,
+      "reserveAfterOpeningG": 260,
+      "founders": 100000,
+      "failures": 6330,
+      "rate": 0.0633,
+      "firstProfit": 99912,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 1165,
+        "baselineFailures": 7495,
+        "candidateFailures": 6330,
+        "delta": -0.01165,
+        "interval95": [
+          -0.012315084135887392,
+          -0.01098491586411261
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": false,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.0633087338253235,
+          "credibleInterval95": [
+            0.06180773977765423,
+            0.06482627193547305
+          ],
+          "probabilityAboveTarget": 1
+        },
+        "jeffreys": {
+          "mean": 0.06330436695633043,
+          "credibleInterval95": [
+            0.06180341406538514,
+            0.06482186424061886
+          ],
+          "probabilityAboveTarget": 1
+        }
+      },
+      "meetsTargetObserved": false,
+      "meetsTargetWithUpper95BelowTarget": false
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 770,
+      "reserveAfterOpeningG": 270,
+      "founders": 100000,
+      "failures": 5279,
+      "rate": 0.05279,
+      "firstProfit": 99975,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 2216,
+        "baselineFailures": 7495,
+        "candidateFailures": 5279,
+        "delta": -0.02216,
+        "interval95": [
+          -0.02307238265455426,
+          -0.021247617345445738
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": false,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.05279894402111958,
+          "credibleInterval95": [
+            0.0514213990195196,
+            0.05419343121075844
+          ],
+          "probabilityAboveTarget": 0.9999711297583089
+        },
+        "jeffreys": {
+          "mean": 0.05279447205527945,
+          "credibleInterval95": [
+            0.051416975721543134,
+            0.05418891091587527
+          ],
+          "probabilityAboveTarget": 0.9999703351836174
+        }
+      },
+      "meetsTargetObserved": false,
+      "meetsTargetWithUpper95BelowTarget": false
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 780,
+      "reserveAfterOpeningG": 280,
+      "founders": 100000,
+      "failures": 4494,
+      "rate": 0.04494,
+      "firstProfit": 99975,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 3001,
+        "baselineFailures": 7495,
+        "candidateFailures": 4494,
+        "delta": -0.03001,
+        "interval95": [
+          -0.03106748659061819,
+          -0.028952513409381805
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.044949101017979644,
+          "credibleInterval95": [
+            0.043673596453615904,
+            0.04624184512036805
+          ],
+          "probabilityAboveTarget": 4.4783819059500105e-14
+        },
+        "jeffreys": {
+          "mean": 0.04494455055449446,
+          "credibleInterval95": [
+            0.04366910168749441,
+            0.046237239304277866
+          ],
+          "probabilityAboveTarget": 4.253447282704554e-14
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 790,
+      "reserveAfterOpeningG": 290,
+      "founders": 100000,
+      "failures": 3785,
+      "rate": 0.03785,
+      "firstProfit": 99975,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 3710,
+        "baselineFailures": 7495,
+        "candidateFailures": 3785,
+        "delta": -0.0371,
+        "interval95": [
+          -0.03827148246130771,
+          -0.03592851753869229
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.0378592428151437,
+          "credibleInterval95": [
+            0.03668512691721165,
+            0.03905086679700215
+          ],
+          "probabilityAboveTarget": 1.0129732621628118e-75
+        },
+        "jeffreys": {
+          "mean": 0.037854621453785466,
+          "credibleInterval95": [
+            0.03668056917687337,
+            0.03904618216474183
+          ],
+          "probabilityAboveTarget": 8.866580706369013e-76
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 800,
+      "reserveAfterOpeningG": 300,
+      "founders": 100000,
+      "failures": 3178,
+      "rate": 0.03178,
+      "firstProfit": 99975,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 4317,
+        "baselineFailures": 7495,
+        "candidateFailures": 3178,
+        "delta": -0.04317,
+        "interval95": [
+          -0.044429698635493474,
+          -0.041910301364506526
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.03178936421271575,
+          "credibleInterval95": [
+            0.03071091751325606,
+            0.03288554888764342
+          ],
+          "probabilityAboveTarget": 8.505163417107318e-176
+        },
+        "jeffreys": {
+          "mean": 0.03178468215317847,
+          "credibleInterval95": [
+            0.03070630764589405,
+            0.03288079499062452
+          ],
+          "probabilityAboveTarget": 6.843939121001445e-176
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 810,
+      "reserveAfterOpeningG": 310,
+      "founders": 100000,
+      "failures": 2672,
+      "rate": 0.02672,
+      "firstProfit": 99997,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 4823,
+        "baselineFailures": 7495,
+        "candidateFailures": 2672,
+        "delta": -0.04823,
+        "interval95": [
+          -0.04955795353575324,
+          -0.04690204646424676
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.026729465410691787,
+          "credibleInterval95": [
+            0.025738799781585164,
+            0.02773806063082057
+          ],
+          "probabilityAboveTarget": 1.0429223470972425e-298
+        },
+        "jeffreys": {
+          "mean": 0.026724732752672474,
+          "credibleInterval95": [
+            0.025734148381192826,
+            0.027733247073674472
+          ],
+          "probabilityAboveTarget": 7.715694156886323e-299
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 820,
+      "reserveAfterOpeningG": 320,
+      "founders": 100000,
+      "failures": 2249,
+      "rate": 0.02249,
+      "firstProfit": 99997,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 5246,
+        "baselineFailures": 7495,
+        "candidateFailures": 2249,
+        "delta": -0.05246,
+        "interval95": [
+          -0.053841882643979155,
+          -0.051078117356020844
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.02249955000899982,
+          "credibleInterval95": [
+            0.021589479017262443,
+            0.02342771074830252
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.022494775052249477,
+          "credibleInterval95": [
+            0.02158479494435489,
+            0.023422845269371932
+          ],
+          "probabilityAboveTarget": 0
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 830,
+      "reserveAfterOpeningG": 330,
+      "founders": 100000,
+      "failures": 1903,
+      "rate": 0.01903,
+      "firstProfit": 99997,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 5592,
+        "baselineFailures": 7495,
+        "candidateFailures": 1903,
+        "delta": -0.05592,
+        "interval95": [
+          -0.05734411881057778,
+          -0.05449588118942222
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.01903961920761585,
+          "credibleInterval95": [
+            0.01820174274971407,
+            0.019895716384173326
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.019034809651903482,
+          "credibleInterval95": [
+            0.01819703406044796,
+            0.019890806326246693
+          ],
+          "probabilityAboveTarget": 0
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 840,
+      "reserveAfterOpeningG": 340,
+      "founders": 100000,
+      "failures": 1567,
+      "rate": 0.01567,
+      "firstProfit": 99997,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 5928,
+        "baselineFailures": 7495,
+        "candidateFailures": 1567,
+        "delta": -0.05928,
+        "interval95": [
+          -0.060743667834852196,
+          -0.0578163321651478
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.015679686406271875,
+          "credibleInterval95": [
+            0.014918924715496107,
+            0.016458795955011214
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.015674843251567483,
+          "credibleInterval95": [
+            0.014914194933334624,
+            0.016453839794452897
+          ],
+          "probabilityAboveTarget": 0
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 850,
+      "reserveAfterOpeningG": 350,
+      "founders": 100000,
+      "failures": 1302,
+      "rate": 0.01302,
+      "firstProfit": 99997,
+      "paired": {
+        "n": 100000,
+        "worse": 0,
+        "better": 6193,
+        "baselineFailures": 7495,
+        "candidateFailures": 1302,
+        "delta": -0.06193,
+        "interval95": [
+          -0.06342391678366473,
+          -0.06043608321633527
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.013029739405211896,
+          "credibleInterval95": [
+            0.012336162298629105,
+            0.013741764587521216
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.013024869751302487,
+          "credibleInterval95": [
+            0.012331418942931719,
+            0.013736769003970545
+          ],
+          "probabilityAboveTarget": 0
+        }
+      },
+      "meetsTargetObserved": true,
+      "meetsTargetWithUpper95BelowTarget": true
+    }
+  ],
+  "policyChanged": false,
+  "runHash": "06a576079f080181ed0939668b3afc53d108fbfcf734c4d459bdcf809bff7c66",
+  "sourceAtStart": {
+    "sha": "402ea044c3c712927023dd7e1c43dc7e31e0fd55",
+    "dirty": false,
+    "correction": "The original field was computed at the END of the run (a script bug, fixed afterwards) and recorded unrelated uncommitted files. The run started at clean commit 402ea04; no module it loads changed between 402ea04 and the evidence commit, and tests/s02-financial-resilience.test.mjs recomputes a 100,000-founder cell at HEAD."
+  }
+}

@@ -23,8 +23,10 @@ export function exactMcNemar(worse, better) {
   return Math.min(1, 2 * tail);
 }
 
+const sourceNow = () => { try { return { sha: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), dirty: execFileSync("git", ["status", "--porcelain", "--", "scripts", "server"], { encoding: "utf8" }).trim() !== "" }; } catch { return null; } };
 export function refine({ supplier = "flexible", strategy, founders = 100000, seed = 20261129, days = 30, grid = REFINEMENT_GRID } = {}) {
   if (grid[0] !== policy.entryCapitalG) throw new RangeError("grid must start at the 750 G entry baseline");
+  const sourceAtStart = sourceNow();   // taken BEFORE the run, when the modules are loaded
   const baseline = new Uint8Array(founders); let baselineFailures = 0;
   const cells = [];
   for (const capitalG of grid) {
@@ -44,8 +46,7 @@ export function refine({ supplier = "flexible", strategy, founders = 100000, see
       meetsTargetObserved: failures / founders < 0.05, meetsTargetWithUpper95BelowTarget: uniform.credibleInterval95[1] < 0.05 });
   }
   const results = { kind: "synthetic-model-not-player-evidence", supplier, strategy, seed, days, foundersPerCell: founders, grid, cells, policyChanged: false };
-  const sha = (() => { try { return { sha: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), dirty: execFileSync("git", ["status", "--porcelain", "--", "scripts", "server"], { encoding: "utf8" }).trim() !== "" }; } catch { return null; } })();
-  return { ...results, runHash: createHash("sha256").update(JSON.stringify(results)).digest("hex"), sourceAtStart: sha };
+  return { ...results, runHash: createHash("sha256").update(JSON.stringify(results)).digest("hex"), sourceAtStart };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
