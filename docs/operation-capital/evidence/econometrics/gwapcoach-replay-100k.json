@@ -1,0 +1,31 @@
+{
+  "kind": "synthetic-behaviour-model-not-player-evidence",
+  "founders": 100000,
+  "replays": 3,
+  "seed": 20261129,
+  "assumption": "assisted founders play the expected-value path on the coached quest only; everything else (seeds, other decisions) is identical",
+  "meanCreditPerFounderG": {
+    "unassisted": 270.16,
+    "assisted": 439.54
+  },
+  "meanCreditByReplayG": {
+    "unassisted": [
+      148.41,
+      73.83,
+      47.92
+    ],
+    "assisted": [
+      283.21,
+      99.32,
+      57.01
+    ]
+  },
+  "foundersBelow750AfterRun1": 1359,
+  "reached750WithinReplays": {
+    "unassisted": 1359,
+    "assisted": 1359
+  },
+  "ceilingRespected": true,
+  "xpAwardedByReplays": 0,
+  "runHash": "c6f27bab54edf0f7cda31b8115761dc587e34b19914d2c2e088a41232e03dd0c"
+}

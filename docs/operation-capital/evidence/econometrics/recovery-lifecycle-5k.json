@@ -1,0 +1,658 @@
+{
+  "kind": "synthetic-behaviour-model-not-player-evidence",
+  "seed": 20261129,
+  "foundersPerCohort": 5000,
+  "days": 90,
+  "oracle": "recoveryDecision (unchanged)",
+  "bounds": {
+    "comebackPerFounderMaxG": 500,
+    "sponsoredPerRolling7dMaxG": 35,
+    "sponsoredOver90dExactMaxG": 370
+  },
+  "cohorts": [
+    {
+      "supplier": "scheduled",
+      "strategy": "conservative",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 0,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 0,
+        "p99": 0,
+        "max": 0
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0,
+        "max": 0
+      },
+      "comebackGrants": 0,
+      "sponsoredClaims": 0,
+      "attempts": 0,
+      "failures": 0,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": null,
+      "recoveredEpisodeShare": null,
+      "stuckAtHorizon": 0,
+      "maxSingleEpisodeDays": 0,
+      "denials": {}
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "conservative",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 615,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 20.81,
+        "p99": 306,
+        "max": 365
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0.02,
+        "max": 49
+      },
+      "comebackGrants": 666,
+      "sponsoredClaims": 18,
+      "attempts": 901,
+      "failures": 160,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 0.9941,
+      "stuckAtHorizon": 8,
+      "maxSingleEpisodeDays": 7.75,
+      "denials": {
+        "sponsored_cooldown": 35,
+        "sponsored_weekly_limit": 22
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adaptive",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 67,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 2.09,
+        "p99": 153,
+        "max": 163
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0,
+        "max": 0
+      },
+      "comebackGrants": 67,
+      "sponsoredClaims": 0,
+      "attempts": 82,
+      "failures": 15,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 1,
+      "stuckAtHorizon": 0,
+      "maxSingleEpisodeDays": 2,
+      "denials": {}
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adaptive",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 3410,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 188.03,
+        "p99": 427,
+        "max": 462
+      },
+      "sponsoredGPerFounder": {
+        "mean": 14.53,
+        "max": 144
+      },
+      "comebackGrants": 5562,
+      "sponsoredClaims": 13161,
+      "attempts": 86975,
+      "failures": 9431,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 0.9574,
+      "stuckAtHorizon": 613,
+      "maxSingleEpisodeDays": 16.25,
+      "denials": {
+        "sponsored_cooldown": 27735,
+        "sponsored_weekly_limit": 24810,
+        "comeback_cooldown": 6276
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "aggressive",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 1298,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 52.94,
+        "p99": 341,
+        "max": 419
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0.68,
+        "max": 105
+      },
+      "comebackGrants": 1670,
+      "sponsoredClaims": 434,
+      "attempts": 6864,
+      "failures": 609,
+      "disciplineLessons": 16,
+      "lessonShareOfDistressed": 0.0054,
+      "recoveredEpisodeShare": 0.9995,
+      "stuckAtHorizon": 2,
+      "maxSingleEpisodeDays": 13.75,
+      "denials": {
+        "comeback_cooldown": 3060,
+        "sponsored_cooldown": 618,
+        "sponsored_weekly_limit": 460
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "aggressive",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 429.63,
+        "p99": 471,
+        "max": 496
+      },
+      "sponsoredGPerFounder": {
+        "mean": 116.22,
+        "max": 175
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 121571,
+      "attempts": 786231,
+      "failures": 82992,
+      "disciplineLessons": 927,
+      "lessonShareOfDistressed": 0.075,
+      "recoveredEpisodeShare": 0.95,
+      "stuckAtHorizon": 3710,
+      "maxSingleEpisodeDays": 17.75,
+      "denials": {
+        "comeback_cooldown": 52322,
+        "sponsored_cooldown": 271041,
+        "sponsored_weekly_limit": 247552
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "novice",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 509,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 17.76,
+        "p99": 305,
+        "max": 396
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0.03,
+        "max": 90
+      },
+      "comebackGrants": 568,
+      "sponsoredClaims": 23,
+      "attempts": 1241,
+      "failures": 130,
+      "disciplineLessons": 11,
+      "lessonShareOfDistressed": 0.0177,
+      "recoveredEpisodeShare": 1,
+      "stuckAtHorizon": 0,
+      "maxSingleEpisodeDays": 8,
+      "denials": {
+        "comeback_cooldown": 402,
+        "sponsored_cooldown": 50,
+        "sponsored_weekly_limit": 57
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "novice",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 4995,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 388.42,
+        "p99": 449,
+        "max": 473
+      },
+      "sponsoredGPerFounder": {
+        "mean": 77.86,
+        "max": 156
+      },
+      "comebackGrants": 9955,
+      "sponsoredClaims": 70737,
+      "attempts": 411448,
+      "failures": 45501,
+      "disciplineLessons": 737,
+      "lessonShareOfDistressed": 0.0743,
+      "recoveredEpisodeShare": 0.9485,
+      "stuckAtHorizon": 2643,
+      "maxSingleEpisodeDays": 17.5,
+      "denials": {
+        "comeback_cooldown": 20330,
+        "sponsored_cooldown": 136394,
+        "sponsored_weekly_limit": 127914
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 437,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 15.68,
+        "p99": 184,
+        "max": 413
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0.05,
+        "max": 99
+      },
+      "comebackGrants": 478,
+      "sponsoredClaims": 41,
+      "attempts": 943,
+      "failures": 140,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 1,
+      "stuckAtHorizon": 0,
+      "maxSingleEpisodeDays": 20.75,
+      "denials": {
+        "comeback_cooldown": 106,
+        "sponsored_cooldown": 90,
+        "sponsored_weekly_limit": 88
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 438.83,
+        "p99": 487,
+        "max": 510
+      },
+      "sponsoredGPerFounder": {
+        "mean": 106.81,
+        "max": 163
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 128549,
+      "attempts": 934553,
+      "failures": 100722,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 0.8642,
+      "stuckAtHorizon": 4812,
+      "maxSingleEpisodeDays": 37,
+      "denials": {
+        "comeback_cooldown": 21893,
+        "sponsored_cooldown": 351898,
+        "sponsored_weekly_limit": 321491
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adaptive",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 620,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 23.06,
+        "p99": 324,
+        "max": 460
+      },
+      "sponsoredGPerFounder": {
+        "mean": 0.13,
+        "max": 118
+      },
+      "comebackGrants": 694,
+      "sponsoredClaims": 138,
+      "attempts": 2722,
+      "failures": 289,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 0.9973,
+      "stuckAtHorizon": 2,
+      "maxSingleEpisodeDays": 26.75,
+      "denials": {
+        "comeback_cooldown": 967,
+        "sponsored_cooldown": 334,
+        "sponsored_weekly_limit": 300
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adaptive",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 4989,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 432.62,
+        "p99": 495,
+        "max": 515
+      },
+      "sponsoredGPerFounder": {
+        "mean": 101.04,
+        "max": 164
+      },
+      "comebackGrants": 9929,
+      "sponsoredClaims": 121480,
+      "attempts": 907589,
+      "failures": 95596,
+      "disciplineLessons": 0,
+      "lessonShareOfDistressed": 0,
+      "recoveredEpisodeShare": 0.8624,
+      "stuckAtHorizon": 4647,
+      "maxSingleEpisodeDays": 37.25,
+      "denials": {
+        "comeback_cooldown": 44624,
+        "sponsored_cooldown": 333175,
+        "sponsored_weekly_limit": 302785
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 1959,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 95.49,
+        "p99": 460,
+        "max": 514
+      },
+      "sponsoredGPerFounder": {
+        "mean": 4.28,
+        "max": 149
+      },
+      "comebackGrants": 2700,
+      "sponsoredClaims": 4884,
+      "attempts": 46400,
+      "failures": 4170,
+      "disciplineLessons": 37,
+      "lessonShareOfDistressed": 0.0087,
+      "recoveredEpisodeShare": 0.972,
+      "stuckAtHorizon": 105,
+      "maxSingleEpisodeDays": 35.5,
+      "denials": {
+        "comeback_cooldown": 10471,
+        "sponsored_cooldown": 12666,
+        "sponsored_weekly_limit": 11479
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 460.15,
+        "p99": 514,
+        "max": 545
+      },
+      "sponsoredGPerFounder": {
+        "mean": 123.35,
+        "max": 184
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 153495,
+      "attempts": 1180242,
+      "failures": 121474,
+      "disciplineLessons": 472,
+      "lessonShareOfDistressed": 0.037,
+      "recoveredEpisodeShare": 0.8711,
+      "stuckAtHorizon": 4878,
+      "maxSingleEpisodeDays": 38.25,
+      "denials": {
+        "comeback_cooldown": 82312,
+        "sponsored_cooldown": 423215,
+        "sponsored_weekly_limit": 389359
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "novice",
+      "regime": "baseline",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 1762,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 82.91,
+        "p99": 434,
+        "max": 508
+      },
+      "sponsoredGPerFounder": {
+        "mean": 3.11,
+        "max": 162
+      },
+      "comebackGrants": 2391,
+      "sponsoredClaims": 3280,
+      "attempts": 29178,
+      "failures": 2784,
+      "disciplineLessons": 115,
+      "lessonShareOfDistressed": 0.0346,
+      "recoveredEpisodeShare": 0.9774,
+      "stuckAtHorizon": 72,
+      "maxSingleEpisodeDays": 32.25,
+      "denials": {
+        "sponsored_cooldown": 8027,
+        "sponsored_weekly_limit": 6992,
+        "comeback_cooldown": 5603
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "novice",
+      "regime": "recession",
+      "profile": "typical",
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 451.04,
+        "p99": 501,
+        "max": 534
+      },
+      "sponsoredGPerFounder": {
+        "mean": 116.87,
+        "max": 168
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 142560,
+      "attempts": 1053226,
+      "failures": 111065,
+      "disciplineLessons": 1276,
+      "lessonShareOfDistressed": 0.1178,
+      "recoveredEpisodeShare": 0.8715,
+      "stuckAtHorizon": 4734,
+      "maxSingleEpisodeDays": 36.75,
+      "denials": {
+        "comeback_cooldown": 55711,
+        "sponsored_cooldown": 382362,
+        "sponsored_weekly_limit": 350487
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "regime": "recession",
+      "profile": "strong",
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 493.99,
+        "p99": 547,
+        "max": 571
+      },
+      "sponsoredGPerFounder": {
+        "mean": 157.1,
+        "max": 189
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 164829,
+      "attempts": 1490550,
+      "failures": 11281,
+      "disciplineLessons": 499,
+      "lessonShareOfDistressed": 0.032,
+      "recoveredEpisodeShare": 0.8916,
+      "stuckAtHorizon": 4804,
+      "maxSingleEpisodeDays": 27.75,
+      "denials": {
+        "comeback_cooldown": 82043,
+        "sponsored_cooldown": 448527,
+        "sponsored_weekly_limit": 773378
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "regime": "recession",
+      "profile": "weak",
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 445.14,
+        "p99": 503,
+        "max": 527
+      },
+      "sponsoredGPerFounder": {
+        "mean": 108.02,
+        "max": 167
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 107128,
+      "attempts": 788631,
+      "failures": 256633,
+      "disciplineLessons": 413,
+      "lessonShareOfDistressed": 0.0468,
+      "recoveredEpisodeShare": 0.8602,
+      "stuckAtHorizon": 4840,
+      "maxSingleEpisodeDays": 48.5,
+      "denials": {
+        "comeback_cooldown": 82898,
+        "sponsored_cooldown": 290030,
+        "sponsored_weekly_limit": 41794
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adversarial-distress-seeking",
+      "regime": "baseline",
+      "profile": "strong",
+      "adversarial": true,
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 443.43,
+        "p99": 495,
+        "max": 513
+      },
+      "sponsoredGPerFounder": {
+        "mean": 129.18,
+        "max": 199
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 102213,
+      "attempts": 690674,
+      "failures": 5554,
+      "disciplineLessons": 29877,
+      "lessonShareOfDistressed": 0.958,
+      "recoveredEpisodeShare": 0.9628,
+      "stuckAtHorizon": 2694,
+      "maxSingleEpisodeDays": 12.75,
+      "denials": {
+        "comeback_cooldown": 34439,
+        "sponsored_cooldown": 178753,
+        "sponsored_weekly_limit": 330144
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adversarial-distress-seeking",
+      "regime": "baseline",
+      "profile": "strong",
+      "adversarial": true,
+      "founders": 5000,
+      "distressed": 5000,
+      "invalidTransitions": 0,
+      "recoveryGPerFounder": {
+        "mean": 485.48,
+        "p99": 538,
+        "max": 569
+      },
+      "sponsoredGPerFounder": {
+        "mean": 151.58,
+        "max": 215
+      },
+      "comebackGrants": 10000,
+      "sponsoredClaims": 155892,
+      "attempts": 1381333,
+      "failures": 10591,
+      "disciplineLessons": 36394,
+      "lessonShareOfDistressed": 0.9032,
+      "recoveredEpisodeShare": 0.8898,
+      "stuckAtHorizon": 4550,
+      "maxSingleEpisodeDays": 27,
+      "denials": {
+        "comeback_cooldown": 61953,
+        "sponsored_cooldown": 407813,
+        "sponsored_weekly_limit": 699077
+      }
+    }
+  ],
+  "antiFarming": {
+    "adversaryMaxRecoveryG": 569,
+    "honestMaxRecoveryG": 571,
+    "adversaryLessonShare": [
+      0.958,
+      0.9032
+    ],
+    "honestLessonShareMax": 0.1178,
+    "invalidTransitions": 0
+  },
+  "runHash": "6fbdab1aa6cd4ebb1a73617f9eaa37a8e0bd7379c5bd0af48fc719cb4b104d28"
+}

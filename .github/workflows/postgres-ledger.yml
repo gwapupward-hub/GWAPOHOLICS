@@ -73,3 +73,10 @@ jobs:
           CI_DATABASE_URL: ${{ env.GWAPOHOLICS_TEST_DATABASE_URL }}
           CI_SOURCE_DB: gwapoholics_phased_ci
         run: bash scripts/rehearse-ci-xp-reconciliation.sh
+      # Sprint 02-B/C: the inactive recovery candidate with DRAFT migration 007, on its own scratch databases only.
+      - name: Exercise the recovery candidate and draft migration 007 on real Postgres
+        run: node --test tests/integration/postgres-recovery-candidate.test.mjs
+      # Sprint 02-A: the hosted rehearsal's server audit and apply core on a throwaway least-privilege role; the full hosted
+      # preflight must refuse here (this is PostgreSQL 16, not Neon).
+      - name: Exercise the hosted rehearsal audit and manifest-bound apply core on real Postgres
+        run: node --test tests/integration/postgres-hosted-rehearsal.test.mjs

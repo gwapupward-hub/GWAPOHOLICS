@@ -1,0 +1,493 @@
+{
+  "kind": "synthetic-model-not-player-evidence",
+  "seed": 20261129,
+  "foundersPerCohort": 10000,
+  "horizonDays": 30,
+  "openingCapitalG": 750,
+  "indicator": "operated opportunities in the 7 days before the first fall below 100 G where the forecast was weak and the plan was larger than conservative",
+  "cohorts": [
+    {
+      "supplier": "scheduled",
+      "strategy": "conservative",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 0,
+      "riskyIntoWeakHistogram": {},
+      "invertedForecastUse": {
+        "flagged": 0,
+        "shareOfDistressed": null
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 0,
+          "shareOfDistressed": null
+        },
+        "2": {
+          "flagged": 0,
+          "shareOfDistressed": null
+        },
+        "3": {
+          "flagged": 0,
+          "shareOfDistressed": null
+        },
+        "4": {
+          "flagged": 0,
+          "shareOfDistressed": null
+        },
+        "5": {
+          "flagged": 0,
+          "shareOfDistressed": null
+        },
+        "6": {
+          "flagged": 0,
+          "shareOfDistressed": null
+        }
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adaptive",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 134,
+      "riskyIntoWeakHistogram": {
+        "0": 134
+      },
+      "invertedForecastUse": {
+        "flagged": 0,
+        "shareOfDistressed": 0
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "2": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "3": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "4": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "5": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "6": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        }
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "aggressive",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 2499,
+      "riskyIntoWeakHistogram": {
+        "0": 67,
+        "1": 353,
+        "2": 620,
+        "3": 368,
+        "4": 272,
+        "5": 206,
+        "6": 161,
+        "7": 127,
+        "8": 111,
+        "9": 72,
+        "10": 46,
+        "11": 44,
+        "12": 28,
+        "13": 12,
+        "14": 5,
+        "15": 6,
+        "16": 1
+      },
+      "invertedForecastUse": {
+        "flagged": 0,
+        "shareOfDistressed": 0
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 2432,
+          "shareOfDistressed": 0.9732
+        },
+        "2": {
+          "flagged": 2079,
+          "shareOfDistressed": 0.8319
+        },
+        "3": {
+          "flagged": 1459,
+          "shareOfDistressed": 0.5838
+        },
+        "4": {
+          "flagged": 1091,
+          "shareOfDistressed": 0.4366
+        },
+        "5": {
+          "flagged": 819,
+          "shareOfDistressed": 0.3277
+        },
+        "6": {
+          "flagged": 613,
+          "shareOfDistressed": 0.2453
+        }
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "novice",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 902,
+      "riskyIntoWeakHistogram": {
+        "0": 30,
+        "1": 177,
+        "2": 275,
+        "3": 173,
+        "4": 128,
+        "5": 48,
+        "6": 38,
+        "7": 18,
+        "8": 6,
+        "9": 7,
+        "10": 2
+      },
+      "invertedForecastUse": {
+        "flagged": 11,
+        "shareOfDistressed": 0.0122
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 872,
+          "shareOfDistressed": 0.9667
+        },
+        "2": {
+          "flagged": 695,
+          "shareOfDistressed": 0.7705
+        },
+        "3": {
+          "flagged": 420,
+          "shareOfDistressed": 0.4656
+        },
+        "4": {
+          "flagged": 247,
+          "shareOfDistressed": 0.2738
+        },
+        "5": {
+          "flagged": 119,
+          "shareOfDistressed": 0.1319
+        },
+        "6": {
+          "flagged": 71,
+          "shareOfDistressed": 0.0787
+        }
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adversarial-distress-seeking",
+      "adversarial": true,
+      "founders": 10000,
+      "distressed": 9830,
+      "riskyIntoWeakHistogram": {
+        "0": 471,
+        "1": 514,
+        "2": 3394,
+        "3": 1959,
+        "4": 1431,
+        "5": 765,
+        "6": 537,
+        "7": 279,
+        "8": 237,
+        "9": 112,
+        "10": 69,
+        "11": 45,
+        "12": 9,
+        "13": 7,
+        "17": 1
+      },
+      "invertedForecastUse": {
+        "flagged": 8761,
+        "shareOfDistressed": 0.8913
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 9359,
+          "shareOfDistressed": 0.9521
+        },
+        "2": {
+          "flagged": 8845,
+          "shareOfDistressed": 0.8998
+        },
+        "3": {
+          "flagged": 5451,
+          "shareOfDistressed": 0.5545
+        },
+        "4": {
+          "flagged": 3492,
+          "shareOfDistressed": 0.3552
+        },
+        "5": {
+          "flagged": 2061,
+          "shareOfDistressed": 0.2097
+        },
+        "6": {
+          "flagged": 1296,
+          "shareOfDistressed": 0.1318
+        }
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 756,
+      "riskyIntoWeakHistogram": {
+        "0": 756
+      },
+      "invertedForecastUse": {
+        "flagged": 0,
+        "shareOfDistressed": 0
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "2": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "3": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "4": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "5": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "6": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        }
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adaptive",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 1222,
+      "riskyIntoWeakHistogram": {
+        "0": 1222
+      },
+      "invertedForecastUse": {
+        "flagged": 0,
+        "shareOfDistressed": 0
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "2": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "3": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "4": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "5": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        },
+        "6": {
+          "flagged": 0,
+          "shareOfDistressed": 0
+        }
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 3830,
+      "riskyIntoWeakHistogram": {
+        "0": 377,
+        "1": 1156,
+        "2": 913,
+        "3": 429,
+        "4": 263,
+        "5": 178,
+        "6": 130,
+        "7": 101,
+        "8": 76,
+        "9": 67,
+        "10": 52,
+        "11": 32,
+        "12": 21,
+        "13": 16,
+        "14": 10,
+        "15": 4,
+        "16": 4,
+        "17": 1
+      },
+      "invertedForecastUse": {
+        "flagged": 0,
+        "shareOfDistressed": 0
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 3453,
+          "shareOfDistressed": 0.9016
+        },
+        "2": {
+          "flagged": 2297,
+          "shareOfDistressed": 0.5997
+        },
+        "3": {
+          "flagged": 1384,
+          "shareOfDistressed": 0.3614
+        },
+        "4": {
+          "flagged": 955,
+          "shareOfDistressed": 0.2493
+        },
+        "5": {
+          "flagged": 692,
+          "shareOfDistressed": 0.1807
+        },
+        "6": {
+          "flagged": 514,
+          "shareOfDistressed": 0.1342
+        }
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "novice",
+      "adversarial": false,
+      "founders": 10000,
+      "distressed": 3277,
+      "riskyIntoWeakHistogram": {
+        "0": 287,
+        "1": 1002,
+        "2": 834,
+        "3": 482,
+        "4": 270,
+        "5": 179,
+        "6": 122,
+        "7": 58,
+        "8": 29,
+        "9": 7,
+        "10": 6,
+        "11": 1
+      },
+      "invertedForecastUse": {
+        "flagged": 30,
+        "shareOfDistressed": 0.0092
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 2990,
+          "shareOfDistressed": 0.9124
+        },
+        "2": {
+          "flagged": 1988,
+          "shareOfDistressed": 0.6067
+        },
+        "3": {
+          "flagged": 1154,
+          "shareOfDistressed": 0.3522
+        },
+        "4": {
+          "flagged": 672,
+          "shareOfDistressed": 0.2051
+        },
+        "5": {
+          "flagged": 402,
+          "shareOfDistressed": 0.1227
+        },
+        "6": {
+          "flagged": 223,
+          "shareOfDistressed": 0.0681
+        }
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adversarial-distress-seeking",
+      "adversarial": true,
+      "founders": 10000,
+      "distressed": 9976,
+      "riskyIntoWeakHistogram": {
+        "0": 65,
+        "1": 4714,
+        "2": 885,
+        "3": 1657,
+        "4": 639,
+        "5": 582,
+        "6": 538,
+        "7": 314,
+        "8": 286,
+        "9": 142,
+        "10": 70,
+        "11": 47,
+        "12": 24,
+        "13": 8,
+        "14": 2,
+        "15": 2,
+        "17": 1
+      },
+      "invertedForecastUse": {
+        "flagged": 5151,
+        "shareOfDistressed": 0.5163
+      },
+      "flaggedAtThreshold": {
+        "1": {
+          "flagged": 9911,
+          "shareOfDistressed": 0.9935
+        },
+        "2": {
+          "flagged": 5197,
+          "shareOfDistressed": 0.521
+        },
+        "3": {
+          "flagged": 4312,
+          "shareOfDistressed": 0.4322
+        },
+        "4": {
+          "flagged": 2655,
+          "shareOfDistressed": 0.2661
+        },
+        "5": {
+          "flagged": 2016,
+          "shareOfDistressed": 0.2021
+        },
+        "6": {
+          "flagged": 1434,
+          "shareOfDistressed": 0.1437
+        }
+      }
+    }
+  ],
+  "runHash": "3d6e7bf71981daf565548084b5d5c4a02cd7370757c0670771b121924f58cf85"
+}
