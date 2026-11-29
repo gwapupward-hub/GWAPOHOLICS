@@ -3,12 +3,20 @@
 // without a database. Real-database behaviour is proven in tests/integration/postgres-founder.test.mjs.
 import { FounderError } from "../../server/v2/origin-engine.mjs";
 
+const XP_KIND_ORDER = ["v1_quest_first_completion", "v1_graduation", "v2_first_business_opened", "v2_first_positive_cashflow_cycle"];
+const XP_SOURCE_TYPES = { v1_quest_first_completion: "origin_quest_result", v1_graduation: "origin_finalization", v2_first_business_opened: "opening_milestone", v2_first_positive_cashflow_cycle: "first_profit_milestone" };
+const XP_APPROVED = {
+  v1_quest_first_completion: { amount: 75, key: null, quests: ["streaming-pivot", "brand-backlash", "supply-shock", "founder-runway", "inflation-trap"] },
+  v1_graduation: { amount: 400, key: "v1:graduated", quests: [] },
+  v2_first_business_opened: { amount: 200, key: "milestone:v2_first_business_opened", quests: [] },
+  v2_first_positive_cashflow_cycle: { amount: 100, key: "milestone:v2_first_positive_cashflow_cycle", quests: [] }
+};
 function violation(name) { return Object.assign(new Error(`duplicate key value violates unique constraint "${name}"`), { code: "23505" }); }
 
 export function createMemoryFounderStore({ commandBudget = { limit: 30, windowSeconds: 60 }, clock = () => Date.now() } = {}) {
   let db = {
     founders: new Map(), tgAccounts: new Map(), runs: new Map(), quests: [], qualification: new Map(), capital: new Map(),
-    businesses: new Map(), cycles: new Map(), upgrades:new Map(), commitments: new Map(), resolutions: new Map(), milestones: [], ledger: [], settlements: [], reputation: [], telemetry: [], receipts: new Map(), legacyPlayers: new Set()
+    businesses: new Map(), cycles: new Map(), upgrades:new Map(), commitments: new Map(), resolutions: new Map(), milestones: [], xp: new Map(), ledger: [], settlements: [], reputation: [], telemetry: [], receipts: new Map(), legacyPlayers: new Set()
   };
   let queue = Promise.resolve();
   const copy = (v) => structuredClone(v);
@@ -118,6 +126,43 @@ export function createMemoryFounderStore({ commandBudget = { limit: 30, windowSe
             if (kind === "v2_first_business_opened" ? business.transactionId !== openingTransactionId || cycleTransactionId
                 : !(db.cycles.get(founderId) ?? []).some((c) => c.transactionId === cycleTransactionId && c.netG > 0) || openingTransactionId) throw violation("v2_milestone_evidence_source");
             db.milestones.push(copy({ founderId, businessId, kind, awardKey, openingTransactionId: openingTransactionId ?? null, cycleTransactionId: cycleTransactionId ?? null, policyReference, occurredAt }));
+          },
+          // --- Operation Capital Phase D twin of migration 006: same method contract, same guard, same ordering. ---
+          async listXpAwards(founderId) {
+            const rank = (k) => XP_KIND_ORDER.indexOf(k);
+            return copy([...(db.xp.get(founderId) ?? [])].sort((a, b) => rank(a.kind) - rank(b.kind) || a.awardedAt - b.awardedAt || a.awardKey.localeCompare(b.awardKey)));
+          },
+          async getXpEvidence(founderId, { kind, questId, sourceId }) {
+            const out = (at, first, source = sourceId) => copy({ founderId, kind, questId: questId ?? null, sourceType: XP_SOURCE_TYPES[kind], sourceId: source, evidenceAt: at, first });
+            if (kind === "v1_quest_first_completion") {
+              const q = db.quests.find((r) => r.founderId === founderId && r.caseId === questId && r.originRunId === sourceId);
+              if (!q) return null;
+              const earlier = db.quests.some((e) => e.founderId === founderId && e.caseId === questId && (e.completedAt < q.completedAt || (e.completedAt === q.completedAt && e.originRunId !== q.originRunId)));
+              return out(q.completedAt, !earlier);
+            }
+            if (kind === "v1_graduation") {
+              const s = db.settlements.find((r) => r.founderId === founderId && r.originRunId === sourceId);
+              if (!s) return null;
+              return out(s.settledAt, !db.settlements.some((o) => o.founderId === founderId && o.originRunId !== s.originRunId && o.settledAt <= s.settledAt));
+            }
+            const m = db.milestones.find((r) => r.founderId === founderId && r.kind === kind && (r.openingTransactionId ?? r.cycleTransactionId) === sourceId);
+            return m ? out(m.occurredAt, true) : null;
+          },
+          async insertXpAward(a) {
+            const rows = db.xp.get(a.founderId) ?? [];
+            if (rows.some((r) => r.awardKey === a.awardKey)) throw violation("v2_xp_awards_pkey");
+            const bad = () => Object.assign(new Error("check constraint violation"), { code: "23514" });
+            const approved = XP_APPROVED[a.kind];
+            if (!approved || a.policyVersion !== 1 || a.amount !== approved.amount || !(a.evidenceAt <= a.awardedAt)
+                || a.awardKey !== (a.kind === "v1_quest_first_completion" ? "quest:" + a.questId : approved.key)
+                || (a.kind === "v1_quest_first_completion") !== approved.quests.includes(a.questId)) throw bad();
+            const evidence = await tx.getXpEvidence(a.founderId, { kind: a.kind, questId: a.questId, sourceId: a.sourceId });
+            if (!evidence || evidence.evidenceAt !== a.evidenceAt || !evidence.first) throw bad();
+            const has = (kind) => rows.some((r) => r.kind === kind);
+            if (a.kind === "v1_graduation" && rows.filter((r) => r.kind === "v1_quest_first_completion").length !== 5) throw bad();
+            if (a.kind === "v2_first_business_opened" && !has("v1_graduation")) throw bad();
+            if (a.kind === "v2_first_positive_cashflow_cycle" && !has("v2_first_business_opened")) throw bad();
+            db.xp.set(a.founderId, [...rows, copy({ ...a, sourceId: evidence.sourceId })]);
           },
           async getOpenRun(founderId) {
             const run = [...db.runs.values()].find((r) => r.founderId === founderId && r.status === "in_progress");

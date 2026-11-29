@@ -4,6 +4,7 @@ import { buildQuestView } from "./origin-engine.mjs";
 import { deriveGoals, GOAL_LADDER_VERSION } from "./goals.mjs";
 import { classifyCapital, entryCapitalThresholdG, previewBusinessTemplates, SUPPLIER_DECISION } from "./business-templates.mjs";
 import { buildMarketView } from "./market-view.mjs";
+import { buildProgressionView } from "./progression-view.mjs";
 
 /**
  * Builds the player-visible Founder Hub snapshot (contract hubSnapshot v1)
@@ -149,6 +150,8 @@ export function buildFounderSnapshot({ config, bundle }) {
       }
     },
     capital: { balanceG: capital.balanceG, status: capitalStatus, currency: "G", note: "Fictional, non-transferable G. No cash value." },
+    // Present only while the authoritative XP journal is enabled (Phase D), so every earlier snapshot is byte-identical.
+    ...(bundle.progression ? { progression: buildProgressionView({ progression: bundle.progression, graduated, balanceG: capital.balanceG, hasBusiness: Boolean(bundle.business) }) } : {}),
     quest: questView,
     receipts: settlements.map((s) => ({
       runNumber: s.runNumber, verifiedScoreG: s.verifiedScoreG, previousBestG: s.previousBestG,
