@@ -9,7 +9,7 @@
 | Local-only rehearsal guard (Sprint 01 G0) | `scripts/xp-reconciliation-rehearsal.mjs` | **Unchanged.** A test pins its sha256 (`bae159d4…96b5`) and proves it still refuses a Neon host under either acknowledgement. |
 | Hosted rehearsal procedure (new, separate) | `scripts/xp-reconciliation-hosted-rehearsal.mjs` | Ready for review. It has never connected to a hosted database. |
 | Pure gate tests | `tests/xp-hosted-rehearsal.test.mjs` | 6/6 |
-| Server audit and apply-core tests (local PostgreSQL 16) | `tests/integration/postgres-hosted-rehearsal.test.mjs` | 1/1. Added to `postgres-ledger.yml`. |
+| Server audit and apply-core tests (local PostgreSQL 16; CI PostgreSQL 17) | `tests/integration/postgres-hosted-rehearsal.test.mjs` | 1/1 locally. Added to `postgres-ledger.yml`. The CI result is in the PR body. |
 
 ## 2. Procedure
 
@@ -58,6 +58,7 @@ Every console line holds counts, ordinals, hashes and digests only. Manifests an
 - **Least-privilege role on local PostgreSQL 16:** refused only for `server_version_unsupported` and `not_hosted`. Every privilege, ownership, membership, trigger, client, clock and evidence check passed.
 - **Each failure detected separately:** a second client, UPDATE or TRUNCATE grants, a disabled journal trigger, a future-dated row, and a superuser (which can also set `session_replication_role`).
 - **Apply as that role on PostgreSQL 16:** fails closed with `permission denied` (EXCLUSIVE locks need write privileges before PostgreSQL 17), and nothing changes.
+- **On PostgreSQL 17 (CI):** the role is granted `MAINTAIN` and is refused only for `not_hosted`. The role then completes a rollback drill itself (locks, journal-guarded inserts, postconditions, rollback), verified on a fresh connection. This is the same privilege shape the hosted role needs.
 - **Drill and an injected mid-batch failure:** both roll back, verified on a fresh connection.
 - **Agreement with the local core:** the local `applyManifest` accepts the same manifest.
 - **Real apply:** verified independently, and a rerun of the same manifest is refused as stale.

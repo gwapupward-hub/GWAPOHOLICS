@@ -1,14 +1,14 @@
 // Sprint 02-A: the hosted rehearsal's server audit and its manifest-bound apply core on real PostgreSQL, in its own scratch
-// database `gwap_hosted_rehearsal_ci` with a throwaway least-privilege role. Disposable only. The local server is PostgreSQL
-// 16 and not Neon, so the full preflight MUST refuse here (server_version_unsupported, not_hosted): that refusal is part of
-// what is tested. Skipped when GWAPOHOLICS_TEST_DATABASE_URL is unset.
+// database `gwap_hosted_rehearsal_ci` with a throwaway least-privilege role. Disposable only. The server is not Neon, so
+// the full preflight MUST refuse here (not_hosted, plus server_version_unsupported on PostgreSQL 16): that refusal is part
+// of what is tested. CI runs PostgreSQL 17, where the role holds MAINTAIN and completes a rollback drill itself. Skipped when GWAPOHOLICS_TEST_DATABASE_URL is unset.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Pool, Client } from "pg";
 import { createPostgresFounderStore } from "../../server/v2/postgres-founder-store.mjs";
 import { executeFounderCommand } from "../../server/v2/founder-service.mjs";
-import { applyManifest, buildManifest } from "../../scripts/xp-reconciliation-rehearsal.mjs";
+import { applyManifest, buildManifest, _internals } from "../../scripts/xp-reconciliation-rehearsal.mjs";
 import {
   applyUnderLocks, assertCloneMatches, authorizationDigest, checkApplied, checkRolledBack, collectServerFacts, evaluateServerFacts, independentState, AUTHORIZATION_CONTRACT, NEON_PROJECT_ID
 } from "../../scripts/xp-reconciliation-hosted-rehearsal.mjs";
@@ -59,6 +59,9 @@ test("[postgres] S02-A hosted rehearsal: server audit, least-privilege role, dri
     await populate(owner);
     await owner.query(`CREATE ROLE ${ROLE} LOGIN PASSWORD '${ROLE_PASSWORD}' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS`);
     await owner.query(`GRANT USAGE ON SCHEMA public TO ${ROLE}; GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${ROLE}; GRANT INSERT ON public.v2_xp_awards TO ${ROLE}`);
+    // PostgreSQL 17+ (CI, Neon): MAINTAIN lets the role take the EXCLUSIVE locks with no write privilege. 16 has no MAINTAIN.
+    const ver = Number((await owner.query("SHOW server_version_num")).rows[0].server_version_num), maintain = ver >= 170000;
+    if (maintain) await owner.query(`GRANT MAINTAIN ON TABLE ${_internals.LOCKED_TABLES.map((t) => "public." + t).join(", ")} TO ${ROLE}`);
     const plan = async (pool) => { const c = await pool.connect(); try { await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"); const m = await buildManifest(c); await c.query("COMMIT"); return m; } finally { c.release(); } };
     const manifest = await plan(owner);
     const founders = Number((await owner.query("SELECT count(*) AS n FROM v2_founders")).rows[0].n);
@@ -74,7 +77,7 @@ test("[postgres] S02-A hosted rehearsal: server audit, least-privilege role, dri
       try { const f = await collectServerFacts(c); const r = evaluateServerFacts(f, authorization, { localNowMs: f.serverMs, apiDateMs: f.serverMs }); return { f, codes: r.map((x) => x.code), messages: r.map((x) => x.message) }; } finally { await c.end(); }
     };
     const base = await audit();
-    assert.deepEqual([...new Set(base.codes)].sort(), ["not_hosted", "server_version_unsupported"], "on local PostgreSQL 16 only the hosted prerequisites fail: " + base.messages.join("; "));
+    assert.deepEqual([...new Set(base.codes)].sort(), maintain ? ["not_hosted"] : ["not_hosted", "server_version_unsupported"], "only the hosted prerequisites fail: " + base.messages.join("; "));
     assert.equal(base.f.replicationRoleSettable, false); assert.equal(base.f.otherClients, 0); assert.equal(base.f.founders, 2);
     assert.ok(base.f.maxStoredMs <= base.f.serverMs);
     assert.ok(base.f.triggers.some((t) => t.tbl === "v2_xp_awards" && t.name === "v2_xp_award_source" && t.enabled === "O"));
@@ -100,12 +103,20 @@ test("[postgres] S02-A hosted rehearsal: server audit, least-privilege role, dri
     const su = new Client({ connectionString: urlFor(SCRATCH) }); await su.connect();
     try { const f = await collectServerFacts(su); assert.equal(f.replicationRoleSettable, true); assert.ok(evaluateServerFacts(f, authorization, { localNowMs: f.serverMs, apiDateMs: f.serverMs }).some((r) => r.code === "role_too_privileged")); } finally { await su.end(); }
 
-    // ---- the apply core. As the least-privilege role on PostgreSQL 16, EXCLUSIVE locks need write privileges, so it fails closed.
+    // ---- the apply core as the least-privilege role: on 17+ it completes a drill; on 16 EXCLUSIVE locks need write privileges, so it fails closed.
     const m2 = await plan(owner);
     const rolePool = new Pool({ connectionString: urlFor(SCRATCH, ROLE), max: 2 });
     try {
       const c = await rolePool.connect();
-      try { await assert.rejects(() => applyUnderLocks(c, { manifest: m2, approvedDigest: m2.digest }), /permission denied/); } finally { c.release(); }
+      try {
+        if (maintain) {
+          // the least-privilege role itself completes the drill: locks, journal-guarded inserts, postconditions, then rollback
+          const before = await independentState(owner);
+          const drill = await applyUnderLocks(c, { manifest: m2, approvedDigest: m2.digest, drill: true });
+          assert.equal(drill.committed, false); assert.equal(drill.inserted, m2.awards.length);
+          checkRolledBack(before, await independentState(owner));
+        } else await assert.rejects(() => applyUnderLocks(c, { manifest: m2, approvedDigest: m2.digest }), /permission denied/);
+      } finally { c.release(); }
     } finally { await rolePool.end(); }
     assert.equal((await plan(owner)).digest, m2.digest, "nothing changed");
     // Drill (owner connection stands in for a PostgreSQL 17 MAINTAIN grant): postconditions hold, then everything rolls back,
