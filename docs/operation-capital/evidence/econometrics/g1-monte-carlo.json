@@ -1,0 +1,2230 @@
+{
+  "kind": "synthetic-model-output-not-player-telemetry",
+  "engine": {
+    "businessPolicyVersion": 2,
+    "templateVersion": 2,
+    "businessTypeId": "online-fashion-shop",
+    "xpPolicyVersion": 1,
+    "originPolicyVersion": "origin-v2-regime-normalized"
+  },
+  "parameters": {
+    "foundersPerCell": 100000,
+    "seed": 20261129,
+    "days": 30,
+    "regime": "baseline (25/50/25), forecast accuracy 70%",
+    "openingCapitalG": [
+      750,
+      1360
+    ],
+    "originRunsPerStrategy": 100000,
+    "originSeed": 20261129
+  },
+  "assumptions": [
+    "Founders act as soon as an opportunity opens (maximum cadence).",
+    "1,360 G is the Phase B median-path mean, used as a 'typical' opening capital.",
+    "novice and adversarial-distress-seeking are synthetic strategies defined in this script, not observed behaviour.",
+    "Business cells start at Level 5 with 975 XP (775 Origin + 200 opening); a first profitable operation adds 100 XP (Level 6).",
+    "Paired random numbers: every strategy and capital level in a cell family sees the same markets, so cross-cell differences are dependent comparisons."
+  ],
+  "cells": [
+    {
+      "supplier": "scheduled",
+      "strategy": "conservative",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 0,
+        "rate": 0,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1,
+            "beta": 100001
+          },
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531754716983414e-7,
+            0.00003688774393140193
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 0,
+      "capitalAtDay": {
+        "p1": 564,
+        "p5": 652,
+        "p10": 696,
+        "p25": 762,
+        "median": 850,
+        "p75": 938,
+        "p90": 1004,
+        "p95": 1048,
+        "p99": 1136,
+        "mean": 849.91
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22,
+          "9": 3
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 600000000,
+        "salesRevenueSource": 659990848,
+        "netIssuedByOperations": 59990848
+      },
+      "viability": {
+        "shareEndingAboveOpening": 1,
+        "meanNetG": 599.91,
+        "meanOperated": 60,
+        "meanPaused": 0
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 0,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adaptive",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 1362,
+        "rate": 0.0136,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1363,
+            "beta": 98639
+          },
+          "mean": 0.01362972740545189,
+          "credibleInterval95": [
+            0.01292035630274313,
+            0.014357523901139757
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 1362,
+      "capitalAtDay": {
+        "p1": 97,
+        "p5": 1071,
+        "p10": 1235,
+        "p25": 1479,
+        "median": 1742,
+        "p75": 2004,
+        "p90": 2240,
+        "p95": 2383,
+        "p99": 2641,
+        "mean": 1728.22
+      },
+      "firstProfitableCycle": {
+        "reached": 99844,
+        "share": 0.9984,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1038,
+          "5": 262,
+          "6": 57,
+          "7": 4
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 854536390,
+        "salesRevenueSource": 1002358402,
+        "netIssuedByOperations": 147822012
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9863,
+        "meanNetG": 1478.22,
+        "meanOperated": 59.31,
+        "meanPaused": 1.38
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99844,
+        "level6WithCapitalBelow100": 1206,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "aggressive",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 24664,
+        "rate": 0.2466,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 24665,
+            "beta": 75337
+          },
+          "mean": 0.24664506709865802,
+          "credibleInterval95": [
+            0.24397823717811207,
+            0.24932149544417825
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 24664,
+      "capitalAtDay": {
+        "p1": 87,
+        "p5": 89,
+        "p10": 92,
+        "p25": 150,
+        "median": 1079,
+        "p75": 1518,
+        "p90": 1891,
+        "p95": 2094,
+        "p99": 2471,
+        "mean": 1010.25
+      },
+      "firstProfitableCycle": {
+        "reached": 98483,
+        "share": 0.9848,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 860208680,
+        "salesRevenueSource": 936233927,
+        "netIssuedByOperations": 76025247
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.7447,
+        "meanNetG": 760.25,
+        "meanOperated": 48.84,
+        "meanPaused": 22.48
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 98483,
+        "level6WithCapitalBelow100": 23147,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "novice",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 9002,
+        "rate": 0.09,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 9003,
+            "beta": 90999
+          },
+          "mean": 0.09002819943601129,
+          "credibleInterval95": [
+            0.08826201776639664,
+            0.09180991296045704
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 9002,
+      "capitalAtDay": {
+        "p1": 89,
+        "p5": 96,
+        "p10": 246,
+        "p25": 721,
+        "median": 1016,
+        "p75": 1284,
+        "p90": 1523,
+        "p95": 1663,
+        "p99": 1924,
+        "mean": 979.29
+      },
+      "firstProfitableCycle": {
+        "reached": 99429,
+        "share": 0.9943,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 74973,
+          "2": 18774,
+          "3": 4641,
+          "4": 768,
+          "5": 217,
+          "6": 55,
+          "8": 1
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 715291720,
+        "salesRevenueSource": 788220722,
+        "netIssuedByOperations": 72929002
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.8997,
+        "meanNetG": 729.29,
+        "meanOperated": 50.35,
+        "meanPaused": 25.29
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99429,
+        "level6WithCapitalBelow100": 8431,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adversarial-forecast-shopping",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 1410,
+        "rate": 0.0141,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1411,
+            "beta": 98591
+          },
+          "mean": 0.014109717805643887,
+          "credibleInterval95": [
+            0.013387970440703612,
+            0.014849872406443865
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 1410,
+      "capitalAtDay": {
+        "p1": 96,
+        "p5": 1231,
+        "p10": 1433,
+        "p25": 1729,
+        "median": 2046,
+        "p75": 2354,
+        "p90": 2622,
+        "p95": 2784,
+        "p99": 3085,
+        "mean": 2023.33
+      },
+      "firstProfitableCycle": {
+        "reached": 99735,
+        "share": 0.9973,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 86237,
+          "2": 11862,
+          "3": 1636
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 551486480,
+        "salesRevenueSource": 728819719,
+        "netIssuedByOperations": 177333239
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9859,
+        "meanNetG": 1773.33,
+        "meanOperated": 30.74,
+        "meanPaused": 72.74
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99735,
+        "level6WithCapitalBelow100": 1145,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adversarial-distress-seeking",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 98492,
+        "rate": 0.9849,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 98493,
+            "beta": 1509
+          },
+          "mean": 0.9849103017939641,
+          "credibleInterval95": [
+            0.9841455806946442,
+            0.9856566527174664
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 98492,
+      "capitalAtDay": {
+        "p1": 87,
+        "p5": 87,
+        "p10": 88,
+        "p25": 91,
+        "median": 91,
+        "p75": 97,
+        "p90": 99,
+        "p95": 99,
+        "p99": 122,
+        "mean": 94.45
+      },
+      "firstProfitableCycle": {
+        "reached": 77304,
+        "share": 0.773,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 39107,
+          "2": 23766,
+          "3": 14431
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 116222180,
+        "salesRevenueSource": 100667055,
+        "netIssuedByOperations": -15555125
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.0032,
+        "meanNetG": -155.55,
+        "meanOperated": 8.05,
+        "meanPaused": 107.94
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 77304,
+        "level6WithCapitalBelow100": 75796,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "conservative",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 0,
+        "rate": 0,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1,
+            "beta": 100001
+          },
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531754716983414e-7,
+            0.00003688774393140193
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 0,
+      "capitalAtDay": {
+        "p1": 1174,
+        "p5": 1262,
+        "p10": 1306,
+        "p25": 1372,
+        "median": 1460,
+        "p75": 1548,
+        "p90": 1614,
+        "p95": 1658,
+        "p99": 1746,
+        "mean": 1459.91
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22,
+          "9": 3
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 600000000,
+        "salesRevenueSource": 659990848,
+        "netIssuedByOperations": 59990848
+      },
+      "viability": {
+        "shareEndingAboveOpening": 1,
+        "meanNetG": 599.91,
+        "meanOperated": 60,
+        "meanPaused": 0
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 0,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adaptive",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 0,
+        "rate": 0,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1,
+            "beta": 100001
+          },
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531754716983414e-7,
+            0.00003688774393140193
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 0,
+      "capitalAtDay": {
+        "p1": 1476,
+        "p5": 1734,
+        "p10": 1870,
+        "p25": 2100,
+        "median": 2358,
+        "p75": 2617,
+        "p90": 2852,
+        "p95": 2994,
+        "p99": 3251,
+        "mean": 2359.27
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22,
+          "9": 3
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 865595570,
+        "salesRevenueSource": 1015522608,
+        "netIssuedByOperations": 149927038
+      },
+      "viability": {
+        "shareEndingAboveOpening": 1,
+        "meanNetG": 1499.27,
+        "meanOperated": 60,
+        "meanPaused": 0
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 0,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "aggressive",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 445,
+        "rate": 0.0044,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 446,
+            "beta": 99556
+          },
+          "mean": 0.004459910801783964,
+          "credibleInterval95": [
+            0.004056392385450636,
+            0.004882199947701338
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 445,
+      "capitalAtDay": {
+        "p1": 442,
+        "p5": 877,
+        "p10": 1080,
+        "p25": 1428,
+        "median": 1805,
+        "p75": 2182,
+        "p90": 2530,
+        "p95": 2733,
+        "p99": 3081,
+        "mean": 1803.05
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22,
+          "9": 3
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 1077827170,
+        "salesRevenueSource": 1172131704,
+        "netIssuedByOperations": 94304534
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9523,
+        "meanNetG": 943.05,
+        "meanOperated": 59.9,
+        "meanPaused": 0.2
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 445,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "novice",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 5,
+        "rate": 0.0001,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 6,
+            "beta": 99996
+          },
+          "mean": 0.00005999880002399952,
+          "credibleInterval95": [
+            0.000022019030325282074,
+            0.00011667826299799344
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 5,
+      "capitalAtDay": {
+        "p1": 753,
+        "p5": 1015,
+        "p10": 1158,
+        "p25": 1392,
+        "median": 1650,
+        "p75": 1907,
+        "p90": 2141,
+        "p95": 2279,
+        "p99": 2536,
+        "mean": 1649.29
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 74973,
+          "2": 18794,
+          "3": 4675,
+          "4": 1151,
+          "5": 301,
+          "6": 84,
+          "7": 16,
+          "8": 4,
+          "10+": 2
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 775301720,
+        "salesRevenueSource": 854230653,
+        "netIssuedByOperations": 78928933
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9793,
+        "meanNetG": 789.29,
+        "meanOperated": 54.09,
+        "meanPaused": 18.02
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 5,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adversarial-forecast-shopping",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 0,
+        "rate": 0,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1,
+            "beta": 100001
+          },
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531754716983414e-7,
+            0.00003688774393140193
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 0,
+      "capitalAtDay": {
+        "p1": 1603,
+        "p5": 1916,
+        "p10": 2078,
+        "p25": 2356,
+        "median": 2663,
+        "p75": 2965,
+        "p90": 3237,
+        "p95": 3399,
+        "p99": 3695,
+        "mean": 2660.99
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 86237,
+          "2": 11862,
+          "3": 1636,
+          "4": 226,
+          "5": 34,
+          "6": 4,
+          "7": 1
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 559754250,
+        "salesRevenueSource": 739853489,
+        "netIssuedByOperations": 180099239
+      },
+      "viability": {
+        "shareEndingAboveOpening": 1,
+        "meanNetG": 1800.99,
+        "meanOperated": 31.1,
+        "meanPaused": 72.18
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 0,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "scheduled",
+      "strategy": "adversarial-distress-seeking",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 71731,
+        "rate": 0.7173,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 71732,
+            "beta": 28270
+          },
+          "mean": 0.7173056538869222,
+          "credibleInterval95": [
+            0.71451059434537,
+            0.7200924807285674
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 71731,
+      "capitalAtDay": {
+        "p1": 87,
+        "p5": 88,
+        "p10": 89,
+        "p25": 92,
+        "median": 96,
+        "p75": 112,
+        "p90": 316,
+        "p95": 483,
+        "p99": 790,
+        "mean": 150.36
+      },
+      "firstProfitableCycle": {
+        "reached": 99253,
+        "share": 0.9925,
+        "medianOperatedCycle": 2,
+        "histogramByOperatedCycle": {
+          "1": 39107,
+          "2": 23766,
+          "3": 14431,
+          "4": 8881,
+          "5": 5351,
+          "6": 3255,
+          "7": 1968,
+          "8": 1216,
+          "9": 786,
+          "10+": 492
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 386193400,
+        "salesRevenueSource": 315229195,
+        "netIssuedByOperations": -70964205
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.0062,
+        "meanNetG": -709.64,
+        "meanOperated": 22.91,
+        "meanPaused": 84.9
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99253,
+        "level6WithCapitalBelow100": 70984,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 7495,
+        "rate": 0.075,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 7496,
+            "beta": 92506
+          },
+          "mean": 0.0749585008299834,
+          "credibleInterval95": [
+            0.07333452366981419,
+            0.07659858073259329
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 7495,
+      "capitalAtDay": {
+        "p1": 74,
+        "p5": 92,
+        "p10": 234,
+        "p25": 388,
+        "median": 520,
+        "p75": 652,
+        "p90": 762,
+        "p95": 828,
+        "p99": 938,
+        "mean": 508.02
+      },
+      "firstProfitableCycle": {
+        "reached": 99912,
+        "share": 0.9991,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 573524100,
+        "salesRevenueSource": 599325716,
+        "netIssuedByOperations": 25801616
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.8927,
+        "meanNetG": 258.02,
+        "meanOperated": 57.35,
+        "meanPaused": 5.33
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99912,
+        "level6WithCapitalBelow100": 7407,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adaptive",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 12086,
+        "rate": 0.1209,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 12087,
+            "beta": 87915
+          },
+          "mean": 0.12086758264834703,
+          "credibleInterval95": [
+            0.11885444206438933,
+            0.12289508676883543
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 12086,
+      "capitalAtDay": {
+        "p1": 68,
+        "p5": 82,
+        "p10": 94,
+        "p25": 1116,
+        "median": 1492,
+        "p75": 1812,
+        "p90": 2088,
+        "p95": 2252,
+        "p99": 2546,
+        "mean": 1389.49
+      },
+      "firstProfitableCycle": {
+        "reached": 97902,
+        "share": 0.979,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 3275,
+          "4": 732,
+          "5": 106
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 774989210,
+        "salesRevenueSource": 888938550,
+        "netIssuedByOperations": 113949340
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.8788,
+        "meanNetG": 1139.49,
+        "meanOperated": 53.89,
+        "meanPaused": 12.27
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 97902,
+        "level6WithCapitalBelow100": 9988,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 38099,
+        "rate": 0.381,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 38100,
+            "beta": 61902
+          },
+          "mean": 0.38099238015239695,
+          "credibleInterval95": [
+            0.3779847715749156,
+            0.3840044973823069
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 38099,
+      "capitalAtDay": {
+        "p1": 58,
+        "p5": 64,
+        "p10": 74,
+        "p25": 92,
+        "median": 1282,
+        "p75": 1978,
+        "p90": 2442,
+        "p95": 2674,
+        "p99": 3138,
+        "mean": 1157.03
+      },
+      "firstProfitableCycle": {
+        "reached": 93789,
+        "share": 0.9379,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 720419650,
+        "salesRevenueSource": 811122400,
+        "netIssuedByOperations": 90702750
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.6178,
+        "meanNetG": 907.03,
+        "meanOperated": 40.54,
+        "meanPaused": 39.11
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 93789,
+        "level6WithCapitalBelow100": 31888,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "novice",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 32138,
+        "rate": 0.3214,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 32139,
+            "beta": 67863
+          },
+          "mean": 0.3213835723285534,
+          "credibleInterval95": [
+            0.31849251640267084,
+            0.32428139520186505
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 32138,
+      "capitalAtDay": {
+        "p1": 60,
+        "p5": 70,
+        "p10": 78,
+        "p25": 94,
+        "median": 830,
+        "p75": 1226,
+        "p90": 1530,
+        "p95": 1698,
+        "p99": 2008,
+        "mean": 772.94
+      },
+      "firstProfitableCycle": {
+        "reached": 95998,
+        "share": 0.96,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 74973,
+          "2": 18779,
+          "3": 1829,
+          "4": 401,
+          "5": 16
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 575015400,
+        "salesRevenueSource": 627309412,
+        "netIssuedByOperations": 52294012
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.6721,
+        "meanNetG": 522.94,
+        "meanOperated": 40.52,
+        "meanPaused": 43.89
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 95998,
+        "level6WithCapitalBelow100": 28136,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adversarial-forecast-shopping",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 6360,
+        "rate": 0.0636,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 6361,
+            "beta": 93641
+          },
+          "mean": 0.0636087278254435,
+          "credibleInterval95": [
+            0.06210439860603856,
+            0.06512958974246885
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 6360,
+      "capitalAtDay": {
+        "p1": 68,
+        "p5": 94,
+        "p10": 1322,
+        "p25": 1782,
+        "median": 2158,
+        "p75": 2494,
+        "p90": 2784,
+        "p95": 2952,
+        "p99": 3264,
+        "mean": 2055.17
+      },
+      "firstProfitableCycle": {
+        "reached": 98099,
+        "share": 0.981,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 86237,
+          "2": 11862
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 526494020,
+        "salesRevenueSource": 707011112,
+        "netIssuedByOperations": 180517092
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9364,
+        "meanNetG": 1805.17,
+        "meanOperated": 29.41,
+        "meanPaused": 74.81
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 98099,
+        "level6WithCapitalBelow100": 4459,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adversarial-distress-seeking",
+      "openingCapitalG": 750,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 99778,
+        "rate": 0.9978,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 99779,
+            "beta": 223
+          },
+          "mean": 0.997770044599108,
+          "credibleInterval95": [
+            0.9974683820740893,
+            0.9980528549652945
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 99778,
+      "capitalAtDay": {
+        "p1": 58,
+        "p5": 58,
+        "p10": 58,
+        "p25": 74,
+        "median": 90,
+        "p75": 94,
+        "p90": 94,
+        "p95": 94,
+        "p99": 98,
+        "mean": 83.83
+      },
+      "firstProfitableCycle": {
+        "reached": 62873,
+        "share": 0.6287,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 39107,
+          "2": 23766
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 71767990,
+        "salesRevenueSource": 55150594,
+        "netIssuedByOperations": -16617396
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.0014,
+        "meanNetG": -166.17,
+        "meanOperated": 4.64,
+        "meanPaused": 113.18
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 62873,
+        "level6WithCapitalBelow100": 62651,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 0,
+        "rate": 0,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1,
+            "beta": 100001
+          },
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531754716983414e-7,
+            0.00003688774393140193
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 0,
+      "capitalAtDay": {
+        "p1": 690,
+        "p5": 822,
+        "p10": 888,
+        "p25": 998,
+        "median": 1130,
+        "p75": 1262,
+        "p90": 1372,
+        "p95": 1438,
+        "p99": 1548,
+        "mean": 1129.96
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22,
+          "9": 3
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 600000000,
+        "salesRevenueSource": 626996304,
+        "netIssuedByOperations": 26996304
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9283,
+        "meanNetG": 269.96,
+        "meanOperated": 60,
+        "meanPaused": 0
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 0,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adaptive",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 6,
+        "rate": 0.0001,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 7,
+            "beta": 99995
+          },
+          "mean": 0.00006999860002799944,
+          "credibleInterval95": [
+            0.00002814379729443317,
+            0.0001305888296201374
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 6,
+      "capitalAtDay": {
+        "p1": 1096,
+        "p5": 1406,
+        "p10": 1566,
+        "p25": 1840,
+        "median": 2144,
+        "p75": 2440,
+        "p90": 2710,
+        "p95": 2872,
+        "p99": 3160,
+        "mean": 2139.62
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22,
+          "9": 3
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 865576070,
+        "salesRevenueSource": 993537858,
+        "netIssuedByOperations": 127961788
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9977,
+        "meanNetG": 1279.62,
+        "meanOperated": 60,
+        "meanPaused": 0
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 6,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "aggressive",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 1182,
+        "rate": 0.0118,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 1183,
+            "beta": 98819
+          },
+          "mean": 0.011829763404731906,
+          "credibleInterval95": [
+            0.011168950401838629,
+            0.012509069831025954
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 1182,
+      "capitalAtDay": {
+        "p1": 94,
+        "p5": 1080,
+        "p10": 1370,
+        "p25": 1776,
+        "median": 2240,
+        "p75": 2704,
+        "p90": 3110,
+        "p95": 3342,
+        "p99": 3748,
+        "mean": 2230.61
+      },
+      "firstProfitableCycle": {
+        "reached": 99997,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 75161,
+          "2": 18628,
+          "3": 4694,
+          "4": 1142,
+          "5": 287,
+          "6": 63,
+          "7": 22
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 1072763660,
+        "salesRevenueSource": 1209824994,
+        "netIssuedByOperations": 137061334
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9703,
+        "meanNetG": 1370.61,
+        "meanOperated": 59.61,
+        "meanPaused": 0.79
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99997,
+        "level6WithCapitalBelow100": 1179,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "novice",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 419,
+        "rate": 0.0042,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 420,
+            "beta": 99582
+          },
+          "mean": 0.004199916001679967,
+          "credibleInterval95": [
+            0.0038085709962842884,
+            0.00461004140413479
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 419,
+      "capitalAtDay": {
+        "p1": 430,
+        "p5": 794,
+        "p10": 974,
+        "p25": 1264,
+        "median": 1578,
+        "p75": 1890,
+        "p90": 2164,
+        "p95": 2326,
+        "p99": 2628,
+        "mean": 1571.52
+      },
+      "firstProfitableCycle": {
+        "reached": 99999,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 74973,
+          "2": 18794,
+          "3": 4675,
+          "4": 1151,
+          "5": 301,
+          "6": 84,
+          "7": 16,
+          "8": 4,
+          "10+": 1
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 774053580,
+        "salesRevenueSource": 845205302,
+        "netIssuedByOperations": 71151722
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9346,
+        "meanNetG": 711.52,
+        "meanOperated": 54,
+        "meanPaused": 18.18
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 99999,
+        "level6WithCapitalBelow100": 418,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adversarial-forecast-shopping",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 3,
+        "rate": 0,
+        "targetMet": true,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 4,
+            "beta": 99998
+          },
+          "mean": 0.00003999920001599968,
+          "credibleInterval95": [
+            0.000010898648838519875,
+            0.00008766932467096922
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 0
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 3,
+      "capitalAtDay": {
+        "p1": 1614,
+        "p5": 1968,
+        "p10": 2154,
+        "p25": 2466,
+        "median": 2798,
+        "p75": 3116,
+        "p90": 3400,
+        "p95": 3568,
+        "p99": 3880,
+        "mean": 2785.62
+      },
+      "firstProfitableCycle": {
+        "reached": 100000,
+        "share": 1,
+        "medianOperatedCycle": 1,
+        "histogramByOperatedCycle": {
+          "1": 86237,
+          "2": 11862,
+          "3": 1636,
+          "4": 226,
+          "5": 34,
+          "6": 4,
+          "7": 1
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 559742570,
+        "salesRevenueSource": 752304182,
+        "netIssuedByOperations": 192561612
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.9999,
+        "meanNetG": 1925.62,
+        "meanOperated": 31.1,
+        "meanPaused": 72.18
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 100000,
+        "level6WithCapitalBelow100": 3,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    },
+    {
+      "supplier": "flexible",
+      "strategy": "adversarial-distress-seeking",
+      "openingCapitalG": 1360,
+      "founders": 100000,
+      "regime": "baseline",
+      "days": 30,
+      "insolvency": {
+        "everBelow100": 90903,
+        "rate": 0.909,
+        "targetMet": false,
+        "bayes": {
+          "prior": {
+            "alpha": 1,
+            "beta": 1
+          },
+          "posterior": {
+            "alpha": 90904,
+            "beta": 9098
+          },
+          "mean": 0.9090218195636087,
+          "credibleInterval95": [
+            0.907231720129289,
+            0.9107964231399137
+          ],
+          "target": 0.05,
+          "probabilityAboveTarget": 1
+        }
+      },
+      "depletedEver": 0,
+      "below100AtDay": 90903,
+      "capitalAtDay": {
+        "p1": 58,
+        "p5": 58,
+        "p10": 66,
+        "p25": 74,
+        "median": 84,
+        "p75": 94,
+        "p90": 98,
+        "p95": 344,
+        "p99": 744,
+        "mean": 111.48
+      },
+      "firstProfitableCycle": {
+        "reached": 96759,
+        "share": 0.9676,
+        "medianOperatedCycle": 2,
+        "histogramByOperatedCycle": {
+          "1": 39107,
+          "2": 23766,
+          "3": 14431,
+          "4": 8881,
+          "5": 5351,
+          "6": 3255,
+          "7": 1968
+        }
+      },
+      "flowsTotalG": {
+        "setupSink": 50000000,
+        "operatingCostSink": 295415380,
+        "salesRevenueSource": 220563762,
+        "netIssuedByOperations": -74851618
+      },
+      "viability": {
+        "shareEndingAboveOpening": 0.0053,
+        "meanNetG": -748.52,
+        "meanOperated": 16.83,
+        "meanPaused": 94.33
+      },
+      "xpCapitalDivergence": {
+        "reachedLevel6": 96759,
+        "level6WithCapitalBelow100": 87662,
+        "level5WithoutProfitButCapitalAtOrAboveOpening": 0
+      }
+    }
+  ],
+  "origin": {
+    "worst": {
+      "firstRun": {
+        "n": 100000,
+        "median": 0,
+        "p10": 0,
+        "p90": 0,
+        "mean": 0,
+        "atOrAboveEntry": 0,
+        "shareAtOrAboveEntry": 0,
+        "level5BelowEntry": 100000,
+        "zeroCapital": 100000
+      },
+      "bestOf3": {
+        "n": 100000,
+        "median": 0,
+        "p10": 0,
+        "p90": 0,
+        "mean": 0,
+        "atOrAboveEntry": 0,
+        "shareAtOrAboveEntry": 0,
+        "level5BelowEntry": 100000,
+        "zeroCapital": 100000
+      },
+      "bestOf10": {
+        "n": 100000,
+        "median": 0,
+        "p10": 0,
+        "p90": 0,
+        "mean": 0,
+        "atOrAboveEntry": 0,
+        "shareAtOrAboveEntry": 0,
+        "level5BelowEntry": 100000,
+        "zeroCapital": 100000
+      }
+    },
+    "median": {
+      "firstRun": {
+        "n": 100000,
+        "median": 1369,
+        "p10": 1300,
+        "p90": 1421,
+        "mean": 1359.56,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      },
+      "bestOf3": {
+        "n": 100000,
+        "median": 1400,
+        "p10": 1352,
+        "p90": 1430,
+        "mean": 1397.44,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      },
+      "bestOf10": {
+        "n": 100000,
+        "median": 1421,
+        "p10": 1400,
+        "p90": 1451,
+        "mean": 1423.7,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      }
+    },
+    "oracle": {
+      "firstRun": {
+        "n": 100000,
+        "median": 2500,
+        "p10": 2500,
+        "p90": 2500,
+        "mean": 2500,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      },
+      "bestOf3": {
+        "n": 100000,
+        "median": 2500,
+        "p10": 2500,
+        "p90": 2500,
+        "mean": 2500,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      },
+      "bestOf10": {
+        "n": 100000,
+        "median": 2500,
+        "p10": 2500,
+        "p90": 2500,
+        "mean": 2500,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      }
+    },
+    "blind": {
+      "firstRun": {
+        "n": 100000,
+        "median": 2462,
+        "p10": 2437,
+        "p90": 2495,
+        "mean": 2465.38,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      },
+      "bestOf3": {
+        "n": 100000,
+        "median": 2488,
+        "p10": 2462,
+        "p90": 2500,
+        "mean": 2483.3,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      },
+      "bestOf10": {
+        "n": 100000,
+        "median": 2495,
+        "p10": 2488,
+        "p90": 2500,
+        "mean": 2495.18,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      }
+    },
+    "random": {
+      "firstRun": {
+        "n": 100000,
+        "median": 1338,
+        "p10": 993,
+        "p90": 1675,
+        "mean": 1335.39,
+        "atOrAboveEntry": 98692,
+        "shareAtOrAboveEntry": 0.9869,
+        "level5BelowEntry": 1308,
+        "zeroCapital": 0
+      },
+      "bestOf3": {
+        "n": 100000,
+        "median": 1555,
+        "p10": 1313,
+        "p90": 1809,
+        "mean": 1558.59,
+        "atOrAboveEntry": 99999,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 1,
+        "zeroCapital": 0
+      },
+      "bestOf10": {
+        "n": 100000,
+        "median": 1730,
+        "p10": 1556,
+        "p90": 1929,
+        "mean": 1737.06,
+        "atOrAboveEntry": 100000,
+        "shareAtOrAboveEntry": 1,
+        "level5BelowEntry": 0,
+        "zeroCapital": 0
+      }
+    }
+  },
+  "originRegimeExtremes": [
+    {
+      "mask": 0,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 1,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 2,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 3,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 4,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 5,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 6,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 7,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 8,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 9,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 10,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 11,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 12,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 13,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 14,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 15,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 16,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 17,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 18,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 19,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 20,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 21,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 22,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 23,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 24,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 25,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 26,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 27,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 28,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 29,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 30,
+      "min": 0,
+      "max": 2500
+    },
+    {
+      "mask": 31,
+      "min": 0,
+      "max": 2500
+    }
+  ],
+  "levelReachability": {
+    "approvedAwardsXp": [
+      75,
+      75,
+      75,
+      75,
+      75,
+      400,
+      200,
+      100
+    ],
+    "cumulativeTotals": [
+      0,
+      75,
+      150,
+      225,
+      300,
+      375,
+      775,
+      975,
+      1075
+    ],
+    "levels": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      5,
+      5,
+      6
+    ],
+    "maxXp": 1075,
+    "maxLevel": 6,
+    "unreachableUnderCurrentAwards": [
+      {
+        "level": 7,
+        "thresholdXp": 1350,
+        "shortfallXp": 275
+      },
+      {
+        "level": 8,
+        "thresholdXp": 1750,
+        "shortfallXp": 675
+      },
+      {
+        "level": 9,
+        "thresholdXp": 2200,
+        "shortfallXp": 1125
+      },
+      {
+        "level": 10,
+        "thresholdXp": 2700,
+        "shortfallXp": 1625
+      }
+    ],
+    "withApprovedIntroductoryStoryCeiling": {
+      "maxXp": 1450,
+      "maxLevel": 7,
+      "note": "Story is approved as policy but not implemented; it awards nothing in this repository."
+    }
+  },
+  "targets": {
+    "insolvencyBelow": 0.05,
+    "monitorBand": [
+      0.05,
+      0.08
+    ],
+    "reviewAbove": 0.08,
+    "note": "OC-D-002: the <5% target and the regression gate are separate; a synthetic miss is a target miss, never an acceptance."
+  },
+  "runHash": "d1e07b33154786547ff9caf2cbc56c0ee97209a744559ae974f7617505462e42",
+  "source": {
+    "sha": "851ed17b4cdc923fa74ca886b67d4e3eb81a30a5",
+    "loadedModulesAtCommit": true,
+    "recordedDirtyFlag": true,
+    "note": "The process started at clean commit 851ed17 and loaded every module then. The dirty flag was recorded at the end of the 22-minute run, after unrelated files were edited. Between 851ed17 and the evidence commit no module G1 imports changed except gwap-econometrics-bayes.mjs, which only gained new functions (insolvencyPosterior unchanged). tests/gwap-econometrics-g1-g5.test.mjs recomputes a 100,000-founder cell at HEAD and requires deep equality."
+  },
+  "runtimeSeconds": 1353
+}

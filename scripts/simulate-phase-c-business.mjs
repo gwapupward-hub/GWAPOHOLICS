@@ -50,7 +50,8 @@ export function rollsFor(seed, founder, opportunity, regime) {
 }
 
 export function runFounderPure({ seed, founder, regime, supplier, capitalG, strategy, days, pauseStartsCooldown = true }) {
-  const decide = STRATEGIES[strategy];
+  // A strategy is a name from STRATEGIES or (GwapEconometrics) a function of the same player-visible view.
+  const decide = typeof strategy === "function" ? strategy : STRATEGIES[strategy];
   const opening = openingDecision({ graduated: true, level: 5, balanceG: capitalG, existingBusiness: false, supplier });
   let balance = opening.balanceAfterG, now = T0, state = { lastNumber: 0, lastResolvedAt: null, lastOperatedAts: [] }, pausesInRow = 0;
   const end = T0 + days * 24 * HOUR;
@@ -62,7 +63,7 @@ export function runFounderPure({ seed, founder, regime, supplier, capitalG, stra
     const [marketRoll, forecastRoll] = rollsFor(seed, founder, state.lastNumber + 1, regime);
     const commitment = commitOpportunity({ founderId: "f", businessId: "b", gate: state, gateOptions: { pauseStartsCooldown }, existing: null, now, marketRoll, forecastRoll });
     const view = publicOpportunity(commitment);
-    const choiceId = decide({ balance, forecast: view.forecast, supplier, pausesInRow });
+    const choiceId = decide({ balance, forecast: view.forecast, supplier, pausesInRow, seed, founder, opportunity: commitment.number });
     if (choiceId === "pause" && !PLANS.some((id) => affordable(id, balance))) m.blocked += 1;
     const outcome = settleOpportunity({
       founderId: "f", businessId: "b", businessTypeId: SW.businessTypeId, templateVersion: SW.templateVersion, supplier, capacity: SW.capacity,

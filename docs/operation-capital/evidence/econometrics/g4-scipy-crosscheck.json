@@ -1,0 +1,7 @@
+{
+ "scipy": "1.14.1",
+ "cellsChecked": 24,
+ "priors": 3,
+ "maxAbsoluteDifference": 1.6525669721545455e-13,
+ "g4RunHash": "0d59d3dc80a74281e77811942f0dd7ac0d4bf174400dd4abd660cda02f12c01a"
+}

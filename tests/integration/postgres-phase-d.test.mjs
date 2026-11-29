@@ -298,6 +298,52 @@ dbTest("the generation-aware verifier rejects a damaged journal and the restore 
   } finally { client.release(); }
 });
 
+
+dbTest("G0 per-founder dry run reconciles canonical history and never changes balances", async (env) => {
+  const current = await journeyFounder(env), old = await legacyFounder(env, { replay: true });
+  const partial = String(++uidCounter);
+  const h = harness({ store: env.store, config: phaseCConfig, telegramUserId: partial, seed: SEED, startAt: 1_800_000_000_000 });
+  await h.startRun();
+  await h.playQuest(QUEST_IDS[0], bestPath(QUEST_IDS[0], SEED));
+  const before = await env.counts(), script = await scriptText("dry-run-xp-reconciliation.sql");
+  const readReport = async () => (await env.pool.query(script))[1].rows;
+  const rows = await readReport();
+  assert.equal(rows.length, 3);
+  assert.deepEqual(await readReport(), rows);
+  const a = rows.find(r=>r.founder_id === undefined); assert.equal(a, undefined);
+  const byId = new Map(rows.map(r=>[r.founder_id,r]));
+  const existing = byId.get(await ids(env,current.uid)), pending = byId.get(await ids(env,old.uid)), unfinished = byId.get(await ids(env,partial));
+  assert.equal(Number(existing.before_xp),1075); assert.equal(Number(existing.proposed_after_xp),1075);
+  assert.equal(Number(pending.before_xp),0); assert.equal(Number(pending.proposed_after_xp),775);
+  assert.equal(Number(pending.proposed_after_level),5); assert.equal(pending.candidate_awards.length,6);
+  assert.equal(Number(unfinished.proposed_after_xp),75); assert.equal(unfinished.candidate_awards.length,1);
+  for(const r of rows){assert.equal(r.batch_status,"DRY_RUN_ONLY");assert.deepEqual(r.exceptions,[]);assert.equal(r.before_g,r.proposed_after_g);assert.equal(Number(r.proposed_capital_delta_g),0);}
+  assert.deepEqual(await env.counts(),before);
+  // Exercise batch blocking under simulated out-of-band journal damage in this disposable fixture only.
+  await env.corruptJournal(current.uid);
+  const damagedBefore = await env.counts(), blocked = await readReport();
+  assert.equal(blocked.length,3);
+  for(const r of blocked){assert.equal(r.batch_status,"BLOCKED_ALL");assert.equal(Number(r.proposed_after_xp),Number(r.before_xp));assert.equal(r.before_g,r.proposed_after_g);}
+  assert.ok(blocked.some(r=>r.exceptions.includes("xp_prerequisite_missing")));
+  assert.deepEqual(await env.counts(),damagedBefore);
+});
+
+dbTest("G0 mixed pre-journal and journal history reports only missing entitlements", async (env) => {
+  const uid = String(++uidCounter);
+  const old = harness({store:env.store,config:phaseCConfig,telegramUserId:uid,seed:SEED,startAt:1_800_000_000_000});
+  await old.startRun();
+  for(const id of QUEST_IDS.slice(0,3)) await old.playQuest(id,bestPath(id,SEED));
+  const now = harness({store:env.store,config:phaseDConfig,telegramUserId:uid,seed:SEED,startAt:old.now+10_000});
+  for(const id of QUEST_IDS.slice(3)) await now.playQuest(id,bestPath(id,SEED));
+  const before=await env.counts(), script=await scriptText("dry-run-xp-reconciliation.sql");
+  const report=(await env.pool.query(script))[1].rows[0];
+  assert.equal(Number(report.before_xp),150);
+  assert.equal(Number(report.proposed_after_xp),775);
+  assert.equal(report.candidate_awards.length,4);
+  assert.equal(report.batch_status,"DRY_RUN_ONLY");
+  assert.deepEqual(await env.counts(),before);
+});
+
 // Leaves a representative populated generation-6 economy in the scratch database for the CI restore drill.
 // This test MUST stay last: every other test truncates the tables first.
 test("[postgres] OC-D populated Phase D economy is left in place for the restore drill", { skip: !database }, async () => {

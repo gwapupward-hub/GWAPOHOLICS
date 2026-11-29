@@ -41,6 +41,8 @@ export function buildProgressionView({ progression, graduated, balanceG, hasBusi
     accomplishments,
     businessEligibility: { status: hasBusiness ? "open" : requirements.every((r) => r.met) ? "eligible" : "locked", requirements },
     locked: LOCKED,
+    // FD-D4 ratified copy (OC-D-002), verbatim. It describes the two separate ledgers; it changes no rule.
+    message: "XP = verified learning attempt; capital = performance outcome.",
     note: "Progress points are earned once per verified accomplishment. Replays, repeated operations and purchases never add more."
   };
 }

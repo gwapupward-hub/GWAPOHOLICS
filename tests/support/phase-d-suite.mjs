@@ -370,10 +370,11 @@ export function definePhaseDSuite(label, factory) {
     const text = JSON.stringify(snap.progression);
     assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-/i.test(text), "no UUID (founder, run or transaction)");
     assert.ok(!text.includes(f.uid) && !/telegram|founderId|sourceId|transactionId|awardKey|idempot|seed/i.test(text));
-    assert.deepEqual(Object.keys(snap.progression).sort(), ["accomplishments", "available", "businessEligibility", "contract", "level", "levelCap", "locked", "nextLevelXp",
+    assert.deepEqual(Object.keys(snap.progression).sort(), ["accomplishments", "available", "businessEligibility", "contract", "level", "levelCap", "locked", "message", "nextLevelXp",
       "note", "policyVersion", "progressPercent", "rank", "totalXp", "xpToNext"]);
     assert.ok(snap.progression.locked.every((x) => x.status === "locked" && /^Not available/.test(x.note)));
     assert.equal(snap.progression.levelCap, 30);
+    assert.equal(snap.progression.message, "XP = verified learning attempt; capital = performance outcome.", "FD-D4 ratified copy, verbatim");
     // the same founder read through the Phase C configuration shows no progression at all and writes no XP
     const dark = await snapshot(env, f.uid, f.now + 2000);
     const off = await cmd(env, f.uid, "snapshot", {}, f.now + 2000, { config: phaseCConfig });

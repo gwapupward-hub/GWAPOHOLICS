@@ -64,3 +64,12 @@ jobs:
           CI_RESTORE_DB: gwapoholics_phased_restore_ci
           CI_SCHEMA_GENERATION: '6'
         run: bash scripts/verify-ci-empire-restore.sh
+      # OC-D-002 G0: reconciliation dry run and operator-only rehearsal, on their own scratch and restored databases only.
+      - name: Exercise historical XP reconciliation dry run and rehearsal apply on real Postgres
+        run: node --test tests/integration/postgres-xp-reconciliation.test.mjs
+      - name: Rehearse XP reconciliation on a fresh restore of the populated generation-6 economy, then roll back by restore
+        env:
+          CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          CI_DATABASE_URL: ${{ env.GWAPOHOLICS_TEST_DATABASE_URL }}
+          CI_SOURCE_DB: gwapoholics_phased_ci
+        run: bash scripts/rehearse-ci-xp-reconciliation.sh

@@ -1,0 +1,1270 @@
+{
+  "kind": "synthetic-model-output-not-player-telemetry",
+  "parameters": {
+    "foundersPerScenario": 10000,
+    "seed": 20261129,
+    "horizonDays": 60
+  },
+  "implementedPolicy": "Origin, graduation XP, 750 G entry, Phase C market engine, 100 G floor, Origin replays for owners.",
+  "experimentalAssumptions": {
+    "comeback": {
+      "topUpToG": 250,
+      "maxGrants": 2,
+      "cumulativeCapG": 500,
+      "cooldownMs": 604800000
+    },
+    "sponsored": {
+      "ceilings": [
+        20,
+        10,
+        5
+      ],
+      "weeklyCapG": 35,
+      "windowMs": 604800000,
+      "spacingMs": 86400000
+    },
+    "assessment": "independent pass with probability assessPass; a passed Sponsored claim pays its full ceiling (upper bound)",
+    "activation": "NONE: these mechanics do not exist in product code"
+  },
+  "notModelled": [
+    "Story Mode (no engine exists)",
+    "Educational side activities (not built)",
+    "a second business or closing a business (not allowed in v2.1)"
+  ],
+  "scenarios": [
+    {
+      "scenario": "baseline-origin-to-profit",
+      "description": "Median Origin play, three replays if below entry, scheduled supplier, adaptive plans. Implemented policy only.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 10000,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 0,
+        "episodes": 0,
+        "recovered": 0,
+        "medianHoursToFirstRecovery": null,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13593895,
+        "operatingRevenue": 203035118,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 173084500
+      },
+      "capitalAtHorizon": {
+        "p10": 3162,
+        "median": 3844,
+        "p90": 4551,
+        "mean": 3854.45,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "novice",
+      "description": "Uniformly random Origin paths and business decisions. Implemented policy only.",
+      "inputs": {
+        "originSkill": "random",
+        "replaySkill": "random",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "novice",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 9854,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 17,
+        "episodes": 18,
+        "recovered": 18,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 19,
+        "distressOriginCreditG": 7939,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13430284,
+        "operatingRevenue": 170251105,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 154511460
+      },
+      "capitalAtHorizon": {
+        "p10": 1657,
+        "median": 2416,
+        "p90": 3167,
+        "mean": 2416.99,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 9981,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "collapse-graduates",
+      "description": "First run collapses to 0 G; replays are random. Implemented policy only.",
+      "inputs": {
+        "originSkill": "worst",
+        "replaySkill": "random",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "conservative",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 0,
+        "episodes": 0,
+        "recovered": 0,
+        "medianHoursToFirstRecovery": null,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13416771,
+        "operatingRevenue": 132004004,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 120000000
+      },
+      "capitalAtHorizon": {
+        "p10": 1655,
+        "median": 2039,
+        "p90": 2432,
+        "mean": 2042.08,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "low-capital-plateau",
+      "description": "Never improves on 0 G. Implemented policy only: cannot reach entry.",
+      "inputs": {
+        "originSkill": "worst",
+        "replaySkill": "worst",
+        "patience": 10,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 0,
+        "firstProfitLevel6": 0,
+        "level5WithoutBusiness": 10000,
+        "level5BelowEntryAtHorizon": 10000
+      },
+      "distress": {
+        "ownersEverBelow100": 0,
+        "episodes": 0,
+        "recovered": 0,
+        "medianHoursToFirstRecovery": null,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 0,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 0
+      },
+      "capitalAtHorizon": {
+        "p10": 0,
+        "median": 0,
+        "p90": 0,
+        "mean": 0,
+        "zero": 10000
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 0,
+        "owners": 0
+      },
+      "levelsAtHorizon": {
+        "5": 10000
+      }
+    },
+    {
+      "scenario": "low-capital-plateau+comeback",
+      "description": "As above with the EXPERIMENTAL Comeback top-up: 250 G, still below 750 G entry.",
+      "inputs": {
+        "originSkill": "worst",
+        "replaySkill": "worst",
+        "patience": 10,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "comeback",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 0,
+        "firstProfitLevel6": 0,
+        "level5WithoutBusiness": 10000,
+        "level5BelowEntryAtHorizon": 10000
+      },
+      "distress": {
+        "ownersEverBelow100": 0,
+        "episodes": 0,
+        "recovered": 0,
+        "medianHoursToFirstRecovery": null,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 8030,
+        "comebackG": 2007500,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 0,
+        "comebackExperimental": 2007500,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 0
+      },
+      "capitalAtHorizon": {
+        "p10": 0,
+        "median": 250,
+        "p90": 250,
+        "mean": 200.75,
+        "zero": 1970
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 0,
+        "owners": 0
+      },
+      "levelsAtHorizon": {
+        "5": 10000
+      }
+    },
+    {
+      "scenario": "flexible-adaptive-novice-origin",
+      "description": "Random Origin capital, flexible supplier, adaptive plans. Implemented policy only.",
+      "inputs": {
+        "originSkill": "random",
+        "replaySkill": "random",
+        "patience": 3,
+        "supplier": "flexible",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 9854,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 25,
+        "episodes": 27,
+        "recovered": 27,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 2,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 31,
+        "distressOriginCreditG": 11552,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13433897,
+        "operatingRevenue": 198638112,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 173078090
+      },
+      "capitalAtHorizon": {
+        "p10": 2530,
+        "median": 3401,
+        "p90": 4261,
+        "mean": 3399.39,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 9999,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "repeated-losses-recession",
+      "description": "Recession stress (weak 50%) with aggressive flexible plans. Implemented policy only.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "flexible",
+        "strategy": "aggressive",
+        "regime": "recession",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 10000,
+        "opened": 10000,
+        "firstProfitLevel6": 9969,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 9986,
+        "episodes": 27941,
+        "recovered": 18011,
+        "medianHoursToFirstRecovery": 24,
+        "repeatWithin7DaysOfRecovery": 17656,
+        "ownersBelow100AtHorizon": 9948
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 454429,
+        "distressOriginCreditG": 836424,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 14430319,
+        "operatingRevenue": 46369436,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 54945150
+      },
+      "capitalAtHorizon": {
+        "p10": 69,
+        "median": 85,
+        "p90": 97,
+        "mean": 85.46,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 6,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "5": 31,
+        "6": 9969
+      }
+    },
+    {
+      "scenario": "repeated-losses-recession+recovery",
+      "description": "As above with EXPERIMENTAL Comeback and Sponsored.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "flexible",
+        "strategy": "aggressive",
+        "regime": "recession",
+        "days": 60,
+        "recovery": "comeback+sponsored",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 10000,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 9986,
+        "episodes": 81084,
+        "recovered": 71960,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 68428,
+        "ownersBelow100AtHorizon": 9436
+      },
+      "recoveryUse": {
+        "comebackGrants": 19925,
+        "comebackG": 3342806,
+        "sponsoredClaims": 142193,
+        "sponsoredG": 987915,
+        "distressOriginReplays": 391099,
+        "distressOriginCreditG": 818628,
+        "assessmentFailures": 40458
+      },
+      "issuanceG": {
+        "originCredits": 14412523,
+        "operatingRevenue": 72385958,
+        "comebackExperimental": 3342806,
+        "sponsoredExperimental": 987915
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 85221590
+      },
+      "capitalAtHorizon": {
+        "p10": 71,
+        "median": 86,
+        "p90": 98,
+        "mean": 90.76,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 7,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "owner-below-100-origin-exhausted",
+      "description": "Owner at 50 G, Origin best 2,500 (nothing left to earn). Implemented policy only.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8,
+        "start": {
+          "owner": true,
+          "capitalG": 50,
+          "originBestG": 2500
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 0,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 10000,
+        "episodes": 10000,
+        "recovered": 0,
+        "medianHoursToFirstRecovery": null,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 10000
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 0,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 0
+      },
+      "capitalAtHorizon": {
+        "p10": 50,
+        "median": 50,
+        "p90": 50,
+        "mean": 50,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 0,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "5": 10000
+      }
+    },
+    {
+      "scenario": "owner-below-100-origin-exhausted+comeback",
+      "description": "As above with the EXPERIMENTAL Comeback.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "comeback",
+        "distressReplays": true,
+        "assessPass": 0.8,
+        "start": {
+          "owner": true,
+          "capitalG": 50,
+          "originBestG": 2500
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 10000,
+        "episodes": 10139,
+        "recovered": 10137,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 112,
+        "ownersBelow100AtHorizon": 2
+      },
+      "recoveryUse": {
+        "comebackGrants": 10137,
+        "comebackG": 2021315,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 2476
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 201867791,
+        "comebackExperimental": 2021315,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 172108280
+      },
+      "capitalAtHorizon": {
+        "p10": 2538,
+        "median": 3220,
+        "p90": 3920,
+        "mean": 3228.08,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "owner-below-100-grants-exhausted+sponsored",
+      "description": "Origin and both grants exhausted; EXPERIMENTAL Sponsored only.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "comeback+sponsored",
+        "distressReplays": true,
+        "assessPass": 0.8,
+        "start": {
+          "owner": true,
+          "capitalG": 50,
+          "originBestG": 2500,
+          "comebackGrants": 2,
+          "comebackG": 500
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 10000,
+        "episodes": 17560,
+        "recovered": 17559,
+        "medianHoursToFirstRecovery": 240,
+        "repeatWithin7DaysOfRecovery": 7331,
+        "ownersBelow100AtHorizon": 1
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 70643,
+        "sponsoredG": 592675,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 17711
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 154768573,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 592675
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 132401630
+      },
+      "capitalAtHorizon": {
+        "p10": 1654,
+        "median": 2351,
+        "p90": 3034,
+        "mean": 2345.96,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "owner-below-100-grants-exhausted+sponsored@assess0.5",
+      "description": "Sweep: assessment pass probability 0.5.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "comeback+sponsored",
+        "distressReplays": true,
+        "assessPass": 0.5,
+        "start": {
+          "owner": true,
+          "capitalG": 50,
+          "originBestG": 2500,
+          "comebackGrants": 2,
+          "comebackG": 500
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 10000,
+        "episodes": 16990,
+        "recovered": 16988,
+        "medianHoursToFirstRecovery": 288,
+        "repeatWithin7DaysOfRecovery": 6765,
+        "ownersBelow100AtHorizon": 2
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 62912,
+        "sponsoredG": 606300,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 62962
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 147998824,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 606300
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 126613890
+      },
+      "capitalAtHorizon": {
+        "p10": 1561,
+        "median": 2262,
+        "p90": 2933,
+        "mean": 2249.12,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "owner-below-100-grants-exhausted+sponsored@assess1",
+      "description": "Sweep: assessment pass probability 1.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "comeback+sponsored",
+        "distressReplays": true,
+        "assessPass": 1,
+        "start": {
+          "owner": true,
+          "capitalG": 50,
+          "originBestG": 2500,
+          "comebackGrants": 2,
+          "comebackG": 500
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 10000,
+        "episodes": 17874,
+        "recovered": 17873,
+        "medianHoursToFirstRecovery": 216,
+        "repeatWithin7DaysOfRecovery": 7639,
+        "ownersBelow100AtHorizon": 1
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 75957,
+        "sponsoredG": 585315,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 156670790,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 585315
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 134028110
+      },
+      "capitalAtHorizon": {
+        "p10": 1663,
+        "median": 2385,
+        "p90": 3076,
+        "mean": 2372.8,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "manufactured-distress+recovery",
+      "description": "ADVERSARIAL: deliberately loses into weak forecasts to farm EXPERIMENTAL recovery (assessment always passed: worst case).",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "median",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adversarial-distress-seeking",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "comeback+sponsored",
+        "distressReplays": true,
+        "assessPass": 1,
+        "start": {
+          "owner": true,
+          "capitalG": 2000,
+          "originBestG": 2500
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 6219,
+        "episodes": 15722,
+        "recovered": 14636,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 7606,
+        "ownersBelow100AtHorizon": 1441
+      },
+      "recoveryUse": {
+        "comebackGrants": 9911,
+        "comebackG": 1550813,
+        "sponsoredClaims": 5889,
+        "sponsoredG": 70300,
+        "distressOriginReplays": 0,
+        "distressOriginCreditG": 0,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 0,
+        "operatingRevenue": 81572504,
+        "comebackExperimental": 1550813,
+        "sponsoredExperimental": 70300
+      },
+      "sinksG": {
+        "setup": 0,
+        "operatingCost": 100505010
+      },
+      "capitalAtHorizon": {
+        "p10": 96,
+        "median": 154,
+        "p90": 626,
+        "mean": 268.86,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 0,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "non-owner-400G-random-replays",
+      "description": "A 100-749 G non-owner. Capital = Origin best by the capital identity, so Origin always has headroom.",
+      "inputs": {
+        "originSkill": "median",
+        "replaySkill": "random",
+        "patience": 3,
+        "supplier": "scheduled",
+        "strategy": "adaptive",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8,
+        "start": {
+          "owner": false,
+          "capitalG": 400,
+          "originBestG": 400
+        }
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 0,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 1,
+        "episodes": 1,
+        "recovered": 1,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 1,
+        "distressOriginCreditG": 424,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 9422769,
+        "operatingRevenue": 203033145,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 173083110
+      },
+      "capitalAtHorizon": {
+        "p10": 3076,
+        "median": 3831,
+        "p90": 4598,
+        "mean": 3837.28,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 10000,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    },
+    {
+      "scenario": "novice-patience-0",
+      "description": "Sweep: 0 pre-entry replays.",
+      "inputs": {
+        "originSkill": "random",
+        "replaySkill": "random",
+        "patience": 0,
+        "supplier": "scheduled",
+        "strategy": "novice",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 9854,
+        "opened": 9854,
+        "firstProfitLevel6": 9854,
+        "level5WithoutBusiness": 146,
+        "level5BelowEntryAtHorizon": 146
+      },
+      "distress": {
+        "ownersEverBelow100": 17,
+        "episodes": 18,
+        "recovered": 18,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 19,
+        "distressOriginCreditG": 7939,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13333885,
+        "operatingRevenue": 167759597,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 4927000,
+        "operatingCost": 152255940
+      },
+      "capitalAtHorizon": {
+        "p10": 1612,
+        "median": 2404,
+        "p90": 3161,
+        "mean": 2391.05,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 9835,
+        "owners": 9854
+      },
+      "levelsAtHorizon": {
+        "5": 146,
+        "6": 9854
+      }
+    },
+    {
+      "scenario": "novice-patience-1",
+      "description": "Sweep: 1 pre-entry replays.",
+      "inputs": {
+        "originSkill": "random",
+        "replaySkill": "random",
+        "patience": 1,
+        "supplier": "scheduled",
+        "strategy": "novice",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 9854,
+        "opened": 9999,
+        "firstProfitLevel6": 9999,
+        "level5WithoutBusiness": 1,
+        "level5BelowEntryAtHorizon": 1
+      },
+      "distress": {
+        "ownersEverBelow100": 17,
+        "episodes": 18,
+        "recovered": 18,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 19,
+        "distressOriginCreditG": 7939,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13429625,
+        "operatingRevenue": 170233140,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 4999500,
+        "operatingCost": 154495850
+      },
+      "capitalAtHorizon": {
+        "p10": 1656,
+        "median": 2416,
+        "p90": 3166,
+        "mean": 2416.74,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 9980,
+        "owners": 9999
+      },
+      "levelsAtHorizon": {
+        "5": 1,
+        "6": 9999
+      }
+    },
+    {
+      "scenario": "novice-patience-10",
+      "description": "Sweep: 10 pre-entry replays.",
+      "inputs": {
+        "originSkill": "random",
+        "replaySkill": "random",
+        "patience": 10,
+        "supplier": "scheduled",
+        "strategy": "novice",
+        "regime": "baseline",
+        "days": 60,
+        "recovery": "none",
+        "distressReplays": true,
+        "assessPass": 0.8
+      },
+      "founders": 10000,
+      "funnel": {
+        "graduated": 10000,
+        "eligibleAtFirstGraduation": 9854,
+        "opened": 10000,
+        "firstProfitLevel6": 10000,
+        "level5WithoutBusiness": 0,
+        "level5BelowEntryAtHorizon": 0
+      },
+      "distress": {
+        "ownersEverBelow100": 17,
+        "episodes": 18,
+        "recovered": 18,
+        "medianHoursToFirstRecovery": 0,
+        "repeatWithin7DaysOfRecovery": 0,
+        "ownersBelow100AtHorizon": 0
+      },
+      "recoveryUse": {
+        "comebackGrants": 0,
+        "comebackG": 0,
+        "sponsoredClaims": 0,
+        "sponsoredG": 0,
+        "distressOriginReplays": 19,
+        "distressOriginCreditG": 7939,
+        "assessmentFailures": 0
+      },
+      "issuanceG": {
+        "originCredits": 13430284,
+        "operatingRevenue": 170251105,
+        "comebackExperimental": 0,
+        "sponsoredExperimental": 0
+      },
+      "sinksG": {
+        "setup": 5000000,
+        "operatingCost": 154511460
+      },
+      "capitalAtHorizon": {
+        "p10": 1657,
+        "median": 2416,
+        "p90": 3167,
+        "mean": 2416.99,
+        "zero": 0
+      },
+      "growth": {
+        "ownersEndingAboveCapitalAfterOpening": 9981,
+        "owners": 10000
+      },
+      "levelsAtHorizon": {
+        "6": 10000
+      }
+    }
+  ],
+  "runHash": "4f8a68704b52eefef6dace5850d4f013c1c8bcc37ebf67390b16bb1b7c61367d",
+  "runtimeSeconds": 170
+}

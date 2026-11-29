@@ -1,0 +1,1070 @@
+{
+  "kind": "synthetic-model-uncertainty-not-player-evidence",
+  "source": {
+    "g1RunHash": "d1e07b33154786547ff9caf2cbc56c0ee97209a744559ae974f7617505462e42",
+    "foundersPerCell": 100000,
+    "seed": 20261129
+  },
+  "priors": {
+    "uniform": {
+      "alpha": 1,
+      "beta": 1
+    },
+    "jeffreys": {
+      "alpha": 0.5,
+      "beta": 0.5
+    },
+    "target-centred-weak": {
+      "alpha": 1,
+      "beta": 19
+    }
+  },
+  "target": 0.05,
+  "review": 0.08,
+  "caveats": [
+    "Independent cells; paired dice make cells dependent, so no difference between cells is estimated here.",
+    "Synthetic counts have no observation error, censoring or behaviour model error; a narrow interval is not confidence about players.",
+    "Real-player posteriors must use real counts only and must never pool with these."
+  ],
+  "ratifiedFourCells": [
+    {
+      "cell": "scheduled|conservative|750",
+      "failures": 0,
+      "founders": 100000,
+      "observedRate": 0,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000009998000399920016,
+          "credibleInterval95": [
+            2.531299530847235e-7,
+            0.000036881106877772584
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999850003499925
+    },
+    {
+      "cell": "scheduled|adaptive|750",
+      "failures": 1362,
+      "founders": 100000,
+      "observedRate": 0.01362,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.01362972740545189,
+          "credibleInterval95": [
+            0.012920356302767902,
+            0.014357523899069507
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.013624863751362487,
+          "credibleInterval95": [
+            0.012915615707962291,
+            0.014352537553845465
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.013627274545090981,
+          "credibleInterval95": [
+            0.012918030256211174,
+            0.01435494100189581
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004863654089403216
+    },
+    {
+      "cell": "flexible|conservative|750",
+      "failures": 7495,
+      "founders": 100000,
+      "observedRate": 0.07495,
+      "band": "monitor (5-8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.0749585008299834,
+          "credibleInterval95": [
+            0.0733345236695013,
+            0.0765985807294223
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1.443584277006602e-9
+        },
+        "jeffreys": {
+          "mean": 0.07495425045749543,
+          "credibleInterval95": [
+            0.07333030782143979,
+            0.07659429615455071
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1.4000129655146801e-9
+        },
+        "target-centred-weak": {
+          "mean": 0.07494501099780045,
+          "credibleInterval95": [
+            0.07332131445117276,
+            0.07658480789643649
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1.304637070014697e-9
+        }
+      },
+      "priorSensitivityOfMean": 0.000013489832182952965
+    },
+    {
+      "cell": "flexible|adaptive|750",
+      "failures": 12086,
+      "founders": 100000,
+      "observedRate": 0.12086,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.12086758264834703,
+          "credibleInterval95": [
+            0.1188544420653393,
+            0.12289508675198627
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.12086379136208637,
+          "credibleInterval95": [
+            0.11885066815201178,
+            0.12289127838005745
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.12084583083383324,
+          "credibleInterval95": [
+            0.11883302796462147,
+            0.12287299546267993
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.000021751814513790158
+    }
+  ],
+  "cells": [
+    {
+      "cell": "scheduled|conservative|750",
+      "failures": 0,
+      "founders": 100000,
+      "observedRate": 0,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000009998000399920016,
+          "credibleInterval95": [
+            2.531299530847235e-7,
+            0.000036881106877772584
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999850003499925
+    },
+    {
+      "cell": "scheduled|adaptive|750",
+      "failures": 1362,
+      "founders": 100000,
+      "observedRate": 0.01362,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.01362972740545189,
+          "credibleInterval95": [
+            0.012920356302767902,
+            0.014357523899069507
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.013624863751362487,
+          "credibleInterval95": [
+            0.012915615707962291,
+            0.014352537553845465
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.013627274545090981,
+          "credibleInterval95": [
+            0.012918030256211174,
+            0.01435494100189581
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004863654089403216
+    },
+    {
+      "cell": "scheduled|aggressive|750",
+      "failures": 24664,
+      "founders": 100000,
+      "observedRate": 0.24664,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.24664506709865802,
+          "credibleInterval95": [
+            0.24397823717806943,
+            0.24932149545816262
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.24664253357466426,
+          "credibleInterval95": [
+            0.24397569962163368,
+            0.24931896615857868
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.2466006798640272,
+          "credibleInterval95": [
+            0.2439342520247974,
+            0.24927670609611757
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.000044387234630821615
+    },
+    {
+      "cell": "scheduled|novice|750",
+      "failures": 9002,
+      "founders": 100000,
+      "observedRate": 0.09002,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.09002819943601129,
+          "credibleInterval95": [
+            0.08826201776668033,
+            0.09180991295202512
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.09002409975900241,
+          "credibleInterval95": [
+            0.0882579457718276,
+            0.09180578590349028
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.0900119976004799,
+          "credibleInterval95": [
+            0.08824611829608392,
+            0.09179340657008161
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.000016201835531387543
+    },
+    {
+      "cell": "scheduled|adversarial-forecast-shopping|750",
+      "failures": 1410,
+      "founders": 100000,
+      "observedRate": 0.0141,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.014109717805643887,
+          "credibleInterval95": [
+            0.01338797044024979,
+            0.014849872411316634
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.014104858951410486,
+          "credibleInterval95": [
+            0.013383232197858336,
+            0.014844893313053133
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.014107178564287143,
+          "credibleInterval95": [
+            0.013385560193764814,
+            0.014847200958618464
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004858854233400975
+    },
+    {
+      "cell": "scheduled|adversarial-distress-seeking|750",
+      "failures": 98492,
+      "founders": 100000,
+      "observedRate": 0.98492,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.9849103017939641,
+          "credibleInterval95": [
+            0.9841455806945505,
+            0.9856566527174049
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.9849151508484915,
+          "credibleInterval95": [
+            0.9841505453485417,
+            0.9856613858053593
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.9847330533893222,
+          "credibleInterval95": [
+            0.9839640491102435,
+            0.9854836975016994
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.00018209745916930586
+    },
+    {
+      "cell": "scheduled|conservative|1360",
+      "failures": 0,
+      "founders": 100000,
+      "observedRate": 0,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000009998000399920016,
+          "credibleInterval95": [
+            2.531299530847235e-7,
+            0.000036881106877772584
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999850003499925
+    },
+    {
+      "cell": "scheduled|adaptive|1360",
+      "failures": 0,
+      "founders": 100000,
+      "observedRate": 0,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000009998000399920016,
+          "credibleInterval95": [
+            2.531299530847235e-7,
+            0.000036881106877772584
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999850003499925
+    },
+    {
+      "cell": "scheduled|aggressive|1360",
+      "failures": 445,
+      "founders": 100000,
+      "observedRate": 0.00445,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.004459910801783964,
+          "credibleInterval95": [
+            0.004056392385651163,
+            0.0048821999550347495
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.004454955450445495,
+          "credibleInterval95": [
+            0.004051663670863575,
+            0.004877018339155867
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.0044591081783643275,
+          "credibleInterval95": [
+            0.004055662229437457,
+            0.004881321516744391
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004955351338468798
+    },
+    {
+      "cell": "scheduled|novice|1360",
+      "failures": 5,
+      "founders": 100000,
+      "observedRate": 0.00005,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00005999880002399952,
+          "credibleInterval95": [
+            0.000022019030407233447,
+            0.0001166782636722089
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000054999450005499945,
+          "credibleInterval95": [
+            0.000019078988540087525,
+            0.0001095967062416099
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.0000599880023995201,
+          "credibleInterval95": [
+            0.000022015067677805863,
+            0.00011665726627868534
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999350018499574
+    },
+    {
+      "cell": "scheduled|adversarial-forecast-shopping|1360",
+      "failures": 0,
+      "founders": 100000,
+      "observedRate": 0,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000009998000399920016,
+          "credibleInterval95": [
+            2.531299530847235e-7,
+            0.000036881106877772584
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999850003499925
+    },
+    {
+      "cell": "scheduled|adversarial-distress-seeking|1360",
+      "failures": 71731,
+      "founders": 100000,
+      "observedRate": 0.71731,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.7173056538869222,
+          "credibleInterval95": [
+            0.7145105943454158,
+            0.7200924807262001
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.7173078269217308,
+          "credibleInterval95": [
+            0.7145127598430729,
+            0.7200946611335155
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.7171765646870626,
+          "credibleInterval95": [
+            0.7143813735539943,
+            0.7199635294891937
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.00013126223466819464
+    },
+    {
+      "cell": "flexible|conservative|750",
+      "failures": 7495,
+      "founders": 100000,
+      "observedRate": 0.07495,
+      "band": "monitor (5-8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.0749585008299834,
+          "credibleInterval95": [
+            0.0733345236695013,
+            0.0765985807294223
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1.443584277006602e-9
+        },
+        "jeffreys": {
+          "mean": 0.07495425045749543,
+          "credibleInterval95": [
+            0.07333030782143979,
+            0.07659429615455071
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1.4000129655146801e-9
+        },
+        "target-centred-weak": {
+          "mean": 0.07494501099780045,
+          "credibleInterval95": [
+            0.07332131445117276,
+            0.07658480789643649
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1.304637070014697e-9
+        }
+      },
+      "priorSensitivityOfMean": 0.000013489832182952965
+    },
+    {
+      "cell": "flexible|adaptive|750",
+      "failures": 12086,
+      "founders": 100000,
+      "observedRate": 0.12086,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.12086758264834703,
+          "credibleInterval95": [
+            0.1188544420653393,
+            0.12289508675198627
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.12086379136208637,
+          "credibleInterval95": [
+            0.11885066815201178,
+            0.12289127838005745
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.12084583083383324,
+          "credibleInterval95": [
+            0.11883302796462147,
+            0.12287299546267993
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.000021751814513790158
+    },
+    {
+      "cell": "flexible|aggressive|750",
+      "failures": 38099,
+      "founders": 100000,
+      "observedRate": 0.38099,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.38099238015239695,
+          "credibleInterval95": [
+            0.377984771574969,
+            0.3840044973782043
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.3809911900880991,
+          "credibleInterval95": [
+            0.3779835683144005,
+            0.3840033206003455
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.3809238152369526,
+          "credibleInterval95": [
+            0.3779165825555708,
+            0.3839355583524551
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.00006856491544432464
+    },
+    {
+      "cell": "flexible|novice|750",
+      "failures": 32138,
+      "founders": 100000,
+      "observedRate": 0.32138,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.3213835723285534,
+          "credibleInterval95": [
+            0.3184925164023953,
+            0.3242813952034852
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.3213817861821382,
+          "credibleInterval95": [
+            0.3184907200860043,
+            0.32427961936238603
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.3213257348530294,
+          "credibleInterval95": [
+            0.318435076985665,
+            0.32422316064216083
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.00005783747552401408
+    },
+    {
+      "cell": "flexible|adversarial-forecast-shopping|750",
+      "failures": 6360,
+      "founders": 100000,
+      "observedRate": 0.0636,
+      "band": "monitor (5-8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.0636087278254435,
+          "credibleInterval95": [
+            0.062104398605994385,
+            0.06512958974297073
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 2.990691043288448e-87
+        },
+        "jeffreys": {
+          "mean": 0.06360436395636043,
+          "credibleInterval95": [
+            0.06210007570342499,
+            0.06512518523801258
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 2.6895896487417943e-87
+        },
+        "target-centred-weak": {
+          "mean": 0.06359728054389122,
+          "credibleInterval95": [
+            0.06209321302108871,
+            0.06511787822307655
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 2.174179386105809e-87
+        }
+      },
+      "priorSensitivityOfMean": 0.000011447281552279254
+    },
+    {
+      "cell": "flexible|adversarial-distress-seeking|750",
+      "failures": 99778,
+      "founders": 100000,
+      "observedRate": 0.99778,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.997770044599108,
+          "credibleInterval95": [
+            0.9974683820740358,
+            0.9980528549652463
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.9977750222497775,
+          "credibleInterval95": [
+            0.9974736839567626,
+            0.998057508020525
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.9975904819036193,
+          "credibleInterval95": [
+            0.9972773318990109,
+            0.9978847894861185
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.000184540346158224
+    },
+    {
+      "cell": "flexible|conservative|1360",
+      "failures": 0,
+      "founders": 100000,
+      "observedRate": 0,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000009998000399920016,
+          "credibleInterval95": [
+            2.531299530847235e-7,
+            0.000036881106877772584
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999850003499925
+    },
+    {
+      "cell": "flexible|adaptive|1360",
+      "failures": 6,
+      "founders": 100000,
+      "observedRate": 0.00006,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00006999860002799944,
+          "credibleInterval95": [
+            0.000028143797362762627,
+            0.0001305888247774725
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.00006499935000649993,
+          "credibleInterval95": [
+            0.00002504412767785234,
+            0.00012367377748704516
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.00006998600279944011,
+          "credibleInterval95": [
+            0.000028138732359530693,
+            0.00013056532408765127
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.0000049992500214995135
+    },
+    {
+      "cell": "flexible|aggressive|1360",
+      "failures": 1182,
+      "founders": 100000,
+      "observedRate": 0.01182,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.011829763404731906,
+          "credibleInterval95": [
+            0.011168950401927617,
+            0.01250906983883843
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.011824881751182488,
+          "credibleInterval95": [
+            0.011164202217033622,
+            0.012504055086023647
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.01182763447310538,
+          "credibleInterval95": [
+            0.01116693971092654,
+            0.012506819419064522
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004881653549417692
+    },
+    {
+      "cell": "flexible|novice|1360",
+      "failures": 419,
+      "founders": 100000,
+      "observedRate": 0.00419,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.004199916001679967,
+          "credibleInterval95": [
+            0.003808570995548343,
+            0.004610041405604337
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.004194958050419496,
+          "credibleInterval95": [
+            0.0038038469317905796,
+            0.004604849938607365
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.004199160167966407,
+          "credibleInterval95": [
+            0.0038078854517524506,
+            0.004609211930796844
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004957951260470446
+    },
+    {
+      "cell": "flexible|adversarial-forecast-shopping|1360",
+      "failures": 3,
+      "founders": 100000,
+      "observedRate": 0.00003,
+      "band": "below-target",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.00003999920001599968,
+          "credibleInterval95": [
+            0.000010898648840782389,
+            0.00008766932589482314
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "jeffreys": {
+          "mean": 0.00003499965000349997,
+          "credibleInterval95": [
+            0.000008449415825847063,
+            0.00008006161708978875
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        },
+        "target-centred-weak": {
+          "mean": 0.000039992001599680064,
+          "credibleInterval95": [
+            0.000010896687436827337,
+            0.00008765354887335002
+          ],
+          "probabilityAboveTarget": 0,
+          "probabilityAboveReview": 0
+        }
+      },
+      "priorSensitivityOfMean": 0.000004999550012499715
+    },
+    {
+      "cell": "flexible|adversarial-distress-seeking|1360",
+      "failures": 90903,
+      "founders": 100000,
+      "observedRate": 0.90903,
+      "band": "review (>8%)",
+      "byPrior": {
+        "uniform": {
+          "mean": 0.9090218195636087,
+          "credibleInterval95": [
+            0.907231720129392,
+            0.9107964231400445
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "jeffreys": {
+          "mean": 0.9090259097409026,
+          "credibleInterval95": [
+            0.9072358372971892,
+            0.9108004860169245
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        },
+        "target-centred-weak": {
+          "mean": 0.9088582283543292,
+          "credibleInterval95": [
+            0.9070668526886396,
+            0.9106341171472636
+          ],
+          "probabilityAboveTarget": 1,
+          "probabilityAboveReview": 1
+        }
+      },
+      "priorSensitivityOfMean": 0.00016768138657341503
+    }
+  ],
+  "runHash": "0d59d3dc80a74281e77811942f0dd7ac0d4bf174400dd4abd660cda02f12c01a"
+}
