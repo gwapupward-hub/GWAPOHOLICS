@@ -44,3 +44,13 @@ jobs:
         env:
           CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: bash scripts/verify-ci-empire-restore.sh
+      # Operation Capital Phase C: its own scratch database (migrations 001-005); never the shared founder database above.
+      - name: Exercise Streetwear & Resale economics, migration 005 and market commitments on real Postgres
+        run: node --test tests/integration/postgres-phase-c.test.mjs
+      - name: Restore populated Phase C economy (schema generation 5) into a fresh disposable database
+        env:
+          CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          CI_SOURCE_DB: gwapoholics_phasec_ci
+          CI_RESTORE_DB: gwapoholics_phasec_restore_ci
+          CI_SCHEMA_GENERATION: '5'
+        run: bash scripts/verify-ci-empire-restore.sh

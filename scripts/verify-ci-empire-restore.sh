@@ -3,8 +3,9 @@
 set -euo pipefail
 : "${CI_POSTGRES_CONTAINER:?Expected the PostgreSQL service container ID}"
 pg() { docker exec --user postgres -e PGUSER=gwap_ci "$CI_POSTGRES_CONTAINER" "$@"; }
-source_db=gwapoholics_ci
-restore_db=gwapoholics_restore_ci
+source_db="${CI_SOURCE_DB:-gwapoholics_ci}"
+restore_db="${CI_RESTORE_DB:-gwapoholics_restore_ci}"
+generation="${CI_SCHEMA_GENERATION:-4}"
 archive=/tmp/empire-source.dump
 restored=/tmp/empire-restored.dump
 local_counts=$(mktemp -d)
@@ -14,7 +15,7 @@ trap 'rm -rf "$local_counts"' EXIT
 pg createdb "$restore_db"
 pg pg_dump --schema=public --format=custom --no-owner --no-acl -d "$source_db" -f "$archive"
 pg pg_restore --data-only --schema=public --file=- "$archive" |
-  node scripts/audit-backup-copy.mjs 4 > "$local_counts/source"
+  node scripts/audit-backup-copy.mjs "$generation" > "$local_counts/source"
 
 # A fresh database already owns the public schema. Keep all its contents.
 pg pg_restore --list "$archive" | sed -E '/ SCHEMA - public /d' |
@@ -31,6 +32,6 @@ grep -Fxq 't|t|t|t' "$local_counts/reconciliation"
 grep -Fxq '0|0|0|0|0' "$local_counts/reconciliation"
 pg pg_dump --schema=public --format=custom --no-owner --no-acl -d "$restore_db" -f "$restored"
 pg pg_restore --data-only --schema=public --file=- "$restored" |
-  node scripts/audit-backup-copy.mjs 4 > "$local_counts/restored"
+  node scripts/audit-backup-copy.mjs "$generation" > "$local_counts/restored"
 diff -u "$local_counts/source" "$local_counts/restored"
 cat "$local_counts/restored"

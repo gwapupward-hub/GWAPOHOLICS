@@ -1,4 +1,4 @@
--- Read-only structural and accounting verification for 002 and 003.
+-- Read-only structural and accounting verification for migrations 002 through 005.
 -- Works on a v1-only archive. Pass gwap.require_founder_schema / gwap.require_business_schema
 -- as session settings to require a particular version even if every v2 object is missing.
 DO $verify$
@@ -39,6 +39,15 @@ BEGIN
   ELSIF current_setting('gwap.require_operations_schema',true)='yes' OR to_regclass('public.v2_operating_cycles') IS NOT NULL OR to_regclass('public.v2_capacity_upgrades') IS NOT NULL THEN
     RAISE EXCEPTION 'Missing operating migration record';
   END IF;
+  IF EXISTS (SELECT FROM public.v2_schema_meta WHERE migration='005_v2_streetwear_market') THEN
+    IF NOT EXISTS (SELECT FROM public.v2_schema_meta WHERE migration='004_v2_operating_cycles') THEN RAISE EXCEPTION 'Market migration requires the operating migration'; END IF;
+    required_tables := required_tables || ARRAY['v2_market_commitments','v2_opportunity_resolutions','v2_milestone_evidence'];
+    guards := guards || ARRAY['v2_market_commitment_sequence','v2_market_commitments_append_only','v2_opportunity_resolution_match',
+      'v2_opportunity_resolutions_append_only','v2_milestone_evidence_source','v2_milestone_evidence_append_only'];
+  ELSIF current_setting('gwap.require_market_schema',true)='yes' OR to_regclass('public.v2_market_commitments') IS NOT NULL
+      OR to_regclass('public.v2_opportunity_resolutions') IS NOT NULL OR to_regclass('public.v2_milestone_evidence') IS NOT NULL THEN
+    RAISE EXCEPTION 'Missing market migration record';
+  END IF;
   FOREACH item IN ARRAY required_tables LOOP
     EXECUTE format('SELECT count(*) FROM public.%I',item) INTO n;
     RAISE NOTICE '% rows=%',item,n;
@@ -61,6 +70,9 @@ BEGIN
   END IF;
   IF EXISTS (SELECT FROM public.v2_origin_reconciliation_issues) THEN
     RAISE EXCEPTION 'Founder ledger reconciliation failed';
+  END IF;
+  IF to_regclass('public.v2_market_reconciliation_issues') IS NOT NULL THEN
+    IF EXISTS (SELECT FROM public.v2_market_reconciliation_issues) THEN RAISE EXCEPTION 'Market reconciliation failed'; END IF;
   END IF;
 END;
 $verify$;
