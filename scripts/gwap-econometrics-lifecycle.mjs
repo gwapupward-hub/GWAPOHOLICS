@@ -69,12 +69,18 @@ export function founderLifecycle(sc, seed, founder) {
     setupSinkG: 0, operatingCostG: 0, revenueG: 0 };
   let best, capital;
   const replay = (skill) => { const s = originRun(rng)[skill]; const credit = Math.max(0, Math.min(s, ORIGIN_CAP) - best); best += credit; return credit; };
-  if (sc.start) { best = sc.start.originBestG; capital = sc.start.capitalG; r.owner = r.opened = Boolean(sc.start.owner); r.comebackGrants = sc.start.comebackGrants ?? 0; r.comebackG = sc.start.comebackG ?? 0; if (r.owner) r.xp = 975; }
-  else {
+  // Grants already used in an injected start state are history, not issuance in this run: they count toward the limits only.
+  let priorGrants = 0, priorGrantedG = 0;
+  if (sc.start) {
+    best = sc.start.originBestG; capital = sc.start.capitalG; r.owner = r.opened = Boolean(sc.start.owner);
+    priorGrants = sc.start.comebackGrants ?? 0; priorGrantedG = sc.start.comebackG ?? 0; if (r.owner) r.xp = 975;
+    r.eligibleAtFirstGraduation = !r.owner && capital >= SW.entryCapitalG;
+  } else {
     best = 0; capital = replay(sc.originSkill); r.originCreditG = capital;
     r.eligibleAtFirstGraduation = capital >= SW.entryCapitalG;
-    while (capital < SW.entryCapitalG && r.preEntryReplays < sc.patience) { const c = replay(sc.replaySkill); capital += c; r.originCreditG += c; r.preEntryReplays++; }
   }
+  if (!r.owner) while (capital < SW.entryCapitalG && r.preEntryReplays < sc.patience) { const c = replay(sc.replaySkill); capital += c; r.originCreditG += c; r.preEntryReplays++; }
+  const grantsUsed = () => priorGrants + r.comebackGrants, grantedG = () => priorGrantedG + r.comebackG;
   r.startCapitalG = capital;
   const recovery = sc.recovery ?? "none", assessPass = sc.assessPass ?? 0.8;
   if (!r.owner) {
@@ -94,11 +100,11 @@ export function founderLifecycle(sc, seed, founder) {
     // implemented: an Origin replay (improvement-only credit), at most one per day while distressed
     if (sc.distressReplays && best < ORIGIN_CAP && now >= nextReplayAt) { const c = replay(sc.replaySkill); added += c; r.distressReplayCreditG += c; r.distressReplays++; nextReplayAt = now + DAY; }
     const pass = () => unit(seed, founder, 1000 + attempt++, 34) < assessPass;
-    if (balance + added < 100 && recovery !== "none" && r.comebackGrants < COMEBACK.maxGrants && r.comebackG < COMEBACK.cumulativeCapG && now >= lastComebackAt + COMEBACK.cooldownMs) {
-      if (pass()) { const g = Math.min(COMEBACK.topUpToG - (balance + added), COMEBACK.cumulativeCapG - r.comebackG); added += g; r.comebackG += g; r.comebackGrants++; lastComebackAt = now; }
+    if (balance + added < 100 && recovery !== "none" && grantsUsed() < COMEBACK.maxGrants && grantedG() < COMEBACK.cumulativeCapG && now >= lastComebackAt + COMEBACK.cooldownMs) {
+      if (pass()) { const g = Math.min(COMEBACK.topUpToG - (balance + added), COMEBACK.cumulativeCapG - grantedG()); added += g; r.comebackG += g; r.comebackGrants++; lastComebackAt = now; }
       else { r.assessmentFailures++; lastComebackAt = now - COMEBACK.cooldownMs + DAY; }   // retry tomorrow
     }
-    const exhausted = r.comebackGrants >= COMEBACK.maxGrants || r.comebackG >= COMEBACK.cumulativeCapG;
+    const exhausted = grantsUsed() >= COMEBACK.maxGrants || grantedG() >= COMEBACK.cumulativeCapG;
     if (balance + added < 100 && recovery === "comeback+sponsored" && exhausted && now >= lastSponsoredAt + SPONSORED.spacingMs) {
       sponsoredLog = sponsoredLog.filter((x) => x.at > now - SPONSORED.windowMs);
       const k = sponsoredLog.length, ceiling = SPONSORED.ceilings[k] ?? 0, used = sponsoredLog.reduce((s, x) => s + x.g, 0);
