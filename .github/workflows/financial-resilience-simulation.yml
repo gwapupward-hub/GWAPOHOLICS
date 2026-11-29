@@ -1,0 +1,36 @@
+name: Financial resilience simulation
+on:
+  pull_request:
+    paths:
+      - 'scripts/gwap-econometrics-capital-sweep.mjs'
+      - 'scripts/gwap-econometrics-paired-risk.mjs'
+      - 'scripts/gwap-econometrics-bayes.mjs'
+      - 'scripts/simulate-phase-c-business.mjs'
+      - 'server/v2/phase-c-economics.mjs'
+      - 'server/v2/recovery-policy-candidate.mjs'
+      - '.github/workflows/financial-resilience-simulation.yml'
+permissions:
+  contents: read
+jobs:
+  paired-capital-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify exact source and run isolated unit tests
+        run: |
+          git rev-parse HEAD
+          test -z "$(git status --porcelain)"
+          node --test tests/recovery-policy-candidate.test.mjs tests/gwap-econometrics-capital-sweep.test.mjs
+      - name: Run 280000 synthetic founder paths
+        run: |
+          node scripts/gwap-econometrics-capital-sweep.mjs 10000 > "$RUNNER_TEMP/capital-sweep.json"
+          sha256sum "$RUNNER_TEMP/capital-sweep.json"
+          cat "$RUNNER_TEMP/capital-sweep.json"
+          node --input-type=module -e 'import fs from "node:fs"; const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if(r.cells.length!==28||r.cells.some(c=>c.founders!==10000)||r.releaseReady!==false||r.policyChanged!==false)process.exit(1);' "$RUNNER_TEMP/capital-sweep.json"
