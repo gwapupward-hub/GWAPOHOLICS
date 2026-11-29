@@ -3,6 +3,7 @@ import { runFounderPure } from "./simulate-phase-c-business.mjs";
 import { policy } from "../server/v2/phase-c-economics.mjs";
 import { levelFromXp, xpThreshold } from "../server/v2-xp-policy.mjs";
 import { pathToFileURL } from "node:url";
+import { insolvencyPosterior } from "./gwap-econometrics-bayes.mjs";
 export function baseline({founders=10000,seed=20261129,days=30}={}) {
  if(!Number.isSafeInteger(founders)||founders<1||founders>100000||!Number.isSafeInteger(seed)||seed<0||seed>0xffffffff||!Number.isSafeInteger(days)||days<1||days>30) throw new RangeError("Invalid simulation parameters");
  const cells=[];
@@ -15,7 +16,7 @@ export function baseline({founders=10000,seed=20261129,days=30}={}) {
    if(r.firstProfitOperated!==null) firstProfit++;
    if(!Number.isSafeInteger(r.endBalance)||r.endBalance<0) throw new Error("capital invariant violated");
   }
-  cells.push({supplier,strategy,founders,insolvencies,depleted,firstProfit,rate:insolvencies/founders,targetMet:insolvencies/founders<0.05});
+  cells.push({supplier,strategy,founders,insolvencies,depleted,firstProfit,rate:insolvencies/founders,targetMet:insolvencies/founders<0.05,bayesian:insolvencyPosterior(insolvencies,founders)});
  }
  return {kind:"synthetic-not-telemetry",seed,days,entryCapitalG:policy.entryCapitalG,foundersPerCell:founders,cells,
   allCellsMeetTarget:cells.every(c=>c.targetMet),phaseDMaxXp:1075,phaseDMaxLevel:levelFromXp(1075),

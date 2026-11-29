@@ -25,6 +25,13 @@ WITH canonical AS (
  FROM public.v2_xp_awards
 ), defects AS (
  SELECT founder_id,issue FROM public.v2_xp_reconciliation_issues
+ UNION ALL SELECT founder_id,issue FROM public.v2_market_reconciliation_issues
+ UNION ALL SELECT s.founder_id,'invalid_finalized_run_evidence' FROM public.v2_origin_settlements s
+ LEFT JOIN public.v2_origin_runs r ON r.origin_run_id=s.origin_run_id AND r.founder_id=s.founder_id
+ WHERE r.status IS DISTINCT FROM 'finalized' OR
+ (SELECT count(*) FROM public.v2_origin_quest_results q WHERE q.origin_run_id=s.origin_run_id
+ AND q.founder_id=s.founder_id AND q.completed_at<=s.settled_at
+ AND q.case_id IN ('streaming-pivot','brand-backlash','supply-shock','founder-runway','inflation-trap'))<>5
  UNION ALL SELECT founder_id,'ambiguous_first_source' FROM first_sources WHERE ties<>1
  UNION ALL SELECT e.founder_id,'journal_source_mismatch' FROM existing e
  LEFT JOIN first_sources s USING(founder_id,award_key)
