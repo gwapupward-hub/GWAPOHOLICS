@@ -24,7 +24,7 @@ Source of truth: `server/v2/telemetry-contract.mjs` (and the `CHECK` in migratio
 | `founder_first_login` | active | enrollment (first `origin_start_run`) | founder | `cohortKind` |
 | `origin_quest_completed` | active | 4th committed decision of a quest | run + quest | `questId`, `runNumber`, `questOrder` 1..5, `scoreBand` q1..q5 |
 | `origin_run_finalized` | active | 5th quest completes | run | `runNumber`, `scoreBand`, `isReplay` |
-| `origin_capital_credit_committed` | active | atomic settlement of a finalized run, credited **or** zero-delta | run | `runNumber`, `outcome` (`credited`\|`no_improvement`), `scoreG`, `previousBestG`, `creditDeltaG`, `policyVersion` |
+| `origin_capital_credit_committed` | active | atomic settlement of a finalized run, credited **or** zero-delta | run | `runNumber`, `outcome` (`credited`\|`no_improvement`), `scoreG`, `previousBestG`, `creditDeltaG`, `policyVersion` (`origin-v1-draft` or, from Operation Capital Phase B, `origin-v2-regime-normalized`; a grandfathered run reports the policy it was started under) |
 | `founder_entered_v2` | active | `enter_hub`, first time only | founder | `capitalStatus` (`zero`\|`insufficient`\|`unclassified`) |
 | `founder_goal_viewed` | active | snapshot served to a founder who has entered the hub, once per session per goal-ladder version | founder + session + ladder version | `goalsVersion`, `goalCount` 3..5, `basis` = `server_snapshot` |
 | `first_company_opened` | **reserved** | build 2.1-B, after a company creation commits | founder | none |

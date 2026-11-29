@@ -1,0 +1,76 @@
+{
+  "verifiedAgainst": "repository cases.mjs + game-core.mjs (actual engine)",
+  "combinations": 810,
+  "regimeSeedPathChecks": 4457430,
+  "seedsScanned": 11008,
+  "shiftedSeedShare": {
+    "streaming-pivot": 0.2381,
+    "brand-backlash": 0.4717,
+    "supply-shock": 0.431,
+    "founder-runway": 0.5011,
+    "inflation-trap": 0.3011
+  },
+  "bounds": {
+    "streaming-pivot": {
+      "unshifted": {
+        "min": -430,
+        "max": 480,
+        "distinctRawOutcomes": 45
+      },
+      "shifted": {
+        "min": -320,
+        "max": 580,
+        "distinctRawOutcomes": 46
+      }
+    },
+    "brand-backlash": {
+      "unshifted": {
+        "min": -400,
+        "max": 550,
+        "distinctRawOutcomes": 53
+      },
+      "shifted": {
+        "min": -400,
+        "max": 550,
+        "distinctRawOutcomes": 52
+      }
+    },
+    "supply-shock": {
+      "unshifted": {
+        "min": -910,
+        "max": 620,
+        "distinctRawOutcomes": 59
+      },
+      "shifted": {
+        "min": -910,
+        "max": 700,
+        "distinctRawOutcomes": 68
+      }
+    },
+    "founder-runway": {
+      "unshifted": {
+        "min": -890,
+        "max": 660,
+        "distinctRawOutcomes": 56
+      },
+      "shifted": {
+        "min": -320,
+        "max": 730,
+        "distinctRawOutcomes": 46
+      }
+    },
+    "inflation-trap": {
+      "unshifted": {
+        "min": -960,
+        "max": 600,
+        "distinctRawOutcomes": 63
+      },
+      "shifted": {
+        "min": -960,
+        "max": 640,
+        "distinctRawOutcomes": 63
+      }
+    }
+  },
+  "scoredRaws": 12620
+}

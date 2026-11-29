@@ -10,6 +10,7 @@ import { Pool } from "pg";
 import { createPostgresFounderStore } from "../../server/v2/postgres-founder-store.mjs";
 import { executeFounderCommand } from "../../server/v2/founder-service.mjs";
 import { config, defineFounderSuite, operationsFixture } from "../support/founder-suite.mjs";
+import { definePhaseBSuite } from "../support/phase-b-suite.mjs";
 import { QUEST_IDS, bestPath, harness, worstPath } from "../support/origin-play.mjs";
 
 const database = process.env.GWAPOHOLICS_TEST_DATABASE_URL;
@@ -109,6 +110,7 @@ async function create({ commandBudget = { limit: 100000, windowSeconds: 60 } } =
 }
 
 defineFounderSuite("postgres", { create, skip: !database });
+definePhaseBSuite("postgres", { create, skip: !database });
 
 const t = (name, fn) => test(`[postgres] ${name}`, { skip: !database }, async () => {
   const env = await create();

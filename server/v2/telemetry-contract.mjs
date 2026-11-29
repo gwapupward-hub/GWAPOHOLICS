@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { deepFreeze, V2_CONTRACTS } from "./versions.mjs";
+import { REGIME_POLICY_VERSION } from "./origin-regime-policy.mjs";
 
 /**
  * Versioned, privacy-safe telemetry contract (schema v1).
@@ -48,7 +49,7 @@ export const EVENT_DEFINITIONS = deepFreeze({
     dedupe: "run", properties: {
       runNumber: int(1, 1_000_000), outcome: oneOf(["credited", "no_improvement"]),
       scoreG: int(0, 1_000_000), previousBestG: int(0, 1_000_000), creditDeltaG: int(0, 1_000_000),
-      policyVersion: oneOf(["origin-v1-draft"])
+      policyVersion: oneOf(["origin-v1-draft", REGIME_POLICY_VERSION])
     }
   },
   founder_entered_v2: {

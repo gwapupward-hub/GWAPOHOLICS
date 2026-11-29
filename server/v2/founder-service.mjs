@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { FounderError, applyChoice, finishQuest, generateRunSeed, isChainComplete, startQuest } from "./origin-engine.mjs";
-import { computeCredit, scoreBand, scoreRun, questScoreBand } from "./origin-policy.mjs";
+import { computeCredit, scoreBand, scoreRun, questScoreBand, policyForStoredRun } from "./origin-policy.mjs";
+import { assertOriginEntitlement, REGIME_POLICY_VERSION } from "./origin-regime-policy.mjs";
 import { buildFounderSnapshot, buildNotEnrolledSnapshot } from "./hub-view.mjs";
 import { buildTelemetryEvent, utcDay } from "./telemetry-contract.mjs";
 import { buildReputationEvent } from "./reputation-contract.mjs";
@@ -114,7 +115,7 @@ async function startRun(ctx, newSeed) {
 async function requireOpenRun(ctx) {
   const run = await ctx.tx.getOpenRun(ctx.founder.founderId);
   if (!run) throw new FounderError("no_open_run", "Start an Origin run first", 409);
-  if (run.policyVersion !== ctx.config.policy.version) throw new FounderError("policy_changed", "This run belongs to a different scoring policy", 409);
+  if (!policyForStoredRun(ctx.config.policy, run.policyVersion)) throw new FounderError("policy_changed", "This run belongs to a different scoring policy", 409);
   return run;
 }
 
@@ -123,7 +124,7 @@ async function startQuestCommand(ctx, caseId) {
   await recordPresence(ctx);
   const run = await requireOpenRun(ctx);
   const results = await ctx.tx.getRunResults({ founderId: ctx.founder.founderId, originRunId: run.originRunId });
-  const draft = startQuest({ policy: ctx.config.policy, results, draft: run.draft, caseId });
+  const draft = startQuest({ policy: policyForStoredRun(ctx.config.policy, run.policyVersion), results, draft: run.draft, caseId });
   await ctx.tx.setDraft({ founderId: ctx.founder.founderId, originRunId: run.originRunId, draft });
 }
 
@@ -132,8 +133,8 @@ async function chooseCommand(ctx, caseId, choiceId) {
   requireId(choiceId, "choiceId", 60);
   await recordPresence(ctx);
   const { config, tx } = ctx;
-  const policy = config.policy;
   const run = await requireOpenRun(ctx);
+  const policy = policyForStoredRun(config.policy, run.policyVersion);
   if (!run.draft) throw new FounderError("quest_not_started", "Start this scenario first", 409);
   const draft = applyChoice({ policy, draft: run.draft, caseId, choiceId });
   if (!isChainComplete(policy, draft)) {
@@ -161,10 +162,14 @@ async function chooseCommand(ctx, caseId, choiceId) {
 /** Single-transaction finalization + settlement. Called exactly once per run. */
 async function settleFinalizedRun(ctx, run, results) {
   const { tx, config, founder, now } = ctx;
-  const policy = config.policy;
+  const policy = policyForStoredRun(config.policy, run.policyVersion);
+  if (!policy) throw new FounderError("policy_changed", "Origin policy unavailable", 409);
   const questScores = Object.fromEntries(results.map((r) => [r.caseId, r.questScoreG]));
   const verifiedScoreG = scoreRun(policy, questScores);
   const qualification = await tx.getQualification(founder.founderId);
+  if (config.policy.version === REGIME_POLICY_VERSION) {
+    try { assertOriginEntitlement(qualification); } catch { throw new FounderError("origin_reconciliation_required", "Origin credit history requires review", 409); }
+  }
   const credit = computeCredit(policy, { verifiedScoreG, previousBestG: qualification.bestScoreG });
   const idempotencyKey = `origin-settle:${run.originRunId}`;
   const wasGraduated = Boolean(qualification.graduatedAt);
