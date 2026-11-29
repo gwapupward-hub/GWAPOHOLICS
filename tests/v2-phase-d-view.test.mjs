@@ -66,6 +66,7 @@ test("every stage of the approved journey renders the server's progression, and 
   assert.match(t, /Finish all five Origin quests Done\. MET/); assert.match(t, /Reach founder Level 5 You are Level 5\. MET/); assert.match(t, /Hold 750 G in cash You hold [\d,]+ G\. MET/);
   assert.match(t, /Origin quest completed The Streaming Pivot \+75 XP earned/); assert.match(t, /Origin graduation Finished all five quests \+400 XP earned/);
   assert.match(t, /First business opened Streetwear & Resale 200 XP available/); assert.match(t, /First profitable operation .* 100 XP available/);
+  assert.match(t, /XP = verified learning attempt; capital = performance outcome\./, "the ratified copy is shown in the hub");
   for (const label of ["Business expansion", "Delegated operations", "Daily and weekly challenges"]) assert.match(t, new RegExp(`${label} Not available in this build\\. LOCKED`));
 
   assert.match(text(founderHubPage(stages.opened)), /FOUNDER PROGRESSION LEVEL 5 · FOUNDER.*TOTAL XP 975.*BUSINESS ELIGIBILITY OPEN/);

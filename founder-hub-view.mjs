@@ -73,6 +73,7 @@ export function progressionPanel(p) {
       <span><strong>${esc(r.label)}</strong><small>${r.id === "level" ? `You are Level ${fmt(r.current)}.` : r.id === "capital" ? `You hold ${fmt(r.currentG)} G.` : r.met ? "Done." : "Not yet."}</small></span><b>${r.met ? "MET" : "NOT YET"}</b></li>`).join("")}</ul>
     <h3 class="fh-sub">LOCKED FOR LATER</h3>
     <ul class="fh-accomplish fh-locked">${p.locked.map((x) => `<li><span class="fh-tick" aria-hidden="true">–</span><span><strong>${esc(x.label)}</strong><small>${esc(x.note)}</small></span><b>LOCKED</b></li>`).join("")}</ul>
+    ${p.message ? `<p class="fh-note fh-xp-message"><strong>${esc(p.message)}</strong></p>` : ""}
     <p class="fh-note">${esc(p.note)}</p></section>`;
 }
 
