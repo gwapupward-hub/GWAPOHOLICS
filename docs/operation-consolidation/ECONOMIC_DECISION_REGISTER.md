@@ -53,3 +53,6 @@ Nothing in this register changes the 2,500 G cap or any fixture price.
 
 ## Subsequent founder decision — OC-A-001
 All ten design policies were approved. See [approved policy register](../operation-capital/APPROVED_POLICY_REGISTER.md). The above historical draft values and open decisions remain as provenance; no runtime activation is authorized. Phase B is confined to Origin.
+
+## Phase C implementation note (29 Nov 2026)
+D3 and D4 are implemented as an isolated, test-only integration (`docs/operation-capital/PHASE_C_INTEGRATION.md`). No value was changed and nothing is activated. Open questions raised by the simulation (pause boundary, supplier asymmetry, forecast value, minimum-capital fragility) are listed there as FD-C1 to FD-C8.

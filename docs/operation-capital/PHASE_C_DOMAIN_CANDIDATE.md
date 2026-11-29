@@ -1,3 +1,5 @@
+> **Status update (29 Nov 2026):** the continuation listed below has been carried out on this branch. This file is kept as the record of the founder's isolated domain candidate. Current status, the migration contract, the review of this module, the escalated decisions and the evidence are in `PHASE_C_INTEGRATION.md`, `PHASE_C_SIMULATION_REPORT.md`, `PHASE_C_VERIFICATION.md` and `PHASE_C_ACCEPTANCE_REPORT.md`.
+
 # Operation Capital Phase C — isolated domain candidate
 
 Founder accepted Phase B automated engineering scope and residual 201 G regime variance pending real-player balancing; authorized D3/D4 only, 28 November 2026 (ET). Baseline bfbf5fc9d7942857df5d626012fe4f37b6e202b9. No activation, merge, deployment, live database or Phase D work authorized.

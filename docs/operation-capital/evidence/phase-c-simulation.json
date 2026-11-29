@@ -1,0 +1,2310 @@
+{
+  "baseline": "bfbf5fc9d7942857df5d626012fe4f37b6e202b9",
+  "engine": "server/v2/phase-c-economics.mjs (the module the founder service imports)",
+  "parameters": {
+    "foundersPerCell": 10000,
+    "days": 30,
+    "seed": 20261129,
+    "scenarios": {
+      "regimes": [
+        "baseline",
+        "recession"
+      ],
+      "suppliers": [
+        "scheduled",
+        "flexible"
+      ],
+      "capital": {
+        "minimum": 750,
+        "typical": 1360
+      },
+      "strategies": [
+        "conservative",
+        "aggressive",
+        "adaptive",
+        "adaptive-pause-weak",
+        "protected-250",
+        "protected-100",
+        "forecast-shopping"
+      ]
+    },
+    "pauseDefault": "A: a pause starts the six-hour wait (policy.pauseStartsCooldown = true)"
+  },
+  "assumptions": [
+    "Founders act as soon as an opportunity opens (maximum cadence).",
+    "Recession = weak 50 / normal 40 / strong 10 fed through the unchanged engine; forecast accuracy unchanged. Simulation stress only.",
+    "Typical opening capital 1,360 G = Phase B median-path mean.",
+    "Strategies see forecast, balance, supplier and plan costs only.",
+    "Synthetic founders; not players; not beta telemetry."
+  ],
+  "referenceEconomics": {
+    "scheduled|conservative": {
+      "costG": 100,
+      "netByMarket": {
+        "weak": -12,
+        "normal": 10,
+        "strong": 32
+      },
+      "expectedNetG": 10,
+      "unitsByMarket": {
+        "weak": 4,
+        "normal": 5,
+        "strong": 6
+      }
+    },
+    "scheduled|balanced": {
+      "costG": 150,
+      "netByMarket": {
+        "weak": -54,
+        "normal": 18,
+        "strong": 90
+      },
+      "expectedNetG": 18,
+      "unitsByMarket": {
+        "weak": 4,
+        "normal": 7,
+        "strong": 10
+      }
+    },
+    "scheduled|aggressive": {
+      "costG": 180,
+      "netByMarket": {
+        "weak": -93,
+        "normal": 23,
+        "strong": 110
+      },
+      "expectedNetG": 15.75,
+      "unitsByMarket": {
+        "weak": 3,
+        "normal": 7,
+        "strong": 10
+      }
+    },
+    "flexible|conservative": {
+      "costG": 100,
+      "netByMarket": {
+        "weak": -34,
+        "normal": 10,
+        "strong": 32
+      },
+      "expectedNetG": 4.5,
+      "unitsByMarket": {
+        "weak": 3,
+        "normal": 5,
+        "strong": 6
+      }
+    },
+    "flexible|balanced": {
+      "costG": 150,
+      "netByMarket": {
+        "weak": -78,
+        "normal": 18,
+        "strong": 90
+      },
+      "expectedNetG": 12,
+      "unitsByMarket": {
+        "weak": 3,
+        "normal": 7,
+        "strong": 10
+      }
+    },
+    "flexible|aggressive": {
+      "costG": 180,
+      "netByMarket": {
+        "weak": -122,
+        "normal": 52,
+        "strong": 110
+      },
+      "expectedNetG": 23,
+      "unitsByMarket": {
+        "weak": 2,
+        "normal": 8,
+        "strong": 10
+      }
+    }
+  },
+  "cells": {
+    "baseline|scheduled|minimum|conservative": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 388,
+        "p10": 696,
+        "p50": 850,
+        "p90": 1004,
+        "max": 1312,
+        "mean": 849.39
+      },
+      "netOperatingG": {
+        "p10": 446,
+        "p50": 600,
+        "p90": 754,
+        "mean": 599.39
+      },
+      "shareEndingAboveOpeningPct": 100,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 6000,
+        "salesRevenueSource": 6599.39,
+        "netIssuedByOperations": 599.39
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|minimum|aggressive": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 98.42,
+      "firstProfitWithin30DaysPct": 98.42,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 25.02,
+      "insolvencyAtDay30Pct": 25.02,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 92,
+        "p50": 1079,
+        "p90": 1891,
+        "max": 3370,
+        "mean": 1005.55
+      },
+      "netOperatingG": {
+        "p10": -158,
+        "p50": 829,
+        "p90": 1641,
+        "mean": 755.55
+      },
+      "shareEndingAboveOpeningPct": 74.2,
+      "meanOperated": 48.67,
+      "meanPaused": 22.81,
+      "meanBlockedPauses": 22.81,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8574.32,
+        "salesRevenueSource": 9329.86,
+        "netIssuedByOperations": 755.55
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|minimum|adaptive": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.8,
+      "firstProfitWithin30DaysPct": 99.86,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 1.34,
+      "insolvencyAtDay30Pct": 1.34,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 1234,
+        "p50": 1732,
+        "p90": 2236,
+        "max": 3231,
+        "mean": 1724.77
+      },
+      "netOperatingG": {
+        "p10": 984,
+        "p50": 1482,
+        "p90": 1986,
+        "mean": 1474.77
+      },
+      "shareEndingAboveOpeningPct": 98.65,
+      "meanOperated": 59.34,
+      "meanPaused": 1.34,
+      "meanBlockedPauses": 1.34,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8544.28,
+        "salesRevenueSource": 10019.05,
+        "netIssuedByOperations": 1474.77
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|minimum|adaptive-pause-weak": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.96,
+      "firstProfitWithin30DaysPct": 99.96,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0.63,
+      "insolvencyAtDay30Pct": 0.63,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 1583,
+        "p50": 2106,
+        "p90": 2625,
+        "max": 3504,
+        "mean": 2096.55
+      },
+      "netOperatingG": {
+        "p10": 1333,
+        "p50": 1856,
+        "p90": 2375,
+        "mean": 1846.55
+      },
+      "shareEndingAboveOpeningPct": 99.37,
+      "meanOperated": 52.55,
+      "meanPaused": 21.89,
+      "meanBlockedPauses": 0.63,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8506.02,
+        "salesRevenueSource": 10352.57,
+        "netIssuedByOperations": 1846.55
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|minimum|protected-250": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 0,
+      "firstProfitWithin30DaysPct": 0,
+      "medianHoursToFirstProfit": null,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 250,
+        "p50": 250,
+        "p90": 250,
+        "max": 250,
+        "mean": 250
+      },
+      "netOperatingG": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "mean": 0
+      },
+      "shareEndingAboveOpeningPct": 0,
+      "meanOperated": 0,
+      "meanPaused": 120,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 0,
+        "salesRevenueSource": 0,
+        "netIssuedByOperations": 0
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|minimum|protected-100": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 93.84,
+      "firstProfitWithin30DaysPct": 93.84,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 103,
+        "p50": 1021,
+        "p90": 1871,
+        "max": 3370,
+        "mean": 955.37
+      },
+      "netOperatingG": {
+        "p10": -147,
+        "p50": 771,
+        "p90": 1621,
+        "mean": 705.37
+      },
+      "shareEndingAboveOpeningPct": 68.69,
+      "meanOperated": 45.24,
+      "meanPaused": 29.62,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8011.8,
+        "salesRevenueSource": 8717.17,
+        "netIssuedByOperations": 705.37
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|minimum|forecast-shopping": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.66,
+      "firstProfitWithin30DaysPct": 99.66,
+      "medianHoursToFirstProfit": 12,
+      "insolvencyEverBelow100Pct": 1.46,
+      "insolvencyAtDay30Pct": 1.46,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 1428,
+        "p50": 2040,
+        "p90": 2618,
+        "max": 3612,
+        "mean": 2018.36
+      },
+      "netOperatingG": {
+        "p10": 1178,
+        "p50": 1790,
+        "p90": 2368,
+        "mean": 1768.36
+      },
+      "shareEndingAboveOpeningPct": 98.54,
+      "meanOperated": 30.7,
+      "meanPaused": 72.79,
+      "meanBlockedPauses": 1.46,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5508.21,
+        "salesRevenueSource": 7276.57,
+        "netIssuedByOperations": 1768.36
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|scheduled|typical|conservative": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 998,
+        "p10": 1306,
+        "p50": 1460,
+        "p90": 1614,
+        "max": 1922,
+        "mean": 1459.39
+      },
+      "netOperatingG": {
+        "p10": 446,
+        "p50": 600,
+        "p90": 754,
+        "mean": 599.39
+      },
+      "shareEndingAboveOpeningPct": 100,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 6000,
+        "salesRevenueSource": 6599.39,
+        "netIssuedByOperations": 599.39
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|scheduled|typical|aggressive": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0.42,
+      "insolvencyAtDay30Pct": 0.42,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 1080,
+        "p50": 1805,
+        "p90": 2530,
+        "max": 3980,
+        "mean": 1801.23
+      },
+      "netOperatingG": {
+        "p10": 220,
+        "p50": 945,
+        "p90": 1670,
+        "mean": 941.23
+      },
+      "shareEndingAboveOpeningPct": 95.17,
+      "meanOperated": 59.9,
+      "meanPaused": 0.2,
+      "meanBlockedPauses": 0.2,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 10779.08,
+        "salesRevenueSource": 11720.31,
+        "netIssuedByOperations": 941.23
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|scheduled|typical|adaptive": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 790,
+        "p10": 1867,
+        "p50": 2346,
+        "p90": 2847,
+        "max": 3841,
+        "mean": 2355.46
+      },
+      "netOperatingG": {
+        "p10": 1007,
+        "p50": 1486,
+        "p90": 1987,
+        "mean": 1495.46
+      },
+      "shareEndingAboveOpeningPct": 99.99,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8652.73,
+        "salesRevenueSource": 10148.2,
+        "netIssuedByOperations": 1495.46
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|scheduled|typical|adaptive-pause-weak": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 100,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 1284,
+        "p10": 2208,
+        "p50": 2719,
+        "p90": 3236,
+        "max": 4114,
+        "mean": 2719.72
+      },
+      "netOperatingG": {
+        "p10": 1348,
+        "p50": 1859,
+        "p90": 2376,
+        "mean": 1859.72
+      },
+      "shareEndingAboveOpeningPct": 100,
+      "meanOperated": 52.83,
+      "meanPaused": 21.37,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8562.41,
+        "salesRevenueSource": 10422.13,
+        "netIssuedByOperations": 1859.72
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|scheduled|typical|protected-250": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 1080,
+        "p50": 1805,
+        "p90": 2530,
+        "max": 3980,
+        "mean": 1796.3
+      },
+      "netOperatingG": {
+        "p10": 220,
+        "p50": 945,
+        "p90": 1670,
+        "mean": 936.3
+      },
+      "shareEndingAboveOpeningPct": 94.79,
+      "meanOperated": 59.61,
+      "meanPaused": 0.78,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 10720.86,
+        "salesRevenueSource": 11657.16,
+        "netIssuedByOperations": 936.3
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|scheduled|typical|protected-100": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 1080,
+        "p50": 1805,
+        "p90": 2530,
+        "max": 3980,
+        "mean": 1800.93
+      },
+      "netOperatingG": {
+        "p10": 220,
+        "p50": 945,
+        "p90": 1670,
+        "mean": 940.93
+      },
+      "shareEndingAboveOpeningPct": 95.19,
+      "meanOperated": 59.88,
+      "meanPaused": 0.24,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 10776.23,
+        "salesRevenueSource": 11717.16,
+        "netIssuedByOperations": 940.93
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|scheduled|typical|forecast-shopping": {
+      "regime": "baseline",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.99,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 12,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 976,
+        "p10": 2073,
+        "p50": 2658,
+        "p90": 3231,
+        "max": 4222,
+        "mean": 2656.41
+      },
+      "netOperatingG": {
+        "p10": 1213,
+        "p50": 1798,
+        "p90": 2371,
+        "mean": 1796.41
+      },
+      "shareEndingAboveOpeningPct": 100,
+      "meanOperated": 31.08,
+      "meanPaused": 72.21,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5593.63,
+        "salesRevenueSource": 7390.04,
+        "netIssuedByOperations": 1796.41
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|minimum|conservative": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 99.93,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 7.58,
+      "insolvencyAtDay30Pct": 7.58,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 66,
+        "p10": 234,
+        "p50": 520,
+        "p90": 762,
+        "max": 1246,
+        "mean": 507.38
+      },
+      "netOperatingG": {
+        "p10": -16,
+        "p50": 270,
+        "p90": 512,
+        "mean": 257.38
+      },
+      "shareEndingAboveOpeningPct": 89.19,
+      "meanOperated": 57.32,
+      "meanPaused": 5.39,
+      "meanBlockedPauses": 5.39,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5732.33,
+        "salesRevenueSource": 5989.71,
+        "netIssuedByOperations": 257.38
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|minimum|aggressive": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 93.84,
+      "firstProfitWithin30DaysPct": 93.84,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 38.31,
+      "insolvencyAtDay30Pct": 38.31,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 72,
+        "p50": 1282,
+        "p90": 2442,
+        "max": 4240,
+        "mean": 1149.9
+      },
+      "netOperatingG": {
+        "p10": -178,
+        "p50": 1032,
+        "p90": 2192,
+        "mean": 899.9
+      },
+      "shareEndingAboveOpeningPct": 61.57,
+      "meanOperated": 40.42,
+      "meanPaused": 39.36,
+      "meanBlockedPauses": 39.36,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 7181.48,
+        "salesRevenueSource": 8081.38,
+        "netIssuedByOperations": 899.9
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|minimum|adaptive": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 97.86,
+      "firstProfitWithin30DaysPct": 97.86,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 12.23,
+      "insolvencyAtDay30Pct": 12.23,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 94,
+        "p50": 1480,
+        "p90": 2086,
+        "max": 3198,
+        "mean": 1385.4
+      },
+      "netOperatingG": {
+        "p10": -156,
+        "p50": 1230,
+        "p90": 1836,
+        "mean": 1135.4
+      },
+      "shareEndingAboveOpeningPct": 87.72,
+      "meanOperated": 53.8,
+      "meanPaused": 12.46,
+      "meanBlockedPauses": 12.46,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 7734.19,
+        "salesRevenueSource": 8869.59,
+        "netIssuedByOperations": 1135.4
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|minimum|adaptive-pause-weak": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.07,
+      "firstProfitWithin30DaysPct": 99.07,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 5.25,
+      "insolvencyAtDay30Pct": 5.25,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 1412,
+        "p50": 2110,
+        "p90": 2686,
+        "max": 3656,
+        "mean": 2029.36
+      },
+      "netOperatingG": {
+        "p10": 1162,
+        "p50": 1860,
+        "p90": 2436,
+        "mean": 1779.36
+      },
+      "shareEndingAboveOpeningPct": 94.75,
+      "meanOperated": 50.36,
+      "meanPaused": 25.99,
+      "meanBlockedPauses": 5.6,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8145.09,
+        "salesRevenueSource": 9924.45,
+        "netIssuedByOperations": 1779.36
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|minimum|protected-250": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 0,
+      "firstProfitWithin30DaysPct": 0,
+      "medianHoursToFirstProfit": null,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 250,
+        "p50": 250,
+        "p90": 250,
+        "max": 250,
+        "mean": 250
+      },
+      "netOperatingG": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "mean": 0
+      },
+      "shareEndingAboveOpeningPct": 0,
+      "meanOperated": 0,
+      "meanPaused": 120,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 0,
+        "salesRevenueSource": 0,
+        "netIssuedByOperations": 0
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|minimum|protected-100": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 75.29,
+      "firstProfitWithin30DaysPct": 75.29,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 110,
+        "p50": 702,
+        "p90": 2384,
+        "max": 4240,
+        "mean": 1005.72
+      },
+      "netOperatingG": {
+        "p10": -140,
+        "p50": 452,
+        "p90": 2134,
+        "mean": 755.72
+      },
+      "shareEndingAboveOpeningPct": 51.24,
+      "meanOperated": 33.57,
+      "meanPaused": 53.23,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 6001.31,
+        "salesRevenueSource": 6757.03,
+        "netIssuedByOperations": 755.72
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|minimum|forecast-shopping": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 98,
+      "firstProfitWithin30DaysPct": 98,
+      "medianHoursToFirstProfit": 12,
+      "insolvencyEverBelow100Pct": 6.32,
+      "insolvencyAtDay30Pct": 6.32,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 1334,
+        "p50": 2152,
+        "p90": 2778,
+        "max": 3740,
+        "mean": 2052.27
+      },
+      "netOperatingG": {
+        "p10": 1084,
+        "p50": 1902,
+        "p90": 2528,
+        "mean": 1802.27
+      },
+      "shareEndingAboveOpeningPct": 93.68,
+      "meanOperated": 29.42,
+      "meanPaused": 74.77,
+      "meanBlockedPauses": 6.45,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5266.95,
+        "salesRevenueSource": 7069.22,
+        "netIssuedByOperations": 1802.27
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "baseline|flexible|typical|conservative": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 338,
+        "p10": 888,
+        "p50": 1130,
+        "p90": 1372,
+        "max": 1856,
+        "mean": 1129.7
+      },
+      "netOperatingG": {
+        "p10": 28,
+        "p50": 270,
+        "p90": 512,
+        "mean": 269.7
+      },
+      "shareEndingAboveOpeningPct": 92.8,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 6000,
+        "salesRevenueSource": 6269.7,
+        "netIssuedByOperations": 269.7
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|typical|aggressive": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 1.16,
+      "insolvencyAtDay30Pct": 1.16,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 1370,
+        "p50": 2240,
+        "p90": 3110,
+        "max": 4850,
+        "mean": 2230.85
+      },
+      "netOperatingG": {
+        "p10": 510,
+        "p50": 1380,
+        "p90": 2250,
+        "mean": 1370.85
+      },
+      "shareEndingAboveOpeningPct": 97.08,
+      "meanOperated": 59.63,
+      "meanPaused": 0.75,
+      "meanBlockedPauses": 0.75,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 10731.39,
+        "salesRevenueSource": 12102.24,
+        "netIssuedByOperations": 1370.85
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|typical|adaptive": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0.01,
+      "insolvencyAtDay30Pct": 0.01,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 72,
+        "p10": 1564,
+        "p50": 2132,
+        "p90": 2704,
+        "max": 3808,
+        "mean": 2135.81
+      },
+      "netOperatingG": {
+        "p10": 704,
+        "p50": 1272,
+        "p90": 1844,
+        "mean": 1275.81
+      },
+      "shareEndingAboveOpeningPct": 99.75,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8652.51,
+        "salesRevenueSource": 9928.32,
+        "netIssuedByOperations": 1275.81
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|typical|adaptive-pause-weak": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 100,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 1190,
+        "p10": 2164,
+        "p50": 2738,
+        "p90": 3302,
+        "max": 4266,
+        "mean": 2733.57
+      },
+      "netOperatingG": {
+        "p10": 1304,
+        "p50": 1878,
+        "p90": 2442,
+        "mean": 1873.57
+      },
+      "shareEndingAboveOpeningPct": 100,
+      "meanOperated": 52.83,
+      "meanPaused": 21.37,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8562.41,
+        "salesRevenueSource": 10435.98,
+        "netIssuedByOperations": 1873.57
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|typical|protected-250": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 99.93,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 1312,
+        "p50": 2240,
+        "p90": 3110,
+        "max": 4850,
+        "mean": 2208.44
+      },
+      "netOperatingG": {
+        "p10": 452,
+        "p50": 1380,
+        "p90": 2250,
+        "mean": 1348.44
+      },
+      "shareEndingAboveOpeningPct": 95.31,
+      "meanOperated": 58.68,
+      "meanPaused": 2.66,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 10555.64,
+        "salesRevenueSource": 11904.08,
+        "netIssuedByOperations": 1348.44
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|typical|protected-100": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.93,
+      "firstProfitWithin30DaysPct": 99.99,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 1370,
+        "p50": 2240,
+        "p90": 3110,
+        "max": 4850,
+        "mean": 2228.32
+      },
+      "netOperatingG": {
+        "p10": 510,
+        "p50": 1380,
+        "p90": 2250,
+        "mean": 1368.32
+      },
+      "shareEndingAboveOpeningPct": 96.89,
+      "meanOperated": 59.54,
+      "meanPaused": 0.93,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 10713.69,
+        "salesRevenueSource": 12082.01,
+        "netIssuedByOperations": 1368.32
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "baseline|flexible|typical|forecast-shopping": {
+      "regime": "baseline",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.99,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 12,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 936,
+        "p10": 2142,
+        "p50": 2786,
+        "p90": 3394,
+        "max": 4442,
+        "mean": 2779.72
+      },
+      "netOperatingG": {
+        "p10": 1282,
+        "p50": 1926,
+        "p90": 2534,
+        "mean": 1919.72
+      },
+      "shareEndingAboveOpeningPct": 100,
+      "meanOperated": 31.08,
+      "meanPaused": 72.21,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5593.63,
+        "salesRevenueSource": 7513.35,
+        "netIssuedByOperations": 1919.72
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|minimum|conservative": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 99.97,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 5.15,
+      "insolvencyAtDay30Pct": 5.15,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 88,
+        "p10": 168,
+        "p50": 322,
+        "p90": 476,
+        "max": 784,
+        "mean": 320.31
+      },
+      "netOperatingG": {
+        "p10": -82,
+        "p50": 72,
+        "p90": 226,
+        "mean": 70.31
+      },
+      "shareEndingAboveOpeningPct": 74.46,
+      "meanOperated": 58.92,
+      "meanPaused": 2.19,
+      "meanBlockedPauses": 2.19,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5891.72,
+        "salesRevenueSource": 5962.03,
+        "netIssuedByOperations": 70.31
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|minimum|aggressive": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 86.87,
+      "firstProfitWithin30DaysPct": 86.87,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 99.64,
+      "insolvencyAtDay30Pct": 99.64,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 87,
+        "p50": 93,
+        "p90": 99,
+        "max": 1021,
+        "mean": 93.97
+      },
+      "netOperatingG": {
+        "p10": -163,
+        "p50": -157,
+        "p90": -151,
+        "mean": -156.03
+      },
+      "shareEndingAboveOpeningPct": 0.13,
+      "meanOperated": 11.44,
+      "meanPaused": 97.76,
+      "meanBlockedPauses": 97.76,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 1654.3,
+        "salesRevenueSource": 1498.27,
+        "netIssuedByOperations": -156.03
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|minimum|adaptive": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 95.96,
+      "firstProfitWithin30DaysPct": 97.88,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 53.47,
+      "insolvencyAtDay30Pct": 53.47,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 90,
+        "p50": 99,
+        "p90": 755,
+        "max": 1619,
+        "mean": 303.81
+      },
+      "netOperatingG": {
+        "p10": -160,
+        "p50": -151,
+        "p90": 505,
+        "mean": 53.81
+      },
+      "shareEndingAboveOpeningPct": 40.1,
+      "meanOperated": 40.41,
+      "meanPaused": 39.44,
+      "meanBlockedPauses": 39.44,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5282.98,
+        "salesRevenueSource": 5336.79,
+        "netIssuedByOperations": 53.81
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|minimum|adaptive-pause-weak": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 98.82,
+      "firstProfitWithin30DaysPct": 98.84,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 26.95,
+      "insolvencyAtDay30Pct": 26.95,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 94,
+        "p50": 535,
+        "p90": 1109,
+        "max": 1969,
+        "mean": 554.72
+      },
+      "netOperatingG": {
+        "p10": -156,
+        "p50": 285,
+        "p90": 859,
+        "mean": 304.72
+      },
+      "shareEndingAboveOpeningPct": 67.18,
+      "meanOperated": 39.55,
+      "meanPaused": 49.33,
+      "meanBlockedPauses": 20.08,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 6141.43,
+        "salesRevenueSource": 6446.16,
+        "netIssuedByOperations": 304.72
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|minimum|protected-250": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 0,
+      "firstProfitWithin30DaysPct": 0,
+      "medianHoursToFirstProfit": null,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 250,
+        "p50": 250,
+        "p90": 250,
+        "max": 250,
+        "mean": 250
+      },
+      "netOperatingG": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "mean": 0
+      },
+      "shareEndingAboveOpeningPct": 0,
+      "meanOperated": 0,
+      "meanPaused": 120,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 0,
+        "salesRevenueSource": 0,
+        "netIssuedByOperations": 0
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|minimum|protected-100": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 74.29,
+      "firstProfitWithin30DaysPct": 74.29,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 101,
+        "p50": 103,
+        "p90": 110,
+        "max": 1021,
+        "mean": 105.24
+      },
+      "netOperatingG": {
+        "p10": -149,
+        "p50": -147,
+        "p90": -140,
+        "mean": -144.76
+      },
+      "shareEndingAboveOpeningPct": 0.09,
+      "meanOperated": 8.98,
+      "meanPaused": 102.33,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 1370.07,
+        "salesRevenueSource": 1225.3,
+        "netIssuedByOperations": -144.76
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|minimum|forecast-shopping": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "minimum",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 94.19,
+      "firstProfitWithin30DaysPct": 94.19,
+      "medianHoursToFirstProfit": 24,
+      "insolvencyEverBelow100Pct": 47.84,
+      "insolvencyAtDay30Pct": 47.84,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 89,
+        "p50": 121,
+        "p90": 877,
+        "max": 2048,
+        "mean": 352.09
+      },
+      "netOperatingG": {
+        "p10": -161,
+        "p50": -129,
+        "p90": 627,
+        "mean": 102.09
+      },
+      "shareEndingAboveOpeningPct": 42.98,
+      "meanOperated": 18.17,
+      "meanPaused": 94.19,
+      "meanBlockedPauses": 34.56,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 3031.42,
+        "salesRevenueSource": 3133.51,
+        "netIssuedByOperations": 102.09
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|scheduled|typical|conservative": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 492,
+        "p10": 800,
+        "p50": 932,
+        "p90": 1086,
+        "max": 1394,
+        "mean": 931.8
+      },
+      "netOperatingG": {
+        "p10": -60,
+        "p50": 72,
+        "p90": 226,
+        "mean": 71.8
+      },
+      "shareEndingAboveOpeningPct": 74.69,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 6000,
+        "salesRevenueSource": 6071.8,
+        "netIssuedByOperations": 71.8
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|typical|aggressive": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 99.92,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 91.56,
+      "insolvencyAtDay30Pct": 91.56,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 89,
+        "p50": 95,
+        "p90": 99,
+        "max": 1631,
+        "mean": 112.33
+      },
+      "netOperatingG": {
+        "p10": -771,
+        "p50": -765,
+        "p90": -761,
+        "mean": -747.67
+      },
+      "shareEndingAboveOpeningPct": 0.3,
+      "meanOperated": 34.41,
+      "meanPaused": 51.64,
+      "meanBlockedPauses": 51.64,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5756.9,
+        "salesRevenueSource": 5009.23,
+        "netIssuedByOperations": -747.67
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|typical|adaptive": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 1.13,
+      "insolvencyAtDay30Pct": 1.13,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 499,
+        "p50": 935,
+        "p90": 1391,
+        "max": 2229,
+        "mean": 939.65
+      },
+      "netOperatingG": {
+        "p10": -361,
+        "p50": 75,
+        "p90": 531,
+        "mean": 79.65
+      },
+      "shareEndingAboveOpeningPct": 58.48,
+      "meanOperated": 59.87,
+      "meanPaused": 0.27,
+      "meanBlockedPauses": 0.27,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 8068.19,
+        "salesRevenueSource": 8147.84,
+        "netIssuedByOperations": 79.65
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|typical|adaptive-pause-weak": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.84,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 0.3,
+      "insolvencyAtDay30Pct": 0.3,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 88,
+        "p10": 723,
+        "p50": 1227,
+        "p90": 1735,
+        "max": 2579,
+        "mean": 1226.29
+      },
+      "netOperatingG": {
+        "p10": -137,
+        "p50": 367,
+        "p90": 875,
+        "mean": 366.29
+      },
+      "shareEndingAboveOpeningPct": 82.6,
+      "meanOperated": 47.42,
+      "meanPaused": 35.2,
+      "meanBlockedPauses": 0.12,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 7618.13,
+        "salesRevenueSource": 7984.41,
+        "netIssuedByOperations": 366.29
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|typical|protected-250": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 99.92,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 251,
+        "p50": 255,
+        "p90": 260,
+        "max": 1631,
+        "mean": 263.58
+      },
+      "netOperatingG": {
+        "p10": -609,
+        "p50": -605,
+        "p90": -600,
+        "mean": -596.42
+      },
+      "shareEndingAboveOpeningPct": 0.29,
+      "meanOperated": 27.27,
+      "meanPaused": 65.96,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 4578.21,
+        "salesRevenueSource": 3981.79,
+        "netIssuedByOperations": -596.42
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|typical|protected-100": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 99.77,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 101,
+        "p50": 106,
+        "p90": 111,
+        "max": 1631,
+        "mean": 121.96
+      },
+      "netOperatingG": {
+        "p10": -759,
+        "p50": -754,
+        "p90": -749,
+        "mean": -738.04
+      },
+      "shareEndingAboveOpeningPct": 0.3,
+      "meanOperated": 32.23,
+      "meanPaused": 56,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5502.84,
+        "salesRevenueSource": 4764.8,
+        "netIssuedByOperations": -738.04
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|scheduled|typical|forecast-shopping": {
+      "regime": "recession",
+      "supplier": "scheduled",
+      "capital": "typical",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.08,
+      "firstProfitWithin30DaysPct": 99.96,
+      "medianHoursToFirstProfit": 30,
+      "insolvencyEverBelow100Pct": 1.96,
+      "insolvencyAtDay30Pct": 1.96,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 87,
+        "p10": 426,
+        "p50": 977,
+        "p90": 1528,
+        "max": 2658,
+        "mean": 979.68
+      },
+      "netOperatingG": {
+        "p10": -434,
+        "p50": 117,
+        "p90": 668,
+        "mean": 119.68
+      },
+      "shareEndingAboveOpeningPct": 60.72,
+      "meanOperated": 25.36,
+      "meanPaused": 83.81,
+      "meanBlockedPauses": 0.5,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 4553.5,
+        "salesRevenueSource": 4673.18,
+        "netIssuedByOperations": 119.68
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|minimum|conservative": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 96.87,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 99.3,
+      "insolvencyAtDay30Pct": 99.3,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 66,
+        "p10": 70,
+        "p50": 86,
+        "p90": 96,
+        "max": 520,
+        "mean": 84.68
+      },
+      "netOperatingG": {
+        "p10": -180,
+        "p50": -164,
+        "p90": -154,
+        "mean": -165.32
+      },
+      "shareEndingAboveOpeningPct": 0.18,
+      "meanOperated": 16.86,
+      "meanPaused": 86.8,
+      "meanBlockedPauses": 86.8,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 1686,
+        "salesRevenueSource": 1520.68,
+        "netIssuedByOperations": -165.32
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|minimum|aggressive": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 74.29,
+      "firstProfitWithin30DaysPct": 74.29,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 99.78,
+      "insolvencyAtDay30Pct": 99.78,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 58,
+        "p50": 84,
+        "p90": 94,
+        "max": 1804,
+        "mean": 82.86
+      },
+      "netOperatingG": {
+        "p10": -192,
+        "p50": -166,
+        "p90": -156,
+        "mean": -167.14
+      },
+      "shareEndingAboveOpeningPct": 0.18,
+      "meanOperated": 6.83,
+      "meanPaused": 106.77,
+      "meanBlockedPauses": 106.77,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 1091.22,
+        "salesRevenueSource": 924.08,
+        "netIssuedByOperations": -167.14
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|minimum|adaptive": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 88.38,
+      "firstProfitWithin30DaysPct": 88.38,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 94.14,
+      "insolvencyAtDay30Pct": 94.14,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 70,
+        "p50": 84,
+        "p90": 98,
+        "max": 1322,
+        "mean": 105.55
+      },
+      "netOperatingG": {
+        "p10": -180,
+        "p50": -166,
+        "p90": -152,
+        "mean": -144.45
+      },
+      "shareEndingAboveOpeningPct": 4.74,
+      "meanOperated": 16.4,
+      "meanPaused": 87.63,
+      "meanBlockedPauses": 87.63,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 2134.05,
+        "salesRevenueSource": 1989.6,
+        "netIssuedByOperations": -144.45
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|minimum|adaptive-pause-weak": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 93.23,
+      "firstProfitWithin30DaysPct": 93.23,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 62.13,
+      "insolvencyAtDay30Pct": 62.13,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 70,
+        "p50": 94,
+        "p90": 980,
+        "max": 2032,
+        "mean": 342.12
+      },
+      "netOperatingG": {
+        "p10": -180,
+        "p50": -156,
+        "p90": 730,
+        "mean": 92.12
+      },
+      "shareEndingAboveOpeningPct": 35.68,
+      "meanOperated": 25.83,
+      "meanPaused": 73.98,
+      "meanBlockedPauses": 54.82,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 4052.05,
+        "salesRevenueSource": 4144.16,
+        "netIssuedByOperations": 92.12
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|minimum|protected-250": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 0,
+      "firstProfitWithin30DaysPct": 0,
+      "medianHoursToFirstProfit": null,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 250,
+        "p50": 250,
+        "p90": 250,
+        "max": 250,
+        "mean": 250
+      },
+      "netOperatingG": {
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "mean": 0
+      },
+      "shareEndingAboveOpeningPct": 0,
+      "meanOperated": 0,
+      "meanPaused": 120,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 0,
+        "salesRevenueSource": 0,
+        "netIssuedByOperations": 0
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|minimum|protected-100": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 49.72,
+      "firstProfitWithin30DaysPct": 49.72,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 102,
+        "p50": 128,
+        "p90": 128,
+        "max": 1804,
+        "mean": 120.9
+      },
+      "netOperatingG": {
+        "p10": -148,
+        "p50": -122,
+        "p90": -122,
+        "mean": -129.1
+      },
+      "shareEndingAboveOpeningPct": 0.11,
+      "meanOperated": 4.76,
+      "meanPaused": 111.23,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 809.38,
+        "salesRevenueSource": 680.28,
+        "netIssuedByOperations": -129.1
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|minimum|forecast-shopping": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "minimum",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 84.96,
+      "firstProfitWithin30DaysPct": 84.96,
+      "medianHoursToFirstProfit": 24,
+      "insolvencyEverBelow100Pct": 70.73,
+      "insolvencyAtDay30Pct": 70.73,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 66,
+        "p50": 94,
+        "p90": 854,
+        "max": 2222,
+        "mean": 274.36
+      },
+      "netOperatingG": {
+        "p10": -184,
+        "p50": -156,
+        "p90": 604,
+        "mean": 24.36
+      },
+      "shareEndingAboveOpeningPct": 27.02,
+      "meanOperated": 12.56,
+      "meanPaused": 102.27,
+      "meanBlockedPauses": 61.04,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 2143.32,
+        "salesRevenueSource": 2167.68,
+        "netIssuedByOperations": 24.36
+      },
+      "capitalAfterOpeningG": 250
+    },
+    "recession|flexible|typical|conservative": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "conservative",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 100,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 21.71,
+      "insolvencyAtDay30Pct": 21.71,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 66,
+        "p10": 86,
+        "p50": 272,
+        "p90": 514,
+        "max": 1130,
+        "mean": 287.45
+      },
+      "netOperatingG": {
+        "p10": -774,
+        "p50": -588,
+        "p90": -346,
+        "mean": -572.55
+      },
+      "shareEndingAboveOpeningPct": 0.19,
+      "meanOperated": 58.39,
+      "meanPaused": 3.32,
+      "meanBlockedPauses": 3.32,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 5839.36,
+        "salesRevenueSource": 5266.81,
+        "netIssuedByOperations": -572.55
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|typical|aggressive": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "aggressive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 99.29,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 94.9,
+      "insolvencyAtDay30Pct": 94.9,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 66,
+        "p50": 82,
+        "p90": 98,
+        "max": 2414,
+        "mean": 106.51
+      },
+      "netOperatingG": {
+        "p10": -794,
+        "p50": -778,
+        "p90": -762,
+        "mean": -753.49
+      },
+      "shareEndingAboveOpeningPct": 0.9,
+      "meanOperated": 26.67,
+      "meanPaused": 67.13,
+      "meanBlockedPauses": 67.13,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 4702.7,
+        "salesRevenueSource": 3949.21,
+        "netIssuedByOperations": -753.49
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|typical|adaptive": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "adaptive",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 99.97,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 38.45,
+      "insolvencyAtDay30Pct": 38.45,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 76,
+        "p50": 314,
+        "p90": 912,
+        "max": 1940,
+        "mean": 400.23
+      },
+      "netOperatingG": {
+        "p10": -784,
+        "p50": -546,
+        "p90": 52,
+        "mean": -459.77
+      },
+      "shareEndingAboveOpeningPct": 12.05,
+      "meanOperated": 53.19,
+      "meanPaused": 13.8,
+      "meanBlockedPauses": 13.8,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 7142.3,
+        "salesRevenueSource": 6682.53,
+        "netIssuedByOperations": -459.77
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|typical|adaptive-pause-weak": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "adaptive-pause-weak",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.84,
+      "firstProfitWithin30DaysPct": 99.99,
+      "medianHoursToFirstProfit": 6,
+      "insolvencyEverBelow100Pct": 5.37,
+      "insolvencyAtDay30Pct": 5.37,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 398,
+        "p50": 1042,
+        "p90": 1646,
+        "max": 2642,
+        "mean": 1039.26
+      },
+      "netOperatingG": {
+        "p10": -462,
+        "p50": 182,
+        "p90": 786,
+        "mean": 179.26
+      },
+      "shareEndingAboveOpeningPct": 64.94,
+      "meanOperated": 46.65,
+      "meanPaused": 36.57,
+      "meanBlockedPauses": 2.06,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 7489.37,
+        "salesRevenueSource": 7668.63,
+        "netIssuedByOperations": 179.26
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|typical|protected-250": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "protected-250",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 96.87,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 250,
+        "p10": 250,
+        "p50": 266,
+        "p90": 280,
+        "max": 2414,
+        "mean": 277.81
+      },
+      "netOperatingG": {
+        "p10": -610,
+        "p50": -594,
+        "p90": -580,
+        "mean": -582.19
+      },
+      "shareEndingAboveOpeningPct": 0.77,
+      "meanOperated": 20.77,
+      "meanPaused": 78.96,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 3637.54,
+        "salesRevenueSource": 3055.35,
+        "netIssuedByOperations": -582.19
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|typical|protected-100": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "protected-100",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 96.87,
+      "firstProfitWithin30DaysPct": 98.5,
+      "medianHoursToFirstProfit": 0,
+      "insolvencyEverBelow100Pct": 0,
+      "insolvencyAtDay30Pct": 0,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 100,
+        "p10": 102,
+        "p50": 116,
+        "p90": 130,
+        "max": 2414,
+        "mean": 137.63
+      },
+      "netOperatingG": {
+        "p10": -758,
+        "p50": -744,
+        "p90": -730,
+        "mean": -722.37
+      },
+      "shareEndingAboveOpeningPct": 0.87,
+      "meanOperated": 25.61,
+      "meanPaused": 69.26,
+      "meanBlockedPauses": 0,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 4510.4,
+        "salesRevenueSource": 3788.04,
+        "netIssuedByOperations": -722.37
+      },
+      "capitalAfterOpeningG": 860
+    },
+    "recession|flexible|typical|forecast-shopping": {
+      "regime": "recession",
+      "supplier": "flexible",
+      "capital": "typical",
+      "strategy": "forecast-shopping",
+      "founders": 10000,
+      "firstProfitWithin5OperatedPct": 99.08,
+      "firstProfitWithin30DaysPct": 99.85,
+      "medianHoursToFirstProfit": 30,
+      "insolvencyEverBelow100Pct": 10.17,
+      "insolvencyAtDay30Pct": 10.17,
+      "depletedEverPct": 0,
+      "endBalance": {
+        "min": 58,
+        "p10": 98,
+        "p50": 930,
+        "p90": 1580,
+        "max": 2832,
+        "mean": 919.83
+      },
+      "netOperatingG": {
+        "p10": -762,
+        "p50": 70,
+        "p90": 720,
+        "mean": 59.83
+      },
+      "shareEndingAboveOpeningPct": 55.11,
+      "meanOperated": 24.67,
+      "meanPaused": 84.8,
+      "meanBlockedPauses": 3.81,
+      "flowsPerFounderG": {
+        "setupSink": 500,
+        "operatingCostSink": 4427.92,
+        "salesRevenueSource": 4487.75,
+        "netIssuedByOperations": 59.83
+      },
+      "capitalAfterOpeningG": 860
+    }
+  },
+  "pauseInterpretation": {
+    "adaptive-pause-weak|A_pause_starts_wait": {
+      "meanNetOperatingG": 1862.96,
+      "p10": 1350,
+      "p90": 2379,
+      "meanOperated": 52.79,
+      "meanPaused": 21.48,
+      "insolvencyAtDay30Pct": 0
+    },
+    "adaptive-pause-weak|B_pause_free_no_wait": {
+      "meanNetOperatingG": 2117.8,
+      "p10": 1582,
+      "p90": 2665,
+      "meanOperated": 60,
+      "meanPaused": 24.39,
+      "insolvencyAtDay30Pct": 0
+    },
+    "forecast-shopping|A_pause_starts_wait": {
+      "meanNetOperatingG": 1794.84,
+      "p10": 1218,
+      "p90": 2377,
+      "meanOperated": 31,
+      "meanPaused": 72.36,
+      "insolvencyAtDay30Pct": 0
+    },
+    "forecast-shopping|B_pause_free_no_wait": {
+      "meanNetOperatingG": 3473.71,
+      "p10": 2772,
+      "p90": 4193,
+      "meanOperated": 60,
+      "meanPaused": 139.01,
+      "insolvencyAtDay30Pct": 0
+    },
+    "adaptive|A_pause_starts_wait": {
+      "meanNetOperatingG": 1498.43,
+      "p10": 1008,
+      "p90": 1992,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "insolvencyAtDay30Pct": 0
+    },
+    "adaptive|B_pause_free_no_wait": {
+      "meanNetOperatingG": 1498.43,
+      "p10": 1008,
+      "p90": 1992,
+      "meanOperated": 60,
+      "meanPaused": 0,
+      "insolvencyAtDay30Pct": 0
+    }
+  },
+  "serviceDifferential": {
+    "foundersComparedThroughRealService": 672,
+    "outcome": "identical operated/paused counts, ending balance, first-profit attempt and risk-floor breaches for every compared founder"
+  }
+}
