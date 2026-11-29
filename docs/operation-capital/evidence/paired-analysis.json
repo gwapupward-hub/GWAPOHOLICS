@@ -1,0 +1,392 @@
+{
+  "baseline": "3e6fc4ce70830c280780c414e2d58a87b61ccec1",
+  "engine": "repository cases.mjs + game-core.mjs (actual)",
+  "seed": 123456789,
+  "pairedRunsPerStrategy": 200000,
+  "note": "Synthetic strategies on the real engine; not players and not beta telemetry. Random paths are not skill.",
+  "analyticShiftProbability": {
+    "streaming-pivot": 0.2381,
+    "brand-backlash": 0.4667,
+    "supply-shock": 0.4286,
+    "founder-runway": 0.5,
+    "inflation-trap": 0.3
+  },
+  "empiricalShiftShareOverRuns": {
+    "streaming-pivot": 0.2365,
+    "brand-backlash": 0.4659,
+    "supply-shock": 0.4288,
+    "founder-runway": 0.4995,
+    "inflation-trap": 0.3
+  },
+  "strategies": {
+    "worst": {
+      "draft": {
+        "min": 0,
+        "p1": 0,
+        "p5": 0,
+        "p10": 0,
+        "p25": 0,
+        "p50": 54,
+        "p75": 176,
+        "p90": 230,
+        "p95": 230,
+        "p99": 230,
+        "max": 230,
+        "mean": 100.69,
+        "sd": 90.87,
+        "shareAtLeast750": 0,
+        "shareAtLeast1000": 0,
+        "shareAtLeast2000": 0,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 100.69,
+          "3": 174.59,
+          "10": 214.4,
+          "25": 227.62
+        }
+      },
+      "normalized": {
+        "min": 0,
+        "p1": 0,
+        "p5": 0,
+        "p10": 0,
+        "p25": 0,
+        "p50": 0,
+        "p75": 0,
+        "p90": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0,
+        "mean": 0,
+        "sd": 0,
+        "shareAtLeast750": 0,
+        "shareAtLeast1000": 0,
+        "shareAtLeast2000": 0,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 0,
+          "3": 0,
+          "10": 0,
+          "25": 0
+        }
+      },
+      "paired": {
+        "meanDiff": -100.69,
+        "sdDiff": 90.87,
+        "p10": -230,
+        "p50": -54,
+        "p90": 0,
+        "min": -230,
+        "max": 0,
+        "normalizedHigherPct": 0,
+        "equalPct": 38.139,
+        "normalizedLowerPct": 61.861
+      }
+    },
+    "median": {
+      "draft": {
+        "min": 1299,
+        "p1": 1299,
+        "p5": 1309,
+        "p10": 1309,
+        "p25": 1346,
+        "p50": 1367,
+        "p75": 1396,
+        "p90": 1417,
+        "p95": 1433,
+        "p99": 1454,
+        "max": 1454,
+        "mean": 1367.87,
+        "sd": 36.05,
+        "shareAtLeast750": 100,
+        "shareAtLeast1000": 100,
+        "shareAtLeast2000": 0,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 1367.87,
+          "3": 1398.85,
+          "10": 1423.78,
+          "25": 1437.94
+        }
+      },
+      "normalized": {
+        "min": 1250,
+        "p1": 1250,
+        "p5": 1280,
+        "p10": 1300,
+        "p25": 1330,
+        "p50": 1369,
+        "p75": 1399,
+        "p90": 1421,
+        "p95": 1430,
+        "p99": 1451,
+        "max": 1451,
+        "mean": 1359.78,
+        "sd": 45.34,
+        "shareAtLeast750": 100,
+        "shareAtLeast1000": 100,
+        "shareAtLeast2000": 0,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 1359.78,
+          "3": 1397.46,
+          "10": 1423.65,
+          "25": 1436.7
+        }
+      },
+      "paired": {
+        "meanDiff": -8.09,
+        "sdDiff": 53.05,
+        "p10": -92,
+        "p50": -19,
+        "p90": 60,
+        "min": -112,
+        "max": 60,
+        "normalizedHigherPct": 42.703,
+        "equalPct": 0,
+        "normalizedLowerPct": 57.297
+      }
+    },
+    "oracle": {
+      "draft": {
+        "min": 2391,
+        "p1": 2391,
+        "p5": 2391,
+        "p10": 2391,
+        "p25": 2413,
+        "p50": 2425,
+        "p75": 2441,
+        "p90": 2466,
+        "p95": 2478,
+        "p99": 2500,
+        "max": 2500,
+        "mean": 2428.14,
+        "sd": 27.29,
+        "shareAtLeast750": 100,
+        "shareAtLeast1000": 100,
+        "shareAtLeast2000": 100,
+        "shareExactly2500": 1.333,
+        "expectedBestOfK": {
+          "1": 2428.14,
+          "3": 2452.06,
+          "10": 2474.73,
+          "25": 2486.89
+        }
+      },
+      "normalized": {
+        "min": 2500,
+        "p1": 2500,
+        "p5": 2500,
+        "p10": 2500,
+        "p25": 2500,
+        "p50": 2500,
+        "p75": 2500,
+        "p90": 2500,
+        "p95": 2500,
+        "p99": 2500,
+        "max": 2500,
+        "mean": 2500,
+        "sd": 0,
+        "shareAtLeast750": 100,
+        "shareAtLeast1000": 100,
+        "shareAtLeast2000": 100,
+        "shareExactly2500": 100,
+        "expectedBestOfK": {
+          "1": 2500,
+          "3": 2500,
+          "10": 2500,
+          "25": 2500
+        }
+      },
+      "paired": {
+        "meanDiff": 71.86,
+        "sdDiff": 27.29,
+        "p10": 34,
+        "p50": 75,
+        "p90": 109,
+        "min": 0,
+        "max": 109,
+        "normalizedHigherPct": 98.666,
+        "equalPct": 1.333,
+        "normalizedLowerPct": 0
+      }
+    },
+    "blind": {
+      "draft": {
+        "min": 2387,
+        "p1": 2387,
+        "p5": 2387,
+        "p10": 2387,
+        "p25": 2387,
+        "p50": 2387,
+        "p75": 2387,
+        "p90": 2441,
+        "p95": 2441,
+        "p99": 2441,
+        "max": 2441,
+        "mean": 2399.77,
+        "sd": 22.95,
+        "shareAtLeast750": 100,
+        "shareAtLeast1000": 100,
+        "shareAtLeast2000": 100,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 2399.77,
+          "3": 2416.97,
+          "10": 2437.37,
+          "25": 2440.94
+        }
+      },
+      "normalized": {
+        "min": 2425,
+        "p1": 2425,
+        "p5": 2430,
+        "p10": 2437,
+        "p25": 2450,
+        "p50": 2462,
+        "p75": 2483,
+        "p90": 2495,
+        "p95": 2495,
+        "p99": 2500,
+        "max": 2500,
+        "mean": 2465.38,
+        "sd": 21.17,
+        "shareAtLeast750": 100,
+        "shareAtLeast1000": 100,
+        "shareAtLeast2000": 100,
+        "shareExactly2500": 4.565,
+        "expectedBestOfK": {
+          "1": 2465.38,
+          "3": 2483.34,
+          "10": 2495.18,
+          "25": 2498.4
+        }
+      },
+      "paired": {
+        "meanDiff": 65.6,
+        "sdDiff": 29.55,
+        "p10": 26,
+        "p50": 71,
+        "p90": 108,
+        "min": -11,
+        "max": 108,
+        "normalizedHigherPct": 98.666,
+        "equalPct": 0,
+        "normalizedLowerPct": 1.333
+      }
+    },
+    "random": {
+      "draft": {
+        "min": 229,
+        "p1": 754,
+        "p5": 928,
+        "p10": 1021,
+        "p25": 1176,
+        "p50": 1347,
+        "p75": 1516,
+        "p90": 1663,
+        "p95": 1749,
+        "p99": 1902,
+        "max": 2315,
+        "mean": 1343.97,
+        "sd": 249.01,
+        "shareAtLeast750": 99.052,
+        "shareAtLeast1000": 91.401,
+        "shareAtLeast2000": 0.269,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 1343.97,
+          "3": 1554.19,
+          "10": 1720.48,
+          "25": 1818.86
+        }
+      },
+      "normalized": {
+        "min": 179,
+        "p1": 721,
+        "p5": 896,
+        "p10": 994,
+        "p25": 1156,
+        "p50": 1337,
+        "p75": 1517,
+        "p90": 1674,
+        "p95": 1766,
+        "p99": 1929,
+        "max": 2351,
+        "mean": 1335.13,
+        "sd": 263.66,
+        "shareAtLeast750": 98.64,
+        "shareAtLeast1000": 89.632,
+        "shareAtLeast2000": 0.442,
+        "shareExactly2500": 0,
+        "expectedBestOfK": {
+          "1": 1335.13,
+          "3": 1558.23,
+          "10": 1735.84,
+          "25": 1841.15
+        }
+      },
+      "paired": {
+        "meanDiff": -8.84,
+        "sdDiff": 60.85,
+        "p10": -94,
+        "p50": -5,
+        "p90": 62,
+        "min": -227,
+        "max": 102,
+        "normalizedHigherPct": 47.252,
+        "equalPct": 0.444,
+        "normalizedLowerPct": 52.305
+      }
+    }
+  },
+  "luckDecomposition": {
+    "seedEffectOnFixedPaths_exact": {
+      "worst": {
+        "lowestRegimeVector": 0,
+        "highestRegimeVector": 0,
+        "luckRange": 0
+      },
+      "median": {
+        "lowestRegimeVector": 1250,
+        "highestRegimeVector": 1451,
+        "luckRange": 201
+      },
+      "oracle": {
+        "lowestRegimeVector": 2500,
+        "highestRegimeVector": 2500,
+        "luckRange": 0
+      },
+      "regimeBlindBest": {
+        "lowestRegimeVector": 2425,
+        "highestRegimeVector": 2500,
+        "luckRange": 75
+      }
+    },
+    "pathEffectUnderFixedRegime_exact_randomPaths": {
+      "allUnshifted": {
+        "mean": 1349.25,
+        "sd": 259.41,
+        "p10": 1012,
+        "p50": 1353,
+        "p90": 1682
+      },
+      "allShifted": {
+        "mean": 1298.81,
+        "sd": 264.85,
+        "p10": 956,
+        "p50": 1300,
+        "p90": 1639
+      },
+      "mixedTFTFT": {
+        "mean": 1317.48,
+        "sd": 266.31,
+        "p10": 971,
+        "p50": 1321,
+        "p90": 1658
+      }
+    },
+    "interpretation": "Seed (regime) luck moves a fixed path by luckRange G; path choice moves a fixed regime by the random-path spread. The lifetime cap bounds issuance but does not make scoring skill-only."
+  },
+  "crossCheckAgainstSuppliedHarness": "identical means, medians, affordability and perfect-run shares"
+}

@@ -50,3 +50,6 @@ Approved starter template and operating terms; upgrade price curve; failure and 
 | D5 | Tone.js and audio | Stay presentation-only on native Web Audio (default) or adopt Tone later. | Stay native until the follow-up in `NEXT_SPRINT_HANDOFF.md` is reviewed. |
 
 Nothing in this register changes the 2,500 G cap or any fixture price.
+
+## Subsequent founder decision — OC-A-001
+All ten design policies were approved. See [approved policy register](../operation-capital/APPROVED_POLICY_REGISTER.md). The above historical draft values and open decisions remain as provenance; no runtime activation is authorized. Phase B is confined to Origin.

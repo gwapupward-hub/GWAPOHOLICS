@@ -1,0 +1,232 @@
+{
+  "baseline": "3e6fc4ce70830c280780c414e2d58a87b61ccec1",
+  "mode": "actual checkout engine",
+  "seed": 123456789,
+  "pairedRunsPerStrategy": 200000,
+  "enumerated": 810,
+  "replicateChecks": 12150,
+  "bounds": {
+    "streaming-pivot": [
+      {
+        "min": -430,
+        "max": 480
+      },
+      {
+        "min": -320,
+        "max": 580
+      }
+    ],
+    "brand-backlash": [
+      {
+        "min": -400,
+        "max": 550
+      },
+      {
+        "min": -400,
+        "max": 550
+      }
+    ],
+    "supply-shock": [
+      {
+        "min": -910,
+        "max": 620
+      },
+      {
+        "min": -910,
+        "max": 700
+      }
+    ],
+    "founder-runway": [
+      {
+        "min": -890,
+        "max": 660
+      },
+      {
+        "min": -320,
+        "max": 730
+      }
+    ],
+    "inflation-trap": [
+      {
+        "min": -960,
+        "max": 600
+      },
+      {
+        "min": -960,
+        "max": 640
+      }
+    ]
+  },
+  "strategies": {
+    "worst": {
+      "draft": {
+        "min": 0,
+        "p10": 0,
+        "p50": 54,
+        "p90": 230,
+        "max": 230,
+        "mean": 100.69,
+        "affordablePct": 0,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 100.69,
+          "3": 174.59,
+          "10": 214.4,
+          "25": 227.62
+        }
+      },
+      "normalized": {
+        "min": 0,
+        "p10": 0,
+        "p50": 0,
+        "p90": 0,
+        "max": 0,
+        "mean": 0,
+        "affordablePct": 0,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 0,
+          "3": 0,
+          "10": 0,
+          "25": 0
+        }
+      }
+    },
+    "median": {
+      "draft": {
+        "min": 1299,
+        "p10": 1309,
+        "p50": 1367,
+        "p90": 1417,
+        "max": 1454,
+        "mean": 1367.87,
+        "affordablePct": 100,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 1367.87,
+          "3": 1398.85,
+          "10": 1423.78,
+          "25": 1437.94
+        }
+      },
+      "normalized": {
+        "min": 1250,
+        "p10": 1300,
+        "p50": 1369,
+        "p90": 1421,
+        "max": 1451,
+        "mean": 1359.78,
+        "affordablePct": 100,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 1359.78,
+          "3": 1397.46,
+          "10": 1423.65,
+          "25": 1436.7
+        }
+      }
+    },
+    "oracle": {
+      "draft": {
+        "min": 2391,
+        "p10": 2391,
+        "p50": 2425,
+        "p90": 2466,
+        "max": 2500,
+        "mean": 2428.14,
+        "affordablePct": 100,
+        "perfectPct": 1.333,
+        "expectedBestOf": {
+          "1": 2428.14,
+          "3": 2452.06,
+          "10": 2474.73,
+          "25": 2486.89
+        }
+      },
+      "normalized": {
+        "min": 2500,
+        "p10": 2500,
+        "p50": 2500,
+        "p90": 2500,
+        "max": 2500,
+        "mean": 2500,
+        "affordablePct": 100,
+        "perfectPct": 100,
+        "expectedBestOf": {
+          "1": 2500,
+          "3": 2500,
+          "10": 2500,
+          "25": 2500
+        }
+      }
+    },
+    "blind": {
+      "draft": {
+        "min": 2387,
+        "p10": 2387,
+        "p50": 2387,
+        "p90": 2441,
+        "max": 2441,
+        "mean": 2399.77,
+        "affordablePct": 100,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 2399.77,
+          "3": 2416.97,
+          "10": 2437.37,
+          "25": 2440.94
+        }
+      },
+      "normalized": {
+        "min": 2425,
+        "p10": 2437,
+        "p50": 2462,
+        "p90": 2495,
+        "max": 2500,
+        "mean": 2465.38,
+        "affordablePct": 100,
+        "perfectPct": 4.565,
+        "expectedBestOf": {
+          "1": 2465.38,
+          "3": 2483.34,
+          "10": 2495.18,
+          "25": 2498.4
+        }
+      }
+    },
+    "random": {
+      "draft": {
+        "min": 229,
+        "p10": 1021,
+        "p50": 1347,
+        "p90": 1663,
+        "max": 2315,
+        "mean": 1343.97,
+        "affordablePct": 99.052,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 1343.97,
+          "3": 1554.19,
+          "10": 1720.48,
+          "25": 1818.86
+        }
+      },
+      "normalized": {
+        "min": 179,
+        "p10": 994,
+        "p50": 1337,
+        "p90": 1674,
+        "max": 2351,
+        "mean": 1335.13,
+        "affordablePct": 98.64,
+        "perfectPct": 0,
+        "expectedBestOf": {
+          "1": 1335.13,
+          "3": 1558.23,
+          "10": 1735.84,
+          "25": 1841.15
+        }
+      }
+    }
+  }
+}
