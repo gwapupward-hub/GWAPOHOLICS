@@ -21,6 +21,61 @@ const HERO_LINE = {
 };
 const GOAL_CHIP = { completed: "DONE", in_progress: "IN PROGRESS", available: "UP NEXT", upcoming: "UPCOMING" };
 
+/* ------------------------- Founder progression (Phase D) ------------------------- */
+// Presentation only. Every value below arrives in the server snapshot (`state.progression`); nothing is computed, stored
+// or inferred here, and every string is escaped. With no `progression` (journal disabled) all of these render nothing.
+const ELIGIBILITY_COPY = { open: "OPEN", eligible: "READY", locked: "LOCKED" };
+const pct = (n) => Math.max(0, Math.min(100, Number(n) || 0));
+
+/** One compact line: used on the Origin gate. */
+export function progressionStrip(p) {
+  if (!p?.available) return "";
+  return `<p class="fh-xp-strip" aria-label="Founder level"><b>LEVEL ${fmt(p.level)}</b> · ${esc(String(p.rank).toUpperCase())} · ${fmt(p.totalXp)} XP</p>`;
+}
+
+/** After a quest result. XP is earned once per quest, so a replay shows an explanation instead of a reward. */
+export function questXpLine(state, caseId) {
+  const p = state.progression;
+  if (!p?.available) return "";
+  if ((state.quest?.runNumber ?? 1) > 1) return `<p class="panel-fine fh-xp-line">XP is earned once per quest. Replays add none. Your XP: ${fmt(p.totalXp)}.</p>`;
+  const a = p.accomplishments.find((x) => x.id === "quest:" + caseId);
+  if (!a?.earned) return "";
+  const finalized = state.quest?.status === "finalized";
+  return `<div class="panel-balance fh-xp-line"><small>FOUNDER XP</small><b>+${fmt(a.xp)} XP${finalized ? "" : ` · ${fmt(p.totalXp)} TOTAL`}</b></div>`;
+}
+
+export function graduationXpLine(state, { replay }) {
+  const p = state.progression;
+  if (!p?.available) return "";
+  if (replay) return `<p class="panel-fine fh-xp-line">XP is earned once per accomplishment. Replays add none. Your XP: ${fmt(p.totalXp)}.</p>`;
+  const a = p.accomplishments.find((x) => x.id === "v1:graduated");
+  return `<div class="panel-balance fh-xp-line"><small>FOUNDER XP · LEVEL ${fmt(p.level)} · ${esc(String(p.rank).toUpperCase())}</small><b>${a?.earned ? `+${fmt(a.xp)} XP · ` : ""}${fmt(p.totalXp)} TOTAL</b></div>`;
+}
+
+export function progressionPanel(p) {
+  if (!p) return "";
+  if (!p.available) {
+    return `<section class="fh-progress is-unavailable" aria-labelledby="fh-progress-title"><div class="arcade-section-title"><strong id="fh-progress-title" tabindex="-1">FOUNDER PROGRESSION</strong><small>UNDER REVIEW</small></div>
+      <p class="fh-note">${esc(p.message)}</p></section>`;
+  }
+  const next = p.nextLevelXp === null ? "You have reached the highest level." : `${fmt(p.xpToNext)} XP to Level ${fmt(p.level + 1)} (${fmt(p.nextLevelXp)} XP).`;
+  const e = p.businessEligibility;
+  return `<section class="fh-progress" aria-labelledby="fh-progress-title">
+    <div class="arcade-section-title"><strong id="fh-progress-title" tabindex="-1">FOUNDER PROGRESSION</strong><small>LEVEL ${fmt(p.level)} · ${esc(String(p.rank).toUpperCase())}</small></div>
+    <div class="fh-level"><div><span>LEVEL</span><strong>${fmt(p.level)}</strong></div><div><span>RANK</span><strong>${esc(p.rank)}</strong></div><div><span>TOTAL XP</span><strong>${fmt(p.totalXp)}</strong></div></div>
+    <div class="fh-meter" role="progressbar" aria-label="Progress to Level ${fmt(p.level + 1)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(p.progressPercent)}"><i style="width:${pct(p.progressPercent)}%"></i></div>
+    <p class="fh-note">${esc(next)} Levels run to ${fmt(p.levelCap)}.</p>
+    <h3 class="fh-sub">VERIFIED ACCOMPLISHMENTS</h3>
+    <ul class="fh-accomplish">${p.accomplishments.map((a) => `<li class="${a.earned ? "is-earned" : ""}"><span class="fh-tick" aria-hidden="true">${a.earned ? "✓" : "○"}</span>
+      <span><strong>${esc(a.label)}</strong><small>${esc(a.detail)}</small></span><b>${a.earned ? "+" : ""}${fmt(a.xp)} XP<span class="sr-only">${a.earned ? " earned" : " available"}</span></b></li>`).join("")}</ul>
+    <h3 class="fh-sub">BUSINESS ELIGIBILITY <em class="fh-chip">${ELIGIBILITY_COPY[e.status] ?? "LOCKED"}</em></h3>
+    <ul class="fh-accomplish fh-req">${e.requirements.map((r) => `<li class="${r.met ? "is-earned" : ""}"><span class="fh-tick" aria-hidden="true">${r.met ? "✓" : "○"}</span>
+      <span><strong>${esc(r.label)}</strong><small>${r.id === "level" ? `You are Level ${fmt(r.current)}.` : r.id === "capital" ? `You hold ${fmt(r.currentG)} G.` : r.met ? "Done." : "Not yet."}</small></span><b>${r.met ? "MET" : "NOT YET"}</b></li>`).join("")}</ul>
+    <h3 class="fh-sub">LOCKED FOR LATER</h3>
+    <ul class="fh-accomplish fh-locked">${p.locked.map((x) => `<li><span class="fh-tick" aria-hidden="true">–</span><span><strong>${esc(x.label)}</strong><small>${esc(x.note)}</small></span><b>LOCKED</b></li>`).join("")}</ul>
+    <p class="fh-note">${esc(p.note)}</p></section>`;
+}
+
 /** Presentation-only: picks result art for a verified score (never used for any economic decision). */
 export function storyBandForScore(scoreG, maxG) {
   const ratio = maxG > 0 ? scoreG / maxG : 0;
@@ -54,6 +109,7 @@ export function originGatePage(state) {
   return `<div class="fh-page page-enter"><div class="eyebrow with-line">FOUNDER ENTRY <span>THE BUSINESS UNDERWORLD</span></div>
     <div class="page-heading"><h1>START AT<br><em>ZERO.</em></h1><p>You begin with 0 G. Play five cinematic quests. Your verified Origin Score becomes your startup capital.</p></div>
     ${draftChip(state)}
+    ${progressionStrip(state.progression)}
     <ol class="fh-rules">
       <li><b>1</b><span><strong>Five quests, four decisions each.</strong><small>Every choice changes what happens next.</small></span></li>
       <li><b>2</b><span><strong>Capital arrives when you finish all five.</strong><small>An unfinished run earns nothing, and you can pick it up later.</small></span></li>
@@ -126,6 +182,7 @@ export function originQuestResultPanel({ row, state, nextEntry }) {
   return `<p class="panel-kicker">★ QUEST COMPLETE ★</p>
     <h2 class="panel-title is-small" tabindex="-1">${row.band === "strong" || row.band === "steady" ? "NICE <em>MOVE!</em>" : "TOUGH <em>CALL.</em>"}</h2>
     <div class="panel-balance"><small>RUN SCORE SO FAR${finalized ? "" : " (PROVISIONAL)"}</small><b>${fmt(state.quest.provisionalScoreG)} PTS</b></div>
+    ${questXpLine(state, row.caseId)}
     <details class="panel-details"><summary>REPLAY YOUR DECISIONS <b aria-hidden="true">⌄</b></summary>${row.result.steps.map((s, i) => `<div><small>ROUND ${i + 1}</small><strong>${esc(s.label)}</strong><p>${esc(s.outcome)}</p></div>`).join("")}</details>
     ${cta}
     <button type="button" class="story-text-btn" data-action="story-exit">Pause and keep my progress</button>
@@ -157,6 +214,7 @@ export function graduationPanel(state, { replay }) {
     <h2 class="panel-title is-small" tabindex="-1">${replay ? (credited ? "NEW <em>BEST!</em>" : "BEST <em>STANDS.</em>") : "YOU'RE A <em>FOUNDER.</em>"}</h2>
     <div class="panel-balance"><small>${credited ? "CAPITAL ADDED" : "CAPITAL ADDED THIS RUN"}</small><b>${credited ? "+" + fmt(r.creditDeltaG) : "0"} G</b></div>
     <div class="panel-balance"><small>STARTUP CAPITAL</small><b>◉ ${fmt(state.capital.balanceG)} G</b></div>
+    ${graduationXpLine(state, { replay })}
     <button type="button" class="story-cta" data-action="${replay ? "og-hub" : "fh-enter-hub"}">${replay ? "BACK TO THE FOUNDER HUB" : "ENTER THE FOUNDER HUB"} <b aria-hidden="true">→</b></button>
     <p class="panel-fine">Fictional, non-transferable G. Verified on the server, recorded once.</p>`;
 }
@@ -291,6 +349,7 @@ export function founderHubPage(state, { name = "Founder" } = {}) {
       ${next.milestone ? `<small class="fh-milestone">Next milestone: <b>${esc(hub.goals.find((g) => g.id === next.milestone.goalId)?.title ?? "")}</b> · ${esc(next.milestone.availableIn)}</small>` : ""}</section>
     <div class="arcade-section-title"><strong>YOUR GOALS</strong><small>${hub.goals.filter((g) => g.status === "completed").length} / ${hub.goals.length} DONE</small></div>
     <ol class="fh-goals">${hub.goals.map(goalCard).join("")}</ol>
+    ${progressionPanel(state.progression)}
     ${business ? `<section class="fh-next" aria-label="Your business"><small>OPERATING</small>
       <h2 tabindex="-1" id="fh-company-name">${esc(businessName ?? business.businessTypeId)}</h2>
       <p>Opening cost: ${fmt(business.setupCostG)} G · Capital after opening: ${fmt(business.balanceAfterG)} G.</p>

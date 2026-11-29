@@ -587,6 +587,27 @@ html:not(.story-mode) .toast-host .toast{bottom:calc(82px + env(safe-area-inset-
 .fh-rules strong{font-size:14px;line-height:1.25}
 .fh-rules small{font-size:11px;line-height:1.45;color:#9fae99}
 .fh-note{margin:14px 2px;font-size:11px;line-height:1.55;color:#9cab96}
+/* Founder progression (Phase D): presentation only */
+.fh-xp-strip{margin:14px 0 0;padding:9px 12px;border:1px solid #324b30;border-radius:10px;background:#162018;font:600 12px/1.4 var(--body);color:#c7d3c0;overflow-wrap:anywhere}
+.fh-xp-strip b{font-weight:900;letter-spacing:.1em;color:var(--green)}
+.fh-xp-line small,.fh-xp-line b{overflow-wrap:anywhere}
+.fh-progress{margin-top:18px}
+.fh-level{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.fh-level>div{padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);min-width:0}
+.fh-level span{display:block;font:800 8px/1 var(--body);letter-spacing:.14em;color:#8d9a88}
+.fh-level strong{display:block;margin-top:6px;font:900 20px/1.1 var(--display);overflow-wrap:anywhere}
+.fh-meter{height:10px;margin-top:12px;border:1px solid #324b30;border-radius:99px;background:#0f160f;overflow:hidden}
+.fh-meter i{display:block;height:100%;background:var(--green);border-radius:99px}
+.fh-sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 2px 0;font:900 10px/1.3 var(--body);letter-spacing:.13em;color:#aebea7}
+.fh-accomplish{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.fh-accomplish li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:var(--panel);font-size:12px}
+.fh-accomplish li.is-earned{border-color:#3d6b3a}
+.fh-accomplish li.is-earned .fh-tick{color:var(--green)}
+.fh-accomplish .fh-tick{font-weight:900;text-align:center;color:#7f8e7a}
+.fh-accomplish strong{display:block;line-height:1.25;overflow-wrap:anywhere}
+.fh-accomplish small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#9fae99;overflow-wrap:anywhere}
+.fh-accomplish b{font:900 10px/1.2 var(--body);letter-spacing:.08em;white-space:nowrap;color:#c7d3c0}
+.fh-locked li{opacity:.78}
 .fh-fine{margin:20px 2px 0;text-align:center;font-size:10px;line-height:1.5;color:#7f8e7a}
 .fh-page .arcade-button{margin-top:16px}
 .fh-score{margin:16px 0 14px;padding:14px;border:1px solid #324b30;border-radius:13px;background:#162018}
