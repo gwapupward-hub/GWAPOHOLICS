@@ -226,6 +226,7 @@ function marketPanel(market) {
     <h2 tabindex="-1" id="fh-market-title">${opportunity ? `Opportunity ${fmt(opportunity.number)}` : "Next opportunity"}</h2>
     <p>Capital ${fmt(health.balanceG)} G · ${esc(health.status)}. Completed in the last ${fmt(terms.windowHours)} hours: ${fmt(gate?.completedInWindow ?? 0)} of ${fmt(terms.maxCompletedPerWindow)}.</p>
     ${warnings.map((w) => `<p class="fh-capital is-low" role="note" data-warning="${esc(w.id)}">${esc(w.text)}</p>`).join("")}
+    <details class="fh-note"><summary>Market intelligence</summary><p>Baseline market probabilities: weak 25%, normal 50%, strong 25%. Forecast accuracy: 70%; each incorrect signal has a 15% chance given the actual market. The actual market remains hidden until you settle or pause. Profit is not guaranteed.</p></details>
     ${opportunity ? `<p class="fh-forecast">Forecast: <strong data-forecast="${esc(opportunity.forecast)}">${esc(FORECAST_COPY[opportunity.forecast] ?? "")}</strong>. ${esc(opportunity.disclosure)}</p>
       <p>Each plan is paid for before any sale. You can serve at most ${fmt(terms.capacity)} units. Unsold stock is written down with no carryover.</p>
       ${opportunity.strategies.map((o) => `<button type="button" class="cta secondary" data-action="fh-market-resolve" data-choice="${esc(o.id)}"

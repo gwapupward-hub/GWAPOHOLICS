@@ -175,7 +175,7 @@ export function buildFounderSnapshot({ config, bundle }) {
       } : null },
       business: bundle.business ?? null,
       market: marketView,
-      openingOffer: !bundle.business && offer ? { ...offer, supplierDecision: SUPPLIER_DECISION,
+      openingOffer: !bundle.business && offer ? { ...offer, supplierDecision: phaseCOffer ? { ...SUPPLIER_DECISION, options: SUPPLIER_DECISION.options.map(option => ({ ...option, detail: option.id === "scheduled" ? "Recommended for new and low-capital founders. More protection in weak markets and higher expected returns for conservative and balanced plans under baseline conditions. Your choice is fixed in v2.1." : "Higher downside risk in weak markets, with higher expected returns for the aggressive plan under baseline conditions. Not recommended for low-capital founders. Your choice is fixed in v2.1." })) } : SUPPLIER_DECISION,
         affordable: phaseCOffer ? Boolean(graduated && phaseCOffer.requirements.levelMet === true && capital.balanceG >= threshold) : capital.balanceG >= threshold } : null,
       businessPreviews: previewBusinessTemplates({ showIllustrativeEconomics: config.showIllustrativeEconomics }),
       recovery: {
