@@ -1,5 +1,5 @@
 import { V2_CONTRACTS, V2_FEATURES } from "./versions.mjs";
-import { describePolicy } from "./origin-policy.mjs";
+import { describePolicy, policyForStoredRun } from "./origin-policy.mjs";
 import { buildQuestView } from "./origin-engine.mjs";
 import { deriveGoals, GOAL_LADDER_VERSION } from "./goals.mjs";
 import { classifyCapital, entryCapitalThresholdG, previewBusinessTemplates, SUPPLIER_DECISION } from "./business-templates.mjs";
@@ -104,7 +104,8 @@ export function buildFounderSnapshot({ config, bundle }) {
   const offer = config.businessSchemaEnabled ? config.starterOffer : null;
   const threshold = offer ? offer.setupCostG + offer.minimumOperatingReserveG : entryCapitalThresholdG({ showIllustrativeEconomics: config.showIllustrativeEconomics });
   const capitalStatus = classifyCapital(capital.balanceG, threshold);
-  const questView = policy && latest ? buildQuestView({ policy, latest }) : null;
+  const storedPolicy = latest && policyForStoredRun(policy, latest.run.policyVersion);
+  const questView = storedPolicy ? buildQuestView({ policy: storedPolicy, latest }) : null;
   const questCount = policy ? policy.questIds.length : 5;
   const maxScoreG = policy ? describePolicy(policy).maxScoreG : 0;
   let nextStep = nextStepFor({ graduation, entered, openRun, capitalStatus, bestScoreG: qualification.bestScoreG, maxScoreG });

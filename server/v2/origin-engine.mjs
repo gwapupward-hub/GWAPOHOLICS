@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { CASES } from "../../cases.mjs";
-import { chainResult, chooseStep, evidenceFor, stageView } from "../../game-core.mjs";
+import { chainResult, chooseStep, evidenceFor, stageView, isShifted } from "../../game-core.mjs";
 import { questScoreBand, scoreQuest } from "./origin-policy.mjs";
 
 /**
@@ -58,7 +58,7 @@ export function finishQuest({ policy, seed, caseId, path }) {
     path: [...path],
     rawDelta: result.delta,
     band: result.band,
-    questScoreG: scoreQuest(policy, caseId, result.delta)
+    questScoreG: scoreQuest(policy, caseId, result.delta, isShifted(quest, seed))
   };
 }
 

@@ -1,4 +1,5 @@
 import { getOriginPolicy, isPolicyApproved } from "./origin-policy.mjs";
+import { REGIME_POLICY_VERSION, permitsRegimePolicy } from "./origin-regime-policy.mjs";
 
 /**
  * Server-side v2 configuration. Everything defaults to OFF/unavailable.
@@ -30,6 +31,7 @@ export function loadV2Config(env = process.env) {
   if (requested) {
     const found = getOriginPolicy(requested);
     if (!found) policyUnavailableReason = "policy_unknown";
+    else if (found.version === REGIME_POLICY_VERSION && !permitsRegimePolicy(env)) policyUnavailableReason = "policy_inactive";
     else if (!isPolicyApproved(found) && !acknowledged) policyUnavailableReason = "policy_unapproved";
     else { policy = found; policyUnavailableReason = null; }
   }

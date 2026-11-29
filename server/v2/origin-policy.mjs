@@ -1,4 +1,5 @@
 import { deepFreeze } from "./versions.mjs";
+import { REGIME_POLICY_VERSION, REGIME_BOUNDS, scoreRegimeQuest } from "./origin-regime-policy.mjs";
 
 /**
  * Versioned, server-authoritative Origin scoring policy.
@@ -16,6 +17,10 @@ import { deepFreeze } from "./versions.mjs";
  * re-derived from the live engine in tests/v2-origin-policy.test.mjs.
  */
 export const ORIGIN_POLICIES = deepFreeze({
+  [REGIME_POLICY_VERSION]: {
+    version: REGIME_POLICY_VERSION, approval: { status: "approved", reference: "OC-A-001", note: "Design approved; runtime restricted to isolated tests" },
+    questIds: Object.keys(REGIME_BOUNDS), perQuestMaxG: 500, lifetimeCapG: 2500, regimeBounds: REGIME_BOUNDS
+  },
   "origin-v1-draft": {
     version: "origin-v1-draft",
     approval: {
@@ -40,6 +45,14 @@ export function getOriginPolicy(version) {
   return Object.hasOwn(ORIGIN_POLICIES, version) ? ORIGIN_POLICIES[version] : null;
 }
 
+// Only the isolated normalized policy can read its grandfathered predecessor.
+export function policyForStoredRun(active, version) {
+  if (!active) return null;
+  if (active.version === version) return active;
+  if (active.version === REGIME_POLICY_VERSION && version === "origin-v1-draft") return getOriginPolicy(version);
+  return null;
+}
+
 export function isPolicyApproved(policy) {
   return policy?.approval?.status === "approved";
 }
@@ -54,7 +67,8 @@ function requireQuest(policy, caseId) {
  * Score one completed quest, 0..perQuestMaxG, from its raw simulated result.
  * Integer arithmetic only (round half up), so scoring is exactly reproducible.
  */
-export function scoreQuest(policy, caseId, rawDelta) {
+export function scoreQuest(policy, caseId, rawDelta, shifted) {
+  if (policy.version === REGIME_POLICY_VERSION) return scoreRegimeQuest(caseId, rawDelta, shifted);
   if (!Number.isInteger(rawDelta)) throw new Error("Quest result must be an integer");
   const { min, max } = requireQuest(policy, caseId);
   const span = max - min;
