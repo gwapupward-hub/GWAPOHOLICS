@@ -56,3 +56,6 @@ All ten design policies were approved. See [approved policy register](../operati
 
 ## Phase C implementation note (29 Nov 2026)
 D3 and D4 are implemented as an isolated, test-only integration (`docs/operation-capital/PHASE_C_INTEGRATION.md`). No value was changed and nothing is activated. Open questions raised by the simulation (pause boundary, supplier asymmetry, forecast value, minimum-capital fragility) are listed there as FD-C1 to FD-C8.
+
+## Phase D implementation note (29 Nov 2026)
+D6 is implemented as an isolated, test-only authoritative XP journal (`docs/operation-capital/PHASE_D_INTEGRATION.md`). It resolves conflict C1 in the founder's favour: the account-level journal with unique award keys is the only XP of record, and the legacy per-cycle XP column is never read, converted or combined. No value was changed and nothing is activated. Open questions about founders whose verified history predates the journal are listed there as FD-D1 to FD-D6.
