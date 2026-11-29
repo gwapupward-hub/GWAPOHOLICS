@@ -9,7 +9,8 @@ const founder = ['v2_schema_meta','v2_founders','v2_founder_telegram_accounts','
 const business = ['v2_capital_debit_ledger','v2_founder_decisions'];
 const operations = ['v2_operating_cycles','v2_capacity_upgrades'];
 const market = ['v2_market_commitments','v2_opportunity_resolutions','v2_milestone_evidence'];
-const known = new Set([...legacy, ...founder, ...business, ...operations, ...market]);
+const xp = ['v2_xp_awards'];
+const known = new Set([...legacy, ...founder, ...business, ...operations, ...market, ...xp]);
 const counts = new Map();
 let section = null;
 
@@ -31,12 +32,13 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 }
 
 const expectedVersion = Number(process.argv[2] ?? 1);
-if (![1,2,3,4,5].includes(expectedVersion)) throw new Error("Unknown source schema generation");
-const hasMarket = expectedVersion >= 5 || market.some(name => counts.has(name));
+if (![1,2,3,4,5,6].includes(expectedVersion)) throw new Error("Unknown source schema generation");
+const hasXp = expectedVersion >= 6 || xp.some(name => counts.has(name));
+const hasMarket = expectedVersion >= 5 || hasXp || market.some(name => counts.has(name));
 const hasOperations = expectedVersion >= 4 || hasMarket || operations.some(name => counts.has(name));
 const hasBusiness = expectedVersion >= 3 || hasOperations || business.some(name => counts.has(name));
 const hasFounder = expectedVersion >= 2 || hasBusiness || founder.some(name => counts.has(name));
-const expected = [...legacy, ...(hasFounder ? founder : []), ...(hasBusiness ? business : []), ...(hasOperations ? operations : []), ...(hasMarket ? market : [])];
+const expected = [...legacy, ...(hasFounder ? founder : []), ...(hasBusiness ? business : []), ...(hasOperations ? operations : []), ...(hasMarket ? market : []), ...(hasXp ? xp : [])];
 if (section !== null || expected.some(name => !counts.has(name)) || legacy.some(name => !counts.get(name)) ||
     (hasFounder && !counts.get('v2_schema_meta'))) {
   console.error('::error::Archive has incomplete schema sections or missing required game data.');
