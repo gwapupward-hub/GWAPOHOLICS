@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import { capitalSweep } from "../scripts/gwap-econometrics-capital-sweep.mjs";
+test("paired sweep deterministic smoke",()=>{const opt={founders:12,days:2,seed:123,grid:[750,850]};const r=capitalSweep(opt);assert.deepEqual(r,capitalSweep(opt));assert.equal(r.cells.length,8);assert.equal(r.releaseReady,false);for(const c of r.cells){assert.equal(c.paired.delta,(c.failures-c.paired.baselineFailures)/c.founders);assert.equal(c.reserveG,c.capitalG-500);}});

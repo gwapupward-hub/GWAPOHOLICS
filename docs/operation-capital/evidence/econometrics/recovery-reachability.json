@@ -1,0 +1,511 @@
+{
+  "kind": "deterministic-analysis",
+  "oracle": "server/v2/recovery-policy-candidate.mjs recoveryDecision (unchanged)",
+  "assumptions": [
+    "route search horizon 365 days",
+    "no spending while distressed",
+    "Origin headroom exhausted (worst case)",
+    "route uses the minimum passing score (80)",
+    "day granularity for claims; exact-boundary behaviour is covered by unit tests"
+  ],
+  "scheduling": [
+    {
+      "score": 80,
+      "firstClaimG": 10,
+      "earliest": {
+        "maxDays": 100,
+        "meanDays": 44.03,
+        "fromZero": 100,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 63,
+        "meanDays": 31.5,
+        "fromZero": 63,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 46,
+        "meanDays": 21.26,
+        "fromZero": 46,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 75
+    },
+    {
+      "score": 81,
+      "firstClaimG": 10,
+      "earliest": {
+        "maxDays": 100,
+        "meanDays": 44.03,
+        "fromZero": 100,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 63,
+        "meanDays": 31.5,
+        "fromZero": 63,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 46,
+        "meanDays": 21.26,
+        "fromZero": 46,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 75
+    },
+    {
+      "score": 82,
+      "firstClaimG": 11,
+      "earliest": {
+        "maxDays": 99,
+        "meanDays": 43.03,
+        "fromZero": 99,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 63,
+        "meanDays": 28.35,
+        "fromZero": 63,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 43,
+        "meanDays": 19.74,
+        "fromZero": 43,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 76
+    },
+    {
+      "score": 83,
+      "firstClaimG": 11,
+      "earliest": {
+        "maxDays": 99,
+        "meanDays": 43.03,
+        "fromZero": 99,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 63,
+        "meanDays": 28.35,
+        "fromZero": 63,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 43,
+        "meanDays": 19.74,
+        "fromZero": 43,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 76
+    },
+    {
+      "score": 84,
+      "firstClaimG": 12,
+      "earliest": {
+        "maxDays": 65,
+        "meanDays": 27.98,
+        "fromZero": 65,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 56,
+        "meanDays": 25.76,
+        "fromZero": 56,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 37,
+        "meanDays": 16.69,
+        "fromZero": 37,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 58
+    },
+    {
+      "score": 85,
+      "firstClaimG": 12,
+      "earliest": {
+        "maxDays": 65,
+        "meanDays": 27.98,
+        "fromZero": 65,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 56,
+        "meanDays": 25.76,
+        "fromZero": 56,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 37,
+        "meanDays": 16.69,
+        "fromZero": 37,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 58
+    },
+    {
+      "score": 86,
+      "firstClaimG": 13,
+      "earliest": {
+        "maxDays": 64,
+        "meanDays": 27.33,
+        "fromZero": 64,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 49,
+        "meanDays": 23.52,
+        "fromZero": 49,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 35,
+        "meanDays": 15.67,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 63
+    },
+    {
+      "score": 87,
+      "firstClaimG": 13,
+      "earliest": {
+        "maxDays": 64,
+        "meanDays": 27.33,
+        "fromZero": 64,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 49,
+        "meanDays": 23.52,
+        "fromZero": 49,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 35,
+        "meanDays": 15.67,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 63
+    },
+    {
+      "score": 88,
+      "firstClaimG": 14,
+      "earliest": {
+        "maxDays": 64,
+        "meanDays": 26.06,
+        "fromZero": 64,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 49,
+        "meanDays": 21.56,
+        "fromZero": 49,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 33,
+        "meanDays": 13.95,
+        "fromZero": 33,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 62
+    },
+    {
+      "score": 89,
+      "firstClaimG": 14,
+      "earliest": {
+        "maxDays": 64,
+        "meanDays": 26.06,
+        "fromZero": 64,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 49,
+        "meanDays": 21.56,
+        "fromZero": 49,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 33,
+        "meanDays": 13.95,
+        "fromZero": 33,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 62
+    },
+    {
+      "score": 90,
+      "firstClaimG": 15,
+      "earliest": {
+        "maxDays": 63,
+        "meanDays": 25.42,
+        "fromZero": 63,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 42,
+        "meanDays": 19.95,
+        "fromZero": 42,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 29,
+        "meanDays": 13.11,
+        "fromZero": 29,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 64
+    },
+    {
+      "score": 91,
+      "firstClaimG": 15,
+      "earliest": {
+        "maxDays": 63,
+        "meanDays": 25.42,
+        "fromZero": 63,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 42,
+        "meanDays": 19.95,
+        "fromZero": 42,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 29,
+        "meanDays": 13.11,
+        "fromZero": 29,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 64
+    },
+    {
+      "score": 92,
+      "firstClaimG": 16,
+      "earliest": {
+        "maxDays": 44,
+        "meanDays": 18.52,
+        "fromZero": 44,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 42,
+        "meanDays": 18.48,
+        "fromZero": 42,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 26,
+        "meanDays": 11.56,
+        "fromZero": 26,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 44
+    },
+    {
+      "score": 93,
+      "firstClaimG": 16,
+      "earliest": {
+        "maxDays": 44,
+        "meanDays": 18.52,
+        "fromZero": 44,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 42,
+        "meanDays": 18.48,
+        "fromZero": 42,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 26,
+        "meanDays": 11.56,
+        "fromZero": 26,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 44
+    },
+    {
+      "score": 94,
+      "firstClaimG": 17,
+      "earliest": {
+        "maxDays": 44,
+        "meanDays": 18.08,
+        "fromZero": 44,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 35,
+        "meanDays": 17.15,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 25,
+        "meanDays": 10.98,
+        "fromZero": 25,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 49
+    },
+    {
+      "score": 95,
+      "firstClaimG": 17,
+      "earliest": {
+        "maxDays": 44,
+        "meanDays": 18.08,
+        "fromZero": 44,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 35,
+        "meanDays": 17.15,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 25,
+        "meanDays": 10.98,
+        "fromZero": 25,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 49
+    },
+    {
+      "score": 96,
+      "firstClaimG": 18,
+      "earliest": {
+        "maxDays": 44,
+        "meanDays": 17.21,
+        "fromZero": 44,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 35,
+        "meanDays": 16.1,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 25,
+        "meanDays": 9.98,
+        "fromZero": 25,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 49
+    },
+    {
+      "score": 97,
+      "firstClaimG": 18,
+      "earliest": {
+        "maxDays": 44,
+        "meanDays": 17.21,
+        "fromZero": 44,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 35,
+        "meanDays": 16.1,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 25,
+        "meanDays": 9.98,
+        "fromZero": 25,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 49
+    },
+    {
+      "score": 98,
+      "firstClaimG": 19,
+      "earliest": {
+        "maxDays": 43,
+        "meanDays": 16.77,
+        "fromZero": 43,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 35,
+        "meanDays": 15.05,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 24,
+        "meanDays": 9.47,
+        "fromZero": 24,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 51
+    },
+    {
+      "score": 99,
+      "firstClaimG": 19,
+      "earliest": {
+        "maxDays": 43,
+        "meanDays": 16.77,
+        "fromZero": 43,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 35,
+        "meanDays": 15.05,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 24,
+        "meanDays": 9.47,
+        "fromZero": 24,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 51
+    },
+    {
+      "score": 100,
+      "firstClaimG": 20,
+      "earliest": {
+        "maxDays": 35,
+        "meanDays": 13.05,
+        "fromZero": 35,
+        "unreachable": 0
+      },
+      "weekly": {
+        "maxDays": 28,
+        "meanDays": 14,
+        "fromZero": 28,
+        "unreachable": 0
+      },
+      "optimal": {
+        "maxDays": 19,
+        "meanDays": 8.45,
+        "fromZero": 19,
+        "unreachable": 0
+      },
+      "earliestSlowerThanWeeklyForBalances": 30
+    }
+  ],
+  "lockout": {
+    "statesChecked": 1099133,
+    "permanentLockouts": 0,
+    "examples": [],
+    "maxDaysToFloor": {
+      "comebackAvailable": 1,
+      "comebackCooldown": 7,
+      "sponsoredOnly": 117
+    },
+    "integrityStatesRefused": 200,
+    "skillStates": "every economic route needs a passing assessment (score >= 80); a founder who never passes has no route: a skill plateau, not a rule lockout",
+    "sponsoredWindowsEnumerated": 6337
+  },
+  "runHash": "8b29689d7819d88fa23346e4d106c1a784e8e92d41ced0090d9a48a94d06b1a7",
+  "runtimeSeconds": 552
+}
