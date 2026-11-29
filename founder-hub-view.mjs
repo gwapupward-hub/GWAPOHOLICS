@@ -201,6 +201,56 @@ function operationsPanel(operations) {
         Capital ${fmt(r.balanceAfterG)} G · ${fmt(r.xp)} XP earned.</li>`).join("")}</ol>` : ""}</section>`;
 }
 
+const PLAN_LABEL = { conservative: "Conservative", balanced: "Balanced", aggressive: "Aggressive" };
+const FORECAST_COPY = { weak: "WEAK", normal: "NORMAL", strong: "STRONG" };
+const GATE_COPY = {
+  cycle_wait: "The next opportunity is not open yet. Every operation or pause starts a six-hour wait.",
+  rolling_limit: "Two operations are already complete in the last 24 hours.",
+  review_required: "Your market history needs a review. Your saved progress is safe."
+};
+function marketReceipt(r) {
+  if (r.kind === "paused") {
+    return `<li>Opportunity ${fmt(r.opportunityNumber)} · Paused. The market turned out ${esc(r.market)} (forecast ${esc(r.forecast)}). No stock bought, no sales, no cost.</li>`;
+  }
+  return `<li>Opportunity ${fmt(r.opportunityNumber)} · ${esc(PLAN_LABEL[r.choiceId] ?? r.choiceId)} plan. The market turned out ${esc(r.market)} (forecast ${esc(r.forecast)}).
+    ${fmt(r.unitsSold)} sold, ${fmt(r.unsoldUnits)} unsold and written down. Revenue ${fmt(r.revenueG)} G − costs ${fmt(r.costG)} G = ${r.netG < 0 ? "−" : ""}${fmt(Math.abs(r.netG))} G.
+    Capital ${fmt(r.balanceAfterG)} G.</li>`;
+}
+/** Streetwear & Resale (OC-A-001 D3/D4). Shows the forecast only; the actual market appears in a receipt after the decision. */
+function marketPanel(market) {
+  if (!market || !market.supplier) return "";
+  const { opportunity, gate, health, history, warnings, terms } = market;
+  const opens = gate?.availableAt ? new Date(gate.availableAt).toLocaleString() : "";
+  return `<section class="fh-next fh-market" id="fh-market" aria-label="Streetwear market">
+    <small>${esc(market.template.name.toUpperCase())} · MARKET</small>
+    <h2 tabindex="-1" id="fh-market-title">${opportunity ? `Opportunity ${fmt(opportunity.number)}` : "Next opportunity"}</h2>
+    <p>Capital ${fmt(health.balanceG)} G · ${esc(health.status)}. Completed in the last ${fmt(terms.windowHours)} hours: ${fmt(gate?.completedInWindow ?? 0)} of ${fmt(terms.maxCompletedPerWindow)}.</p>
+    ${warnings.map((w) => `<p class="fh-capital is-low" role="note" data-warning="${esc(w.id)}">${esc(w.text)}</p>`).join("")}
+    ${opportunity ? `<p class="fh-forecast">Forecast: <strong data-forecast="${esc(opportunity.forecast)}">${esc(FORECAST_COPY[opportunity.forecast] ?? "")}</strong>. ${esc(opportunity.disclosure)}</p>
+      <p>Each plan is paid for before any sale. You can serve at most ${fmt(terms.capacity)} units. Unsold stock is written down with no carryover.</p>
+      ${opportunity.strategies.map((o) => `<button type="button" class="cta secondary" data-action="fh-market-resolve" data-choice="${esc(o.id)}"
+        data-opportunity="${opportunity.number}" data-version="${market.policyVersion}" ${o.affordable ? "" : "disabled"}>${esc(PLAN_LABEL[o.id] ?? o.id)} plan ·
+        stock ${fmt(o.stock)}, pay ${fmt(o.costG)} G, sell at ${fmt(o.unitPriceG)} G each</button>`).join("")}
+      <button type="button" class="cta secondary" data-action="fh-market-resolve" data-choice="pause" data-opportunity="${opportunity.number}"
+        data-version="${market.policyVersion}">Pause this opportunity · free</button>
+      <p class="fh-note">${esc(terms.pause)}</p>` : gate?.open
+      ? `<p>No opportunity is open. Ask for the next forecast when you are ready.</p>
+         <button type="button" class="cta primary" data-action="fh-market-commit" data-version="${market.policyVersion}">See the next market forecast</button>`
+      : `<p>${esc(GATE_COPY[gate?.reason] ?? GATE_COPY.review_required)}${opens && gate?.reason !== "review_required" ? ` Next opening: ${esc(opens)}.` : ""}</p>`}
+    <h3 tabindex="-1" id="market-receipt">Operating receipts</h3>
+    ${history.length ? `<ol>${history.map(marketReceipt).join("")}</ol>` : "<p>No opportunity has been settled yet. Profit is not guaranteed; a loss is possible.</p>"}</section>`;
+}
+
+function openingTerms(offer) {
+  const r = offer.requirements;
+  if (!r) return "";
+  const yes = (ok) => (ok === true ? "✓ met" : ok === false ? "not yet" : "cannot be confirmed yet");
+  return `<ul class="fh-reqs" aria-label="Opening requirements">
+    <li>All five Origin quests complete: ${yes(r.graduated)}</li>
+    <li>Founder level ${fmt(r.minimumLevel)} or higher: ${yes(r.levelMet)}</li>
+    <li>${fmt(r.entryCapitalG)} G in cash (setup ${fmt(offer.setupCostG)} G, then ${fmt(offer.minimumOperatingReserveG)} G stays as your working reserve)</li></ul>`;
+}
+
 function receiptRow(r) {
   return `<li><span><strong>Run ${r.runNumber} · verified ${fmt(r.verifiedScoreG)}</strong><small>${r.outcome === "credited" ? `+${fmt(r.creditDeltaG)} G credited` : "No new capital (not above your best)"} · receipt ${esc(r.transactionId ? r.transactionId.slice(0, 8) : "none")}</small></span><b>${r.outcome === "credited" ? "+" + fmt(r.creditDeltaG) : "0"} G</b></li>`;
 }
@@ -215,7 +265,7 @@ export function founderHubPage(state, { name = "Founder" } = {}) {
   const faceBase = CHARACTER_ART["future-you"].image;
   const business = hub.business;
   const offer = hub.openingOffer;
-  const businessName = hub.businessPreviews.find(t => t.businessTypeId === business?.businessTypeId)?.name;
+  const businessName = hub.market?.supplier ? hub.market.template.name : hub.businessPreviews.find(t => t.businessTypeId === business?.businessTypeId)?.name;
   const line = business ? "The doors are open. Your first company and its opening receipt are on file." : heroLine(state);
   const next = state.nextStep;
   return `<div class="fh-page page-enter"><h1 class="sr-only">Founder Hub</h1>
@@ -246,14 +296,16 @@ export function founderHubPage(state, { name = "Founder" } = {}) {
       <p>Supplier commitment: ${business.decision.choiceId === "scheduled" ? "Reserved delivery slot" : "Flexible orders"}. Your choice is saved for your next supplier conversation.</p>
       <small>Opening receipt ${esc(business.transactionId)}</small></section>` : ""}
     ${operationsPanel(hub.operations)}
+    ${marketPanel(hub.market)}
     ${offer ? `<details class="fh-receipts" id="fh-offer"><summary>Review ${esc(offer.name)} opening terms</summary>
       <p>Pay ${fmt(offer.setupCostG)} G once. Keep at least ${fmt(offer.minimumOperatingReserveG)} G in operating reserve.</p>
+      ${openingTerms(offer)}
       <fieldset><legend>${esc(offer.supplierDecision.prompt)}</legend>
         ${offer.supplierDecision.options.map(option => `<label class="quiz-option"><input type="radio" name="supplier-choice" value="${esc(option.id)}" required />
           <span><strong>${esc(option.label)}</strong> · ${esc(option.detail)}</span></label>`).join("")}</fieldset>
       <button type="button" class="cta primary" data-action="fh-open-business" data-type="${esc(offer.businessTypeId)}"
         data-version="${offer.version}" ${offer.affordable ? "" : "disabled"}>Confirm opening · ${fmt(offer.setupCostG)} G</button>
-      ${offer.affordable ? "" : "<p>Replay Origin and improve your personal best to earn more capital.</p>"}</details>` : ""}
+      ${offer.affordable ? "" : `<p>${offer.requirements ? "Opening stays closed until every requirement above is met." : "Replay Origin and improve your personal best to earn more capital."}</p>`}</details>` : ""}
     <div class="arcade-section-title" id="fh-previews"><strong>STARTER BUSINESSES</strong><small>PREVIEW ONLY</small></div>
     <ul class="fh-previews">${hub.businessPreviews.filter(t => t.businessTypeId !== offer?.businessTypeId && t.businessTypeId !== business?.businessTypeId).map(previewCard).join("")}</ul>
     <p class="fh-note">These businesses open in an upcoming build. Nothing here can be bought yet, and no capital is spent by looking.</p>

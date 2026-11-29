@@ -3,6 +3,7 @@ import { describePolicy, policyForStoredRun } from "./origin-policy.mjs";
 import { buildQuestView } from "./origin-engine.mjs";
 import { deriveGoals, GOAL_LADDER_VERSION } from "./goals.mjs";
 import { classifyCapital, entryCapitalThresholdG, previewBusinessTemplates, SUPPLIER_DECISION } from "./business-templates.mjs";
+import { buildMarketView } from "./market-view.mjs";
 
 /**
  * Builds the player-visible Founder Hub snapshot (contract hubSnapshot v1)
@@ -49,7 +50,7 @@ function featureFlags(config) {
   return {
     [V2_FEATURES.founderHub]: true,
     [V2_FEATURES.originQualification]: Boolean(config.policy),
-    [V2_FEATURES.businessOpening]: Boolean(config.businessSchemaEnabled && config.starterOffer),
+    [V2_FEATURES.businessOpening]: Boolean(config.businessSchemaEnabled && (config.starterOffer || config.phaseC?.enabled)),
     [V2_FEATURES.founderDirectory]: false,
     [V2_FEATURES.externalReputationLinking]: false
   };
@@ -101,7 +102,11 @@ export function buildFounderSnapshot({ config, bundle }) {
   const graduated = Boolean(qualification.graduatedAt);
   const entered = Boolean(founder.enteredV2At);
   const graduation = graduated ? "graduated" : openRun || qualification.finalizedRuns > 0 ? "qualifying" : "not_started";
-  const offer = config.businessSchemaEnabled ? config.starterOffer : null;
+  const marketView = buildMarketView({ config, bundle });
+  const phaseCOffer = config.phaseC?.enabled && marketView && !bundle.business
+    ? { ...config.phaseC.offer, requirements: { graduated: marketView.eligibility.graduated, levelMet: marketView.eligibility.levelMet, minimumLevel: config.phaseC.offer.minimumLevel, entryCapitalG: config.phaseC.offer.entryCapitalG } }
+    : null;
+  const offer = phaseCOffer ?? (config.businessSchemaEnabled ? config.starterOffer : null);
   const threshold = offer ? offer.setupCostG + offer.minimumOperatingReserveG : entryCapitalThresholdG({ showIllustrativeEconomics: config.showIllustrativeEconomics });
   const capitalStatus = classifyCapital(capital.balanceG, threshold);
   const storedPolicy = latest && policyForStoredRun(policy, latest.run.policyVersion);
@@ -112,6 +117,8 @@ export function buildFounderSnapshot({ config, bundle }) {
 
   if (entered && !openRun && bundle.business) {
     nextStep = { id: "business_owned", title: "Your company is open", body: "Your opening receipt and operating capital are saved below.", action: null };
+  } else if (entered && !openRun && phaseCOffer && !(graduated && phaseCOffer.requirements.levelMet === true && capital.balanceG >= threshold)) {
+    nextStep = { id: "entry_requirements", title: "Streetwear & Resale is nearly ready", body: "Opening needs all five Origin quests, founder Level 5 and 750 G in cash. Review the terms below.", action: { kind: "preview_businesses", label: "REVIEW OPENING TERMS" } };
   } else if (entered && !openRun && offer && capital.balanceG >= threshold) {
     nextStep = { id: "open_first_business", title: "Open your first business", body: "Review the setup cost and the cash you will keep on hand.", action: { kind: "preview_businesses", label: "REVIEW OPENING TERMS" } };
   }
@@ -167,7 +174,9 @@ export function buildFounderSnapshot({ config, bundle }) {
         nextAt: operations.history[0]?.nextAt ?? null, choices: operatingChoices(operatingPolicy)
       } : null },
       business: bundle.business ?? null,
-      openingOffer: !bundle.business && offer ? { ...offer, supplierDecision: SUPPLIER_DECISION, affordable: capital.balanceG >= threshold } : null,
+      market: marketView,
+      openingOffer: !bundle.business && offer ? { ...offer, supplierDecision: SUPPLIER_DECISION,
+        affordable: phaseCOffer ? Boolean(graduated && phaseCOffer.requirements.levelMet === true && capital.balanceG >= threshold) : capital.balanceG >= threshold } : null,
       businessPreviews: previewBusinessTemplates({ showIllustrativeEconomics: config.showIllustrativeEconomics }),
       recovery: {
         replayAvailable: Boolean(policy),

@@ -90,7 +90,7 @@ test("legacy routes and the draft path are unchanged when the new policy is inac
 
 test("authentication boundary under the normalized policy: no cookie, a forged cookie or an expired cookie never reach the store", async () => {
   const config = loadV2Config({ ...hub, ...OPT_IN });
-  const forged = cookie("5200000001").replace(/.$/, (c) => (c === "A" ? "B" : "A"));
+  const forged = ((value) => { const at = value.lastIndexOf(".") + 1; return value.slice(0, at) + (value[at] === "A" ? "B" : "A") + value.slice(at + 1); })(cookie("5200000001"));   // first signature character: always significant
   const expired = issueSessionCookie("5200000001", { secret: SECRET, now: NOW - 4_000_000 }).split(";")[0];
   for (const headers of [{ cookie: undefined }, { cookie: forged }, { cookie: expired }, { cookie: "" }]) {
     const store = spy(); const out = res();

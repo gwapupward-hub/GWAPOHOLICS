@@ -12,11 +12,17 @@ import { REGIME_POLICY_VERSION, permitsRegimePolicy } from "./origin-regime-poli
  *                                               VERCEL_ENV=production
  *   GWAP_V2_ANALYTICS_KEY=<>=32 bytes>          HMAC key for pseudonymous analytics
  *                                               keys; telemetry is skipped without it
+ *   GWAP_V2_MARKET_SCHEMA=1                     migration 005 is present (needed by Phase C only)
+ *   GWAP_V2_PHASE_C_TEST_ONLY=isolated-local-test-only
+ *                                               with NODE_ENV=test, enables the Streetwear & Resale
+ *                                               template; refused in EVERY hosted environment
  *   GWAP_V2_SHOW_ILLUSTRATIVE_ECONOMICS=isolated-preview-only
  *                                               show unapproved illustrative business
  *                                               prices in previews (default: hidden)
  */
 import { BUSINESS_TEMPLATES, approvedStarterOffer } from "./business-templates.mjs";
+import { permitsPhaseC } from "./phase-c-economics.mjs";
+import { streetwearOffer } from "./phase-c-registry.mjs";
 
 const ACK = "isolated-preview-only";
 
@@ -41,11 +47,15 @@ export function loadV2Config(env = process.env) {
 
   const businessSchemaEnabled = env.GWAP_V2_FIRST_BUSINESS_SCHEMA === "1";
   const operationsSchemaEnabled = businessSchemaEnabled && env.GWAP_V2_OPERATIONS_SCHEMA === "1";
+  const marketSchemaEnabled = operationsSchemaEnabled && env.GWAP_V2_MARKET_SCHEMA === "1";
+  // Phase C is a conjunction of independent gates; none of them is an approval flag, and VERCEL/VERCEL_ENV always deny.
+  const phaseCEnabled = founderHubEnabled && marketSchemaEnabled && !production && !env.VERCEL && !env.VERCEL_ENV && permitsPhaseC(env);
   const starterOffer = businessSchemaEnabled && !production ? approvedStarterOffer() : null;
   const template = BUSINESS_TEMPLATES.find(t => t.businessTypeId === starterOffer?.businessTypeId);
   return Object.freeze({
     founderHubEnabled,
-    businessSchemaEnabled, starterOffer, operationsSchemaEnabled,
+    businessSchemaEnabled, starterOffer, operationsSchemaEnabled, marketSchemaEnabled,
+    phaseC: phaseCEnabled ? Object.freeze({ enabled: true, offer: streetwearOffer() }) : null,
     operatingPolicy: operationsSchemaEnabled ? template?.economics.operatingPolicy ?? null : null,
     policy,
     policyUnavailableReason,

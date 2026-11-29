@@ -8,7 +8,7 @@ function violation(name) { return Object.assign(new Error(`duplicate key value v
 export function createMemoryFounderStore({ commandBudget = { limit: 30, windowSeconds: 60 }, clock = () => Date.now() } = {}) {
   let db = {
     founders: new Map(), tgAccounts: new Map(), runs: new Map(), quests: [], qualification: new Map(), capital: new Map(),
-    businesses: new Map(), cycles: new Map(), upgrades:new Map(), ledger: [], settlements: [], reputation: [], telemetry: [], receipts: new Map(), legacyPlayers: new Set()
+    businesses: new Map(), cycles: new Map(), upgrades:new Map(), commitments: new Map(), resolutions: new Map(), milestones: [], ledger: [], settlements: [], reputation: [], telemetry: [], receipts: new Map(), legacyPlayers: new Set()
   };
   let queue = Promise.resolve();
   const copy = (v) => structuredClone(v);
@@ -67,6 +67,57 @@ export function createMemoryFounderStore({ commandBudget = { limit: 30, windowSe
             if (db.businesses.get(founderId)?.businessId !== businessId || rows.length+1 !== receipt.cycleNumber) throw violation("cycle_owner_or_number");
             rows.push(copy(receipt));
             db.cycles.set(founderId,rows);
+          },
+          // --- Operation Capital Phase C twin of migration 005 (same invariants, same method contract) ---
+          async getMarketState(founderId, businessId) {
+            const cycles = [...(db.cycles.get(founderId) ?? [])].filter(() => db.businesses.get(founderId)?.businessId === businessId);
+            const commitments = db.commitments.get(businessId) ?? [], resolutions = db.resolutions.get(businessId) ?? [];
+            const openRows = commitments.filter((c) => !resolutions.some((r) => r.number === c.number)).sort((a, b) => b.number - a.number);
+            const operated = cycles.map((c) => c.settledAt).reverse().slice(0, 2);
+            const times = [...resolutions.map((r) => r.resolvedAt), operated[0] ?? null].filter((v) => v !== null);
+            return {
+              open: openRows[0] ? copy(openRows[0]) : null, openCount: openRows.length,
+              lastNumber: commitments.reduce((n, c) => Math.max(n, c.number), 0),
+              lastResolvedAt: times.length ? Math.max(...times) : null,
+              lastOperatedAts: operated, lastCycleNumber: cycles.length ? cycles.at(-1).cycleNumber : 0,
+              everProfitable: cycles.some((c) => c.netG > 0)
+            };
+          },
+          async insertMarketCommitment({ founderId, businessId, number, version, market, forecast, committedAt }) {
+            const owner = db.businesses.get(founderId);
+            if (!owner || owner.businessId !== businessId) throw violation("v2_market_commitments_business_owner_fkey");
+            const list = db.commitments.get(businessId) ?? [], resolved = db.resolutions.get(businessId) ?? [];
+            if (number !== list.reduce((n, c) => Math.max(n, c.number), 0) + 1) throw violation("v2_market_commitment_sequence");
+            if (list.some((c) => !resolved.some((r) => r.number === c.number))) throw violation("v2_market_commitment_open");
+            db.commitments.set(businessId, [...list, copy({ founderId, businessId, number, version, market, forecast, committedAt })]);
+          },
+          async insertOpportunityResolution({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId, resolvedAt, nextAt }) {
+            const list = db.commitments.get(businessId) ?? [], resolved = db.resolutions.get(businessId) ?? [];
+            const commitment = list.find((c) => c.number === number && c.founderId === founderId && c.version === version);
+            if (!commitment || resolved.some((r) => r.number === number)) throw violation("v2_opportunity_resolutions_pkey");
+            const cycle = operatingTransactionId ? (db.cycles.get(founderId) ?? []).find((c) => c.transactionId === operatingTransactionId) : null;
+            if ((kind === "operated") !== Boolean(cycle) || (kind === "paused") !== (choiceId === "pause") || !(nextAt > resolvedAt)
+                || (cycle && (cycle.settledAt !== resolvedAt || cycle.nextAt !== nextAt || cycle.choiceId !== choiceId))) throw violation("v2_opportunity_resolution_match");
+            db.resolutions.set(businessId, [...resolved, copy({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId: operatingTransactionId ?? null, resolvedAt, nextAt })]);
+          },
+          async listOpportunityHistory(founderId, businessId, limit) {
+            const commitments = db.commitments.get(businessId) ?? [], cycles = db.cycles.get(founderId) ?? [];
+            return (db.resolutions.get(businessId) ?? []).filter((r) => r.founderId === founderId).sort((a, b) => b.number - a.number).slice(0, limit).map((r) => {
+              const c = commitments.find((x) => x.number === r.number), o = cycles.find((x) => x.transactionId === r.operatingTransactionId);
+              return copy({
+                opportunityNumber: r.number, kind: r.kind, choiceId: r.choiceId, transactionId: r.operatingTransactionId, resolvedAt: r.resolvedAt,
+                market: c.market, forecast: c.forecast, supplier: o?.supplier ?? null, unitsSold: o?.unitsSold ?? null, unitPriceG: o?.unitPriceG ?? null,
+                costG: o?.costG ?? null, revenueG: o?.revenueG ?? null, balanceBeforeG: o?.balanceBeforeG ?? null, balanceAfterG: o?.balanceAfterG ?? null
+              });
+            });
+          },
+          async recordMilestoneEvidence({ founderId, businessId, kind, awardKey, openingTransactionId, cycleTransactionId, policyReference, occurredAt }) {
+            if (db.milestones.some((m) => m.founderId === founderId && m.awardKey === awardKey)) throw violation("v2_milestone_evidence_pkey");
+            const business = db.businesses.get(founderId);
+            if (!business || business.businessId !== businessId || awardKey !== "milestone:" + kind) throw violation("v2_milestone_evidence_fkey");
+            if (kind === "v2_first_business_opened" ? business.transactionId !== openingTransactionId || cycleTransactionId
+                : !(db.cycles.get(founderId) ?? []).some((c) => c.transactionId === cycleTransactionId && c.netG > 0) || openingTransactionId) throw violation("v2_milestone_evidence_source");
+            db.milestones.push(copy({ founderId, businessId, kind, awardKey, openingTransactionId: openingTransactionId ?? null, cycleTransactionId: cycleTransactionId ?? null, policyReference, occurredAt }));
           },
           async getOpenRun(founderId) {
             const run = [...db.runs.values()].find((r) => r.founderId === founderId && r.status === "in_progress");
