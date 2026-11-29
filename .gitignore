@@ -1,7 +1,33 @@
 node_modules/
+.vercel/
+coverage/
+
+# Environment files: real values never go in git (.env.example stays tracked)
 .env
 .env.*
 !.env.example
-.vercel/
-coverage/
+
+# Keys, identities and backup material (the repo is public)
+*.pem
+*.key
+*.p12
+*.pfx
+*.agekey
+*.age
+*.dump
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Generated test, browser and build output
+test-results/
+playwright-report/
+blob-report/
+/vendor/
+*.log
+npm-debug.log*
+
+# Editor and OS files
 .DS_Store
+.idea/
+*.swp
