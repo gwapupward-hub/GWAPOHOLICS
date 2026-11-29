@@ -886,6 +886,25 @@ function handleFounderAction(action, button) {
       root.querySelector("#fh-company-name")?.focus();
       announcer.textContent = "Business opened. Your opening receipt is saved.";
     });
+  } else if (action === "fh-market-commit") {
+    founderStep(async () => {
+      founder = await founderCommand("market_commit", { policyVersion: Number(button.dataset.version) });
+      render();
+      root.querySelector("#fh-market-title")?.focus();
+      announcer.textContent = "Your next market forecast is ready.";
+    });
+  } else if (action === "fh-market-resolve") {
+    founderStep(async () => {
+      founder = await founderCommand("market_resolve", { choiceId: button.dataset.choice, opportunityNumber: Number(button.dataset.opportunity), policyVersion: Number(button.dataset.version) });
+      render();
+      const receipt = founder.hub.market.history[0];
+      if (receipt.kind === "operated") {
+        sensory.onConfirmedOutcome(receipt.netG, receipt.transactionId);
+        sensory.onResultReveal(receipt.netG, receipt.transactionId);
+      }
+      root.querySelector("#market-receipt")?.focus();
+      announcer.textContent = receipt.kind === "paused" ? "You paused. This opportunity is used." : "Your operating receipt is saved.";
+    });
   } else if (action === "fh-preview") {
     const offer = root.querySelector("#fh-offer");
     if (offer) {

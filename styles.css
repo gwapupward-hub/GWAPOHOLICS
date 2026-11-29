@@ -674,3 +674,13 @@ html:not(.story-mode) .toast-host .toast{bottom:calc(82px + env(safe-area-inset-
 
 /* Deliver a single mobile tap directly to game controls while preserving pinch zoom. */
 button, summary, input, label { touch-action: manipulation; }
+
+/* Operation Capital Phase C: Streetwear market panel (test-only; rendered only when the server sends hub.market) */
+.fh-market .cta{display:block;width:100%;margin:8px 0;text-align:left}
+.fh-market .cta[disabled]{opacity:.5}
+.fh-market ol{padding-left:18px;margin:8px 0;font-size:12px;line-height:1.55;color:#c7d3c1}
+.fh-forecast{font-size:13px;line-height:1.5;color:#dfe9d8}
+.fh-forecast strong{letter-spacing:.08em}
+.fh-forecast strong[data-forecast="weak"]{color:#e0a36a}
+.fh-forecast strong[data-forecast="strong"]{color:#8be08b}
+.fh-reqs{margin:8px 0;padding-left:18px;font-size:12px;line-height:1.6;color:#c7d3c1}
