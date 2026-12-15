@@ -16,7 +16,7 @@ Legend: **V** automated test on the candidate · **V-gated** verified, runs only
 | 19 | **Offline operations** | **I** | `delegated-operations-candidate.mjs`; D8 semantics unspecified |
 | 20–22 | Distress → recovery → sustainable operations | V-gated | EA-02 suites; FD-03 adds the business-owner rule; recovered founder can expand (step 18) |
 
-19 of 22 verified (18 and 20–22 under test gates); steps 8 and 19 await policy details.
+20 of 22 verified (18 and 20–22 under test gates); steps 8 and 19 await policy details.
 
 ## 2. Automated mobile and browser runs
 

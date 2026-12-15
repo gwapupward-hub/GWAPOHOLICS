@@ -7,7 +7,7 @@
 
 ## EA-03 v2.1 candidate — physical iPhone checks (NOT YET RUN)
 
-**Candidate commit:** `EA03_CANDIDATE_SHA` (exact-commit CI: `docs/empire-ascension/ea-03/EA03_ACCEPTANCE_MATRIX.md`). **Status: NOT EXECUTED.** Automated Chromium/WebKit results are not device evidence.
+**Candidate commit:** `b89006539126c1c5265237933fec44a039d7e2a2` (exact-commit CI: `docs/empire-ascension/ea-03/EA03_ACCEPTANCE_MATRIX.md`). **Status: NOT EXECUTED.** Automated Chromium/WebKit results are not device evidence.
 
 Prerequisites (founder actions; none done): (1) authorize an isolated test deployment of exactly this commit; (2) set `GWAP_BETA_MODE=restricted` with 1–15 founder-approved IDs (18+, founder-only, no external invitations); (3) point the existing @TestGwap_bot at that deployment. The v2 candidate features below run only under their test flags, so the deployment owner must decide which flags that isolated deployment may set.
 

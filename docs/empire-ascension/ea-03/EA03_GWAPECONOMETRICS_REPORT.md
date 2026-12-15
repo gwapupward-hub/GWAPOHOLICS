@@ -57,7 +57,7 @@ What FD-02 changes: the founder now sees each plan's verified weak-market loss b
 
 ## 5. Verification still to run on the candidate
 
-Rerun the script on the final candidate and compare the run hash (it excludes the commit id, so identical code must give an identical hash). Result recorded in `EA03_ACCEPTANCE_MATRIX.md`.
+Done: rerun on candidate `b890065` gave run hash `5a7825ee…30dd5e`, identical to the committed evidence.
 
 ## 6. Counterexample register (delta to Sprint 02 / EA-02)
 
