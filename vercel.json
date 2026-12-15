@@ -8,7 +8,8 @@
       "integration/oc-phase-c": false,
       "integration/oc-phase-d": false,
       "integration/oc-phase-d-reconciliation-econometrics": false,
-      "integration/oc-financial-resilience": false
+      "integration/oc-financial-resilience": false,
+      "claude/gwapoholics-v2-sprint-1-0kr1uk": false
     }
   }
 }

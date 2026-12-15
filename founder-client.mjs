@@ -55,3 +55,42 @@ export async function sendFounderCommand({ command, requestId, caseId, choiceId,
   }
   return hydrateFounder(await r.json());
 }
+
+const RECOVERY_ERRORS = Object.freeze({
+  not_distressed: "Recovery opens only while your cash is below 100 G.",
+  comeback_exhausted: "Both Comeback grants are used. Sponsored recovery is your route now.",
+  comeback_cooldown: "Your next Comeback opens seven days after the last one.",
+  comeback_route_available: "Use your Comeback first. Sponsored recovery opens after both Comeback grants.",
+  sponsored_cooldown: "Sponsored recovery allows one claim every 24 hours.",
+  sponsored_weekly_limit: "You have reached this week's Sponsored limit of 35 G.",
+  assessment_retry_cooldown: "You can retake this lesson 24 hours after a failed attempt.",
+  assessment_in_progress: "Finish the lesson you already started.",
+  assessment_ready: "Your passed lesson is ready. Claim it before it expires.",
+  assessment_failed: "A score of at least 80% is needed to claim.",
+  assessment_expired: "This lesson expired after 30 minutes. Start a new one.",
+  assessment_stale: "A passed lesson must be claimed within 60 minutes. Start a new one.",
+  assessment_already_used: "This lesson has already been used for a claim.",
+  discipline_lesson_required: "Complete the short risk lesson first. It is a lesson, not a penalty.",
+  integrity_review_required: "Your capital record needs an operator review before recovery. Your saved progress is safe.",
+  invalid_answers: "Answer every question before submitting."
+});
+
+/** EA-02B recovery commands. Returns { founder, recovery }; the client sends kind, attempt and letter answers only. */
+export async function sendRecoveryCommand({ command, requestId, kind, attemptId, answers }, { fetcher = fetch } = {}) {
+  if (!["recovery_assessment_start", "recovery_assessment_submit", "recovery_claim"].includes(command)) throw new Error("Unknown recovery command");
+  if (typeof requestId !== "string" || !requestId) throw new Error("Missing unique request ID");
+  const body = { command, requestId };
+  if (command !== "recovery_assessment_submit") body.kind = kind;
+  if (command !== "recovery_assessment_start") body.attemptId = attemptId;
+  if (command === "recovery_assessment_submit") body.answers = answers;
+  const r = await fetcher("/api/v2/founder", { method: "POST", credentials: "same-origin", cache: "no-store", headers: headers(), body: JSON.stringify(body) });
+  if (!r?.ok) {
+    let code = "";
+    try { code = (await r.json())?.error || ""; } catch { /* non-JSON error */ }
+    const error = new Error(RECOVERY_ERRORS[code] || MESSAGES[r?.status] || "Recovery is unavailable. Your confirmed progress is saved.");
+    error.status = r?.status; error.code = code;
+    throw error;
+  }
+  const json = await r.json();
+  return { founder: hydrateFounder(json), recovery: json.recovery ?? null };
+}

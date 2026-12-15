@@ -11,7 +11,7 @@ import { narrativeScene, sceneDirection, reactionFor, hasStoryMode, STORY_CHARAC
 import { createSceneDirector, SCENE_STEPS, EXIT_STEPS } from "./story-director.mjs";
 import { bindTypewriter, DEFAULT_TYPE_SPEED } from "./typewriter.mjs";
 import { CASES, DIMENSIONS, RECOVERY_QUESTIONS } from "./cases.mjs";
-import { fetchFounder, sendFounderCommand } from "./founder-client.mjs";
+import { fetchFounder, sendFounderCommand, sendRecoveryCommand } from "./founder-client.mjs";
 import {
   originGatePage, originRunPage, founderHubPage, originIntroPanel, originDecisionPanel, originConsequencePanel,
   originScoreOverlay, originQuestResultPanel, graduationOverlay, graduationLines, graduationPanel, storyBandForScore
@@ -697,6 +697,16 @@ async function founderCommand(command, extra = {}) {
   return next;
 }
 
+/** EA-02B. Same retry-safe request id rule as founderCommand: a retried tap reuses the id, so a claim never pays twice. */
+async function recoveryCommand(command, extra = {}) {
+  const signature = JSON.stringify({ command, ...extra });
+  const requestId = pendingFounderCommand?.signature === signature ? pendingFounderCommand.requestId : crypto.randomUUID();
+  pendingFounderCommand = { signature, requestId };
+  const next = await sendRecoveryCommand({ command, ...extra, requestId });
+  pendingFounderCommand = null;
+  return next;
+}
+
 async function loadFounder() {
   const snapshot = await fetchFounder();
   founderEnabled = Boolean(snapshot);
@@ -886,6 +896,37 @@ function handleFounderAction(action, button) {
       root.querySelector("#fh-company-name")?.focus();
       announcer.textContent = "Business opened. Your opening receipt is saved.";
     });
+  } else if (action === "fh-recovery-start") {
+    founderStep(async () => {
+      ({ founder } = await recoveryCommand("recovery_assessment_start", { kind: button.dataset.kind }));
+      render();
+      root.querySelector(".fh-recovery-lesson legend")?.scrollIntoView({ block: "start" });
+      announcer.textContent = "Your lesson is ready. Answer every question, then submit.";
+    });
+  } else if (action === "fh-recovery-submit") {
+    const form = button.closest("form");
+    const answers = {};
+    for (const set of form?.querySelectorAll("fieldset") ?? []) {
+      const picked = set.querySelector("input[type=radio]:checked");
+      if (!picked) { set.querySelector("input[type=radio]")?.reportValidity(); return; }
+      answers[picked.name.slice(3)] = picked.value;
+    }
+    founderStep(async () => {
+      const out = await recoveryCommand("recovery_assessment_submit", { attemptId: button.dataset.attempt, answers });
+      founder = out.founder;
+      render();
+      root.querySelector("#fh-recovery-title")?.focus();
+      announcer.textContent = `Lesson score ${out.recovery.score}%. ${out.recovery.passed ? "Passed." : "Not passed. You can retake it in 24 hours."}`;
+    });
+  } else if (action === "fh-recovery-claim") {
+    founderStep(async () => {
+      const out = await recoveryCommand("recovery_claim", { kind: button.dataset.kind, attemptId: button.dataset.attempt });
+      founder = out.founder;
+      render();
+      haptic("medium");
+      root.querySelector("#fh-recovery-title")?.focus();
+      announcer.textContent = `${out.recovery.creditG} G added. Cash is now ${out.recovery.balanceAfterG} G. No XP is given for recovery.`;
+    });
   } else if (action === "fh-market-commit") {
     founderStep(async () => {
       founder = await founderCommand("market_commit", { policyVersion: Number(button.dataset.version) });
@@ -1072,6 +1113,8 @@ root.addEventListener("input", (event) => {
 });
 
 root.addEventListener("submit", async (event) => {
+  // Founder recovery lessons submit only through their button (server-scored); an implicit form submit must never reload.
+  if (event.target.classList?.contains("fh-recovery-lesson")) { event.preventDefault(); return; }
   if (event.target.id !== "recovery-form") return;
   event.preventDefault();
   const data = new FormData(event.target);

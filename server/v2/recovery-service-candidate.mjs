@@ -1,5 +1,6 @@
-// INACTIVE CANDIDATE (OC-E-001 E1-E3) — the transactional recovery service. Not imported by api/, the founder service,
-// http.mjs or any production store; refused outside an explicitly acknowledged isolated test environment.
+// CANDIDATE (OC-E-001 E1-E3, EA-02B) — the transactional recovery service. Reachable through /api/v2/founder ONLY when
+// loadV2Config() sets config.recovery, which needs Phase C, the migration 007 schema flag AND the isolated test
+// acknowledgement below; every hosted environment (VERCEL, VERCEL_ENV) and every non-test NODE_ENV refuses it.
 //
 // The client may send only: command, requestId, kind, attemptId, answers. Identity comes from the verified session (the
 // caller passes the Telegram identity), and every eligibility fact — balance, grant history, rolling Sponsored history,
@@ -95,7 +96,15 @@ async function status(tx, founder, now) {
   return { balanceG: f.balanceG, distressed: f.balanceG < 100, comeback: { grantsUsed: grants.length, grantedG: grants.reduce((s, h) => s + h.creditG, 0), lastGrantAt: grants.at(-1)?.at ?? null },
     sponsored: { claimsInLast7Days: sponsors.length, grantedInLast7DaysG: sponsors.reduce((s, h) => s + h.creditG, 0) },
     comebackPreview: preview(founder, f, now, "comeback").reason, sponsoredPreview: preview(founder, f, now, "sponsored").reason,
-    disciplineLessonRequired: f.discipline.invertedForecastUse && !f.disciplineVerified, xp: 0 };
+    disciplineLessonRequired: f.discipline.invertedForecastUse && !f.disciplineVerified, xp: 0,
+    // EA-02B: everything the player UI needs to resume after a reload is derived here, so the client keeps no state.
+    openAssessments: await Promise.all((await tx.listOpenAssessments(founder.founderId, now)).map(async ({ assessmentId }) => {
+      const a = await tx.getAssessment(assessmentId);
+      return { assessmentId, kind: a.kind, expiresAt: a.expiresAt, questions: publicQuestions(a.questions) }; })),
+    readyAssessments: f.results.filter((r) => r.passed && !r.used && r.kind !== "discipline" && now - r.submittedAt <= USE_WITHIN_MS)
+      .map((r) => ({ assessmentId: r.assessmentId, kind: r.kind, score: r.score, usableUntil: r.submittedAt + USE_WITHIN_MS })),
+    retryAt: Object.fromEntries(["comeback", "sponsored", "discipline"].map((k) => { const x = lastFailed(f.results, k);
+      return [k, x && now - x.submittedAt < RETRY_AFTER_FAILURE_MS ? x.submittedAt + RETRY_AFTER_FAILURE_MS : null]; })) };
 }
 
 export async function executeRecoveryCommand({ store, env = process.env, telegramUserId, command, requestId, kind, attemptId, answers, now = Date.now(), rng = randomInt } = {}) {

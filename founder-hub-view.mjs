@@ -302,6 +302,49 @@ function marketPanel(market) {
     ${history.length ? `<ol>${history.map(marketReceipt).join("")}</ol>` : "<p>No opportunity has been settled yet. Profit is not guaranteed; a loss is possible.</p>"}</section>`;
 }
 
+const RECOVERY_REASON = Object.freeze({
+  eligible: "Available now after a passed lesson.",
+  not_distressed: "Opens only while your cash is below 100 G.",
+  comeback_exhausted: "Both lifetime grants are used.",
+  comeback_cooldown: "Opens again seven days after your last grant.",
+  comeback_route_available: "Opens after both Comeback grants are used.",
+  sponsored_cooldown: "One claim every 24 hours.",
+  sponsored_weekly_limit: "This week's 35 G limit is reached.",
+  integrity_review_required: "Your capital record needs an operator review first. Your saved progress is safe."
+});
+const KIND_LABEL = { comeback: "Comeback", sponsored: "Sponsored", discipline: "Risk lesson" };
+const when = (ms) => esc(new Date(ms).toLocaleString());
+function recoveryLesson(a) {
+  return `<form class="fh-recovery-lesson" data-attempt="${esc(a.assessmentId)}" aria-label="${esc(KIND_LABEL[a.kind])} lesson">
+    <p><strong>${esc(KIND_LABEL[a.kind])} lesson</strong> · ${fmt(a.questions.length)} questions · answer by ${when(a.expiresAt)}. You need 80% to pass.</p>
+    ${a.questions.map((q, i) => `<fieldset><legend>${fmt(i + 1)}. ${esc(q.prompt)}</legend>
+      ${q.options.map((o) => `<label class="quiz-option"><input type="radio" name="rq-${esc(q.questionId)}" value="${esc(o.id)}" required /><span>${esc(o.text)}</span></label>`).join("")}</fieldset>`).join("")}
+    <button type="button" class="cta primary" data-action="fh-recovery-submit" data-attempt="${esc(a.assessmentId)}">Submit answers</button></form>`;
+}
+/** EA-02B. Server-derived recovery status: the client shows it and sends kind, attempt and letter answers only. */
+export function recoveryPanel(rc) {
+  if (!rc) return "";
+  const busy = (k) => rc.openAssessments.some((a) => a.kind === k) || rc.readyAssessments.some((a) => a.kind === k);
+  if (!rc.distressed && !rc.comeback.grantsUsed && !rc.sponsored.claimsInLast7Days && !rc.openAssessments.length && !rc.readyAssessments.length) return "";
+  const start = (kind, label) => rc.retryAt?.[kind]
+    ? `<p>You can retake the ${esc(KIND_LABEL[kind])} lesson after ${when(rc.retryAt[kind])}.</p>`
+    : `<button type="button" class="cta secondary" data-action="fh-recovery-start" data-kind="${kind}">${esc(label)}</button>`;
+  const route = (kind, reason, label) => `<li><strong>${esc(KIND_LABEL[kind])}</strong> · ${esc(RECOVERY_REASON[reason] ?? "Unavailable right now.")}
+    ${rc.distressed && reason === "eligible" && !busy(kind) && !rc.disciplineLessonRequired ? start(kind, label) : ""}</li>`;
+  return `<section class="fh-next fh-recovery" id="fh-recovery" aria-label="Recovery">
+    <small>RECOVERY · NO XP</small>
+    <h2 tabindex="-1" id="fh-recovery-title">${rc.distressed ? "Rebuild your working capital" : "Recovery record"}</h2>
+    <p>Cash ${fmt(rc.balanceG)} G. A Comeback tops you up to 250 G: two in a lifetime, 500 G at most, seven days apart. After both, Sponsored recovery pays up to 20, 10 and 5 G per claim by your lesson score, at most 35 G a week and once a day. Every claim needs a lesson passed at 80% or more. Recovery never gives XP, and it never sells or takes anything you own.</p>
+    <p>Comeback used: ${fmt(rc.comeback.grantsUsed)} of 2 · ${fmt(rc.comeback.grantedG)} of 500 G. Sponsored this week: ${fmt(rc.sponsored.grantedInLast7DaysG)} of 35 G.</p>
+    ${rc.disciplineLessonRequired ? `<p class="fh-capital is-low" role="note">Your recent plans went bigger on weak forecasts and paused on better ones. Take one short risk lesson first. It is a lesson, not a penalty.</p>
+      ${busy("discipline") ? "" : start("discipline", "Start the risk lesson")}` : ""}
+    ${rc.openAssessments.map(recoveryLesson).join("")}
+    ${rc.readyAssessments.map((a) => `<p>${esc(KIND_LABEL[a.kind])} lesson passed at ${fmt(a.score)}%. Claim by ${when(a.usableUntil)}.</p>
+      <button type="button" class="cta primary" data-action="fh-recovery-claim" data-kind="${esc(a.kind)}" data-attempt="${esc(a.assessmentId)}">Claim ${esc(KIND_LABEL[a.kind])}</button>`).join("")}
+    <ul class="fh-reqs" aria-label="Recovery routes">${route("comeback", rc.comebackPreview, "Start the Comeback lesson")}${route("sponsored", rc.sponsoredPreview, "Start the Sponsored lesson")}</ul>
+    <p class="fh-note">Replaying the Origin is always free and is the other way to raise capital: only a new personal best adds G.</p></section>`;
+}
+
 function openingTerms(offer) {
   const r = offer.requirements;
   if (!r) return "";
@@ -358,6 +401,7 @@ export function founderHubPage(state, { name = "Founder" } = {}) {
       <p>Supplier commitment: ${business.decision.choiceId === "scheduled" ? "Reserved delivery slot" : "Flexible orders"}. Your choice is saved for your next supplier conversation.</p>
       <small>Opening receipt ${esc(business.transactionId)}</small></section>` : ""}
     ${operationsPanel(hub.operations)}
+    ${recoveryPanel(hub.recoveryCenter)}
     ${marketPanel(hub.market)}
     ${offer ? `<details class="fh-receipts" id="fh-offer"><summary>Review ${esc(offer.name)} opening terms</summary>
       <p>Pay ${fmt(offer.setupCostG)} G once. Keep at least ${fmt(offer.minimumOperatingReserveG)} G in operating reserve.</p>

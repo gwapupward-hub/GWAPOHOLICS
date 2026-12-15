@@ -20,6 +20,10 @@ import { REGIME_POLICY_VERSION, permitsRegimePolicy } from "./origin-regime-poli
  *   GWAP_V2_PHASE_D_TEST_ONLY=isolated-local-test-only
  *                                               with NODE_ENV=test, enables the authoritative XP journal on top of the
  *                                               Phase B and Phase C guards; refused in EVERY hosted environment
+ *   GWAP_V2_RECOVERY_SCHEMA=1                   draft migration 007 is present (recovery candidate only)
+ *   GWAP_V2_RECOVERY_CANDIDATE_TEST_ONLY=isolated-local-test-only
+ *                                               with NODE_ENV=test, adds the Comeback / Sponsored recovery commands on top
+ *                                               of the Phase C guards; refused in EVERY hosted environment
  *   GWAP_V2_SHOW_ILLUSTRATIVE_ECONOMICS=isolated-preview-only
  *                                               show unapproved illustrative business
  *                                               prices in previews (default: hidden)
@@ -29,6 +33,7 @@ import { permitsPhaseC } from "./phase-c-economics.mjs";
 import { streetwearOffer } from "./phase-c-registry.mjs";
 import { permitsPhaseD } from "./phase-d-xp.mjs";
 import { XP_POLICY_VERSION } from "../v2-xp-policy.mjs";
+import { permitsRecoveryCandidate } from "./recovery-service-candidate.mjs";
 
 const ACK = "isolated-preview-only";
 
@@ -61,12 +66,17 @@ export function loadV2Config(env = process.env) {
   const xpSchemaEnabled = marketSchemaEnabled && env.GWAP_V2_XP_SCHEMA === "1";
   const phaseDEnabled = phaseCEnabled && xpSchemaEnabled && policy?.version === REGIME_POLICY_VERSION
     && !production && !env.VERCEL && !env.VERCEL_ENV && permitsPhaseD(env);
+  // EA-02B: recovery is another conjunction on top of Phase C. Nothing here is an approval flag; migration 007 is a draft.
+  const recoverySchemaEnabled = marketSchemaEnabled && env.GWAP_V2_RECOVERY_SCHEMA === "1";
+  const recoveryEnabled = phaseCEnabled && recoverySchemaEnabled && !production && !env.VERCEL && !env.VERCEL_ENV && permitsRecoveryCandidate(env);
   const starterOffer = businessSchemaEnabled && !production ? approvedStarterOffer() : null;
   const template = BUSINESS_TEMPLATES.find(t => t.businessTypeId === starterOffer?.businessTypeId);
   return Object.freeze({
     founderHubEnabled,
     businessSchemaEnabled, starterOffer, operationsSchemaEnabled, marketSchemaEnabled, xpSchemaEnabled,
     phaseD: phaseDEnabled ? Object.freeze({ enabled: true, policyVersion: XP_POLICY_VERSION }) : null,
+    recoverySchemaEnabled,
+    recovery: recoveryEnabled ? Object.freeze({ enabled: true }) : null,
     phaseC: phaseCEnabled ? Object.freeze({ enabled: true, offer: streetwearOffer() }) : null,
     operatingPolicy: operationsSchemaEnabled ? template?.economics.operatingPolicy ?? null : null,
     policy,

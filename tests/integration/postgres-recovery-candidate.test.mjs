@@ -8,6 +8,7 @@ import { Pool } from "pg";
 import { createPostgresFounderStore } from "../../server/v2/postgres-founder-store.mjs";
 import { createPostgresRecoveryStore } from "../../server/v2/postgres-recovery-store-candidate.mjs";
 import { defineRecoverySuite } from "../support/recovery-suite.mjs";
+import { defineEa02RecoverySuite } from "../support/ea02-recovery-suite.mjs";
 
 const database = process.env.GWAPOHOLICS_TEST_DATABASE_URL;
 const SCRATCH = "gwapoholics_recovery_ci";
@@ -52,6 +53,8 @@ async function create() {
 }
 
 defineRecoverySuite("postgres", { create, skip: !database });
+// EA-02B: the same recovery flow through the founder HTTP controller, with both PostgreSQL stores.
+defineEa02RecoverySuite("postgres", { create, skip: !database });
 
 // ------------------------------------------------------------------------------------------------ database-level
 const dbTest = (name, fn) => test(`[postgres] S02 recovery db ${name}`, { skip: !database }, async () => { const env = await create(); try { await fn(env); } finally { await env.close(); } });
