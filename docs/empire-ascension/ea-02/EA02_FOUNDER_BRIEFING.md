@@ -8,7 +8,7 @@
 |---|---|
 | Branch | `claude/gwapoholics-v2-sprint-1-0kr1uk` (deploys disabled in `vercel.json`) |
 | Base | `main` @ `6afac37` (merge of PR #67) |
-| Candidate | see section 3 (G14) |
+| Candidate | `f73320b` (code); see G14 |
 | Companion reports | `EA02_REPOSITORY_RECONCILIATION.md`, `EA02_ECONOMIC_REPORT.md`, `EA02_SECURITY_INFRA_QA.md`, `EA02_BETA_POLICY_PACK.md` (this folder) |
 
 ## 1. What changed in EA-02
@@ -70,7 +70,7 @@ Steps 20–22 run only under the test gates. Making them live needs FD-02/FD-03 
 | G11 Offsite restore | **BLOCKED** | Issue #30 open; needs backup secrets and a drill. The rejected exception stays rejected. |
 | G12 Hosted connection resilience | **NOT EXECUTED** | Needs a hosted database (B1) |
 | G13 Security acceptance | **PARTIAL** | Internal review done; one fix (SEC-01). CE-13 open (FD-03). Low findings accepted or recommended. |
-| G14 Exact-candidate CI | see final CI record below | |
+| G14 Exact-candidate CI | **PASS** | `f73320b`: baseline, postgres-ledger, mobile-engines all success |
 | G15 Automated mobile | **PASS** on CI (Chromium + WebKit) | mobile-engines job on the candidate |
 | G16 iOS beta package | **PARTIAL** | Allowlist, checklist and run sheet ready; deployment target and tester IDs need founder action |
 | G17 Beta policies | **PARTIAL** | Drafted (`EA02_BETA_POLICY_PACK.md`). Not legal advice. Age, retention and support contact need founder input; no deletion procedure exists yet. |
@@ -78,7 +78,7 @@ Steps 20–22 run only under the test gates. Making them live needs FD-02/FD-03 
 | G19 Physical device | **NOT EXECUTED — pending founder iPhone run** | `docs/IOS_QA_RUN_SHEET.md` |
 | G20 Final v2.1 authorization | **FOUNDER AUTHORIZATION REQUIRED** | |
 
-**G14 final CI record:** filled in by the commit that follows this document (see the PR / branch check runs for the candidate). Earlier commit `e9259b0`: baseline, postgres-ledger, mobile-engines all success.
+**G14 final CI record:** candidate `f73320bc961faa4a9ef19aa6a07e035093b9a930`: baseline, postgres-ledger (PostgreSQL), mobile-engines (Chromium + WebKit) all `success` (2026-12-15). The only later commit records this result and changes documentation alone.
 
 ## 4. Blocker register
 
