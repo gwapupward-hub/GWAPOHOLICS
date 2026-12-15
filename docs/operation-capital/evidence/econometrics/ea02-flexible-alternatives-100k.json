@@ -1,0 +1,384 @@
+{
+  "kind": "synthetic-model-not-player-evidence",
+  "seed": 20261129,
+  "days": 30,
+  "foundersPerCell": 100000,
+  "capitalG": 750,
+  "flexibleAlternatives": [
+    {
+      "id": "A0-baseline-flexible-adaptive",
+      "description": "Status quo: Flexible, plan size follows the forecast (responsible baseline)",
+      "supplier": "flexible",
+      "strategy": "adaptive",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 12086,
+      "rate": 0.12086,
+      "belowFloorAtDay30": 12086,
+      "firstProfitWithin30Days": 97902,
+      "meanEndBalanceG": 1389.49,
+      "meanNetOperatingG": 1139.49,
+      "meanOperated": 53.889,
+      "pairedVsBaseline": null,
+      "posterior": {
+        "uniform": {
+          "mean": 0.12086758264834703,
+          "credibleInterval95": [
+            0.1188544420653393,
+            0.12289508675198627
+          ],
+          "probabilityAboveTarget": 1
+        },
+        "jeffreys": {
+          "mean": 0.12086379136208637,
+          "credibleInterval95": [
+            0.11885066815201178,
+            0.12289127838005745
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": false
+    },
+    {
+      "id": "A0-flexible-conservative",
+      "description": "Status quo: Flexible, always the conservative plan",
+      "supplier": "flexible",
+      "strategy": "conservative",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 7495,
+      "rate": 0.07495,
+      "belowFloorAtDay30": 7495,
+      "firstProfitWithin30Days": 99912,
+      "meanEndBalanceG": 508.02,
+      "meanNetOperatingG": 258.02,
+      "meanOperated": 57.352,
+      "pairedVsBaseline": {
+        "n": 100000,
+        "worse": 2927,
+        "better": 7518,
+        "baselineFailures": 12086,
+        "candidateFailures": 7495,
+        "delta": -0.04591,
+        "interval95": [
+          -0.047892831317462664,
+          -0.043927168682537335
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": false,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.0749585008299834,
+          "credibleInterval95": [
+            0.0733345236695013,
+            0.0765985807294223
+          ],
+          "probabilityAboveTarget": 1
+        },
+        "jeffreys": {
+          "mean": 0.07495425045749543,
+          "credibleInterval95": [
+            0.07333030782143979,
+            0.07659429615455071
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": false
+    },
+    {
+      "id": "A1-guidance-scheduled-adaptive",
+      "description": "Supplier guidance followed: Scheduled (already recommended in the opening disclosure)",
+      "supplier": "scheduled",
+      "strategy": "adaptive",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 1362,
+      "rate": 0.01362,
+      "belowFloorAtDay30": 1362,
+      "firstProfitWithin30Days": 99844,
+      "meanEndBalanceG": 1728.22,
+      "meanNetOperatingG": 1478.22,
+      "meanOperated": 59.313,
+      "pairedVsBaseline": {
+        "n": 100000,
+        "worse": 26,
+        "better": 10750,
+        "baselineFailures": 12086,
+        "candidateFailures": 1362,
+        "delta": -0.10724,
+        "interval95": [
+          -0.1091630041853645,
+          -0.10531699581463551
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.01362972740545189,
+          "credibleInterval95": [
+            0.012920356302767902,
+            0.014357523899069507
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.013624863751362487,
+          "credibleInterval95": [
+            0.012915615707962291,
+            0.014352537553845465
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "id": "A1-guidance-scheduled-conservative",
+      "description": "Supplier guidance followed: Scheduled, conservative plan",
+      "supplier": "scheduled",
+      "strategy": "conservative",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 0,
+      "rate": 0,
+      "belowFloorAtDay30": 0,
+      "firstProfitWithin30Days": 100000,
+      "meanEndBalanceG": 849.91,
+      "meanNetOperatingG": 599.91,
+      "meanOperated": 60,
+      "pairedVsBaseline": {
+        "n": 100000,
+        "worse": 0,
+        "better": 12086,
+        "baselineFailures": 12086,
+        "candidateFailures": 0,
+        "delta": -0.12086,
+        "interval95": [
+          -0.12288035905314709,
+          -0.1188396409468529
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "id": "A2-education-pause-weak",
+      "description": "Education: Flexible, pause on weak forecasts, otherwise forecast-sized",
+      "supplier": "flexible",
+      "strategy": "adaptive-pause-weak",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 5191,
+      "rate": 0.05191,
+      "belowFloorAtDay30": 5191,
+      "firstProfitWithin30Days": 98927,
+      "meanEndBalanceG": 2034.04,
+      "meanNetOperatingG": 1784.04,
+      "meanOperated": 50.422,
+      "pairedVsBaseline": {
+        "n": 100000,
+        "worse": 299,
+        "better": 7194,
+        "baselineFailures": 12086,
+        "candidateFailures": 5191,
+        "delta": -0.06895,
+        "interval95": [
+          -0.07059192089864352,
+          -0.06730807910135647
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": false,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.05191896162076758,
+          "credibleInterval95": [
+            0.050552394044938734,
+            0.053302504718815175
+          ],
+          "probabilityAboveTarget": 0.9971404645457637
+        },
+        "jeffreys": {
+          "mean": 0.05191448085519145,
+          "credibleInterval95": [
+            0.0505479626643245,
+            0.05329797490776311
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": false
+    },
+    {
+      "id": "A3-education-protect-100",
+      "description": "Education: Flexible, largest plan whose weak-market loss keeps cash at 100 G or more",
+      "supplier": "flexible",
+      "strategy": "protected-100",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 0,
+      "rate": 0,
+      "belowFloorAtDay30": 0,
+      "firstProfitWithin30Days": 75161,
+      "meanEndBalanceG": 1013.31,
+      "meanNetOperatingG": 763.31,
+      "meanOperated": 33.733,
+      "pairedVsBaseline": {
+        "n": 100000,
+        "worse": 0,
+        "better": 12086,
+        "baselineFailures": 12086,
+        "candidateFailures": 0,
+        "delta": -0.12086,
+        "interval95": [
+          -0.12288035905314709,
+          -0.1188396409468529
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": true
+    },
+    {
+      "id": "A4-education-protect-250",
+      "description": "Education: Flexible, largest plan whose weak-market loss keeps the 250 G reserve",
+      "supplier": "flexible",
+      "strategy": "protected-250",
+      "capitalG": 750,
+      "founders": 100000,
+      "failures": 0,
+      "rate": 0,
+      "belowFloorAtDay30": 0,
+      "firstProfitWithin30Days": 0,
+      "meanEndBalanceG": 250,
+      "meanNetOperatingG": 0,
+      "meanOperated": 0,
+      "pairedVsBaseline": {
+        "n": 100000,
+        "worse": 0,
+        "better": 12086,
+        "baselineFailures": 12086,
+        "candidateFailures": 0,
+        "delta": -0.12086,
+        "interval95": [
+          -0.12288035905314709,
+          -0.1188396409468529
+        ],
+        "blockPendingReview": false,
+        "absoluteTargetMet": true,
+        "exactMcNemarP": 0
+      },
+      "posterior": {
+        "uniform": {
+          "mean": 0.00000999980000399992,
+          "credibleInterval95": [
+            2.531755160261641e-7,
+            0.00003688774528776183
+          ],
+          "probabilityAboveTarget": 0
+        },
+        "jeffreys": {
+          "mean": 0.000004999950000499995,
+          "credibleInterval95": [
+            4.910333295787134e-9,
+            0.000025119052651020792
+          ]
+        }
+      },
+      "meetsTargetWithUpper95BelowTarget": true
+    }
+  ],
+  "preBusinessComeback": {
+    "minimumRunScoreEveryRegimeG": 0,
+    "maximumRunScoreG": 2500,
+    "profiles": {
+      "median": {
+        "runs": 100000,
+        "minScoreG": 1250,
+        "medianScoreG": 1369,
+        "maxScoreG": 1451,
+        "honestFirstRunBelow100": 0,
+        "honestCannotEnter": 0,
+        "deliberateRouteEnablesEntry": 0,
+        "capitalGainFromDeliberateRouteG": 250
+      },
+      "oracle": {
+        "runs": 100000,
+        "minScoreG": 2500,
+        "medianScoreG": 2500,
+        "maxScoreG": 2500,
+        "honestFirstRunBelow100": 0,
+        "honestCannotEnter": 0,
+        "deliberateRouteEnablesEntry": 0,
+        "capitalGainFromDeliberateRouteG": 250
+      },
+      "blind": {
+        "runs": 100000,
+        "minScoreG": 2425,
+        "medianScoreG": 2462,
+        "maxScoreG": 2500,
+        "honestFirstRunBelow100": 0,
+        "honestCannotEnter": 0,
+        "deliberateRouteEnablesEntry": 0,
+        "capitalGainFromDeliberateRouteG": 250
+      },
+      "random": {
+        "runs": 100000,
+        "minScoreG": 282,
+        "medianScoreG": 1336,
+        "maxScoreG": 2258,
+        "honestFirstRunBelow100": 0,
+        "honestCannotEnter": 1343,
+        "deliberateRouteEnablesEntry": 1281,
+        "capitalGainFromDeliberateRouteG": 250
+      }
+    },
+    "note": "One pre-business grant at most: without a business the balance cannot fall below 100 G again. It consumes one of the two lifetime grants and 250 of the 500 G cap."
+  },
+  "policyChanged": false,
+  "runHash": "f2c7b5c0d650f3e4c4abcec8752a038915888ffeaa862f09c107ead57c7201c3",
+  "sourceAtStart": {
+    "sha": "4fa6da50b4d385c59da0ed1144a388d623385f7b",
+    "dirty": false
+  }
+}
