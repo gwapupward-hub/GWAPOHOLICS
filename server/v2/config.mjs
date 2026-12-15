@@ -77,6 +77,9 @@ export function loadV2Config(env = process.env) {
     phaseD: phaseDEnabled ? Object.freeze({ enabled: true, policyVersion: XP_POLICY_VERSION }) : null,
     recoverySchemaEnabled,
     recovery: recoveryEnabled ? Object.freeze({ enabled: true }) : null,
+    // EA-03 FD-07: D5 capacity expansion. Another opt-in on top of Phase C (which already refuses every hosted or
+    // non-test environment); off unless this isolated acknowledgement is present.
+    expansion: phaseCEnabled && env.GWAP_V2_EXPANSION_TEST_ONLY === "isolated-local-test-only" ? Object.freeze({ enabled: true }) : null,
     phaseC: phaseCEnabled ? Object.freeze({ enabled: true, offer: streetwearOffer() }) : null,
     operatingPolicy: operationsSchemaEnabled ? template?.economics.operatingPolicy ?? null : null,
     policy,

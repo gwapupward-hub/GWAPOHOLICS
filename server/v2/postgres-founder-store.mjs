@@ -26,7 +26,7 @@ const XP_SOURCE_TYPES = Object.freeze({
 });
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
-export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGET } = {}) {
+export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGET, resolutionBalanceSchema = false } = {}) {
   if (!pool || typeof pool.connect !== "function") throw new Error("Database pool required");
   return {
     async transaction(telegramUserId, fn) {
@@ -140,6 +140,10 @@ export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGE
               balanceBeforeG:num(r.balance_before_g), balanceAfterG:num(r.balance_after_g), occurredAt:num(r.occurred) }));
             return { history, upgrades, totalXp: num(result.rows[0]?.total_xp) ?? 0, everProfitable: result.rows[0]?.ever_profitable ?? false };
           },
+          async getOperatingTotals(founderId) {
+            const r = await q("SELECT count(*) AS n, COALESCE(sum(revenue_g - cost_g), 0) AS net FROM v2_operating_cycles WHERE founder_id = $1", [founderId]);
+            return { settledCycles: num(r.rows[0].n), cumulativeNetG: num(r.rows[0].net) };
+          },
           async recordUpgrade(founderId,businessId,r) {
             await q(`INSERT INTO v2_capacity_upgrades (transaction_id,founder_id,business_id,upgrade_id,policy_version,
               cost_g,extra_capacity,balance_before_g,balance_after_g,occurred_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,${TS(10)})`,
@@ -181,10 +185,13 @@ export function createPostgresFounderStore(pool, { commandBudget = DEFAULT_BUDGE
             await q(`INSERT INTO v2_market_commitments (business_id, founder_id, opportunity_number, policy_version, market, forecast, committed_at)
                      VALUES ($1, $2, $3, $4, $5, $6, ${TS(7)})`, [businessId, founderId, number, version, market, forecast, committedAt]);
           },
-          async insertOpportunityResolution({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId, resolvedAt, nextAt }) {
+          async insertOpportunityResolution({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId, resolvedAt, nextAt, balanceAtResolutionG = null }) {
+            // Migration 008 (draft) adds balance_at_resolution_g; without that schema the column is never written.
+            const withBalance = resolutionBalanceSchema && balanceAtResolutionG !== null;
             await q(`INSERT INTO v2_opportunity_resolutions (business_id, founder_id, opportunity_number, policy_version, kind, choice_id,
-                       operating_transaction_id, resolved_at, next_at) VALUES ($1, $2, $3, $4, $5, $6, $7, ${TS(8)}, ${TS(9)})`,
-              [businessId, founderId, number, version, kind, choiceId, operatingTransactionId ?? null, resolvedAt, nextAt]);
+                       operating_transaction_id, resolved_at, next_at${withBalance ? ", balance_at_resolution_g" : ""})
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, ${TS(8)}, ${TS(9)}${withBalance ? ", $10" : ""})`,
+              [businessId, founderId, number, version, kind, choiceId, operatingTransactionId ?? null, resolvedAt, nextAt, ...(withBalance ? [balanceAtResolutionG] : [])]);
           },
           async listOpportunityHistory(founderId, businessId, limit) {
             const r = await q(`SELECT r.opportunity_number, r.kind, r.choice_id, r.operating_transaction_id, ${MS("r.resolved_at", "resolved")},

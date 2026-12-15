@@ -34,13 +34,13 @@ export async function fetchFounder({ fetcher = fetch } = {}) {
 }
 
 export async function sendFounderCommand({ command, requestId, caseId, choiceId, businessTypeId, templateVersion, cycleNumber, policyVersion, opportunityNumber }, { fetcher = fetch } = {}) {
-  if (!["origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve"].includes(command)) throw new Error("Unknown founder command");
+  if (!["origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve", "capacity_upgrade"].includes(command)) throw new Error("Unknown founder command");
   if (typeof requestId !== "string" || !requestId) throw new Error("Missing unique request ID");
   const body = { command, requestId };
   if (caseId !== undefined) body.caseId = caseId;
   if (choiceId !== undefined) body.choiceId = choiceId;
   if (command === "business_open") Object.assign(body, { businessTypeId, templateVersion });
-  if (command === "reinvest") body.policyVersion = policyVersion;
+  if (command === "reinvest" || command === "capacity_upgrade") body.policyVersion = policyVersion;
   if (command === "operate") Object.assign(body, { cycleNumber, policyVersion });
   if (command === "market_commit") body.policyVersion = policyVersion;
   if (command === "market_resolve") Object.assign(body, { opportunityNumber, policyVersion });

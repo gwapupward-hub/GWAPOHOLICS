@@ -5,7 +5,7 @@
 // The client may send only: command, requestId, kind, attemptId, answers. Identity comes from the verified session (the
 // caller passes the Telegram identity), and every eligibility fact — balance, grant history, rolling Sponsored history,
 // assessment ownership and score, retry state, discipline state, capital integrity — is read inside the founder's
-// transaction from canonical records. The pure policy (recovery-policy-candidate.mjs) then decides. Capital credit,
+// transaction from canonical records, including verified business ownership (EA-03 FD-03). The pure policy (recovery-policy-candidate.mjs) then decides. Capital credit,
 // receipt and the assessment's use commit together or not at all. No XP is ever issued.
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { recoveryDecision } from "./recovery-policy-candidate.mjs";
@@ -25,20 +25,20 @@ export function permitsRecoveryCandidate(env = process.env) {
 
 /** Facts derived from canonical records only. */
 async function facts(tx, founder, now) {
-  const [capital, receipts, results, decisions, integrity] = await Promise.all([
+  const [capital, receipts, results, decisions, integrity, businessOwner] = await Promise.all([
     tx.getCapital(founder.founderId), tx.listRecoveryReceipts(founder.founderId), tx.listAssessmentResults(founder.founderId),
-    tx.listRecentDecisions(founder.founderId, now - DISCIPLINE_WINDOW_MS), tx.verifyCapitalIntegrity(founder.founderId)]);
+    tx.listRecentDecisions(founder.founderId, now - DISCIPLINE_WINDOW_MS), tx.verifyCapitalIntegrity(founder.founderId), tx.ownsBusiness(founder.founderId)]);
   const history = receipts.map((r) => ({ founderId: founder.founderId, kind: r.kind, assessmentId: r.assessmentId, score: r.score, at: r.at,
     balanceBeforeG: r.balanceBeforeG, creditG: r.creditG, xp: 0, policyVersion: 1, economicDenial: r.economicDenial ?? null }));
   const discipline = indicatorFromDecisions(decisions);
   const disciplineVerified = results.some((r) => r.kind === "discipline" && r.passed && r.submittedAt > now - DISCIPLINE_WINDOW_MS);
-  return { balanceG: capital.balanceG, history, results, discipline, disciplineVerified, integrity };
+  return { balanceG: capital.balanceG, history, results, discipline, disciplineVerified, integrity, businessOwner: businessOwner === true };
 }
 const lastFailed = (results, kind) => results.filter((r) => r.kind === kind && !r.passed).sort((a, b) => b.submittedAt - a.submittedAt)[0] ?? null;
 
 function decide(founder, f, now, kind, assessment) {
   return recoveryDecision({ founderId: founder.founderId, balanceG: f.balanceG, now, kind, history: f.history, assessment,
-    disciplineRequired: f.discipline.invertedForecastUse, integrityVerified: f.integrity === true,
+    disciplineRequired: f.discipline.invertedForecastUse, integrityVerified: f.integrity === true, businessOwner: f.businessOwner,
     economicDenial: null /* reserved: no durable economic-denial source is approved, so the adapter never sets one */ });
 }
 /** Would the claim be allowed if a fresh passing assessment existed? Used to refuse issuing assessments that cannot pay. */
@@ -93,7 +93,9 @@ async function claim(tx, founder, now, kind, attemptId) {
 async function status(tx, founder, now) {
   const f = await facts(tx, founder, now);
   const grants = f.history.filter((h) => h.kind === "comeback"), sponsors = f.history.filter((h) => h.kind === "sponsored" && now - h.at < WEEK);
-  return { balanceG: f.balanceG, distressed: f.balanceG < 100, comeback: { grantsUsed: grants.length, grantedG: grants.reduce((s, h) => s + h.creditG, 0), lastGrantAt: grants.at(-1)?.at ?? null },
+  return { balanceG: f.balanceG, distressed: f.balanceG < 100, businessOwner: f.businessOwner,
+    // EA-03 FD-03: before a business exists, unlimited best-score-only Origin replay is the recovery route.
+    originReplayRoute: f.balanceG < 100 && !f.businessOwner, disciplineBasis: f.discipline.basis, comeback: { grantsUsed: grants.length, grantedG: grants.reduce((s, h) => s + h.creditG, 0), lastGrantAt: grants.at(-1)?.at ?? null },
     sponsored: { claimsInLast7Days: sponsors.length, grantedInLast7DaysG: sponsors.reduce((s, h) => s + h.creditG, 0) },
     comebackPreview: preview(founder, f, now, "comeback").reason, sponsoredPreview: preview(founder, f, now, "sponsored").reason,
     disciplineLessonRequired: f.discipline.invertedForecastUse && !f.disciplineVerified, xp: 0,

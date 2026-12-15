@@ -1,4 +1,6 @@
 import { policy as SW, gateStatus, publicOpportunity, health } from "./phase-c-economics.mjs";
+import { supplierRiskDisclosure, worstCaseFor, recessionGuidance } from "./supplier-risk.mjs";
+import { expansionPolicy } from "./expansion.mjs";
 
 /**
  * Store state -> pure gate input. A committed-but-unresolved opportunity is the newest commitment, so the
@@ -39,17 +41,22 @@ export function buildMarketView({ config, bundle }) {
   }
   const operatedInWindow = state ? state.lastOperatedAts.filter((t) => t > now - SW.windowMs).length : 0;
   const balanceG = capital.balanceG;
-  const strategies = opportunity ? opportunity.strategies.map((s) => ({ ...s, affordable: balanceG >= Math.max(SW.minimumRiskBalanceG, s.costG) })) : [];
+  const supplier = owned ? business.decision.choiceId : null;
+  // EA-03 FD-02: each plan's verified worst case (weak market) for the founder's own supplier. Never the open market itself.
+  const strategies = opportunity ? opportunity.strategies.map((s) => ({ ...s, affordable: balanceG >= Math.max(SW.minimumRiskBalanceG, s.costG), worstCaseNetG: worstCaseFor(supplier, s.id) })) : [];
   const warnings = [];
   if (owned && balanceG < 250) warnings.push({ id: "reserve_low", text: GUIDANCE.reserve });
   if (owned && balanceG < SW.minimumRiskBalanceG) warnings.push({ id: "operations_blocked", text: GUIDANCE.blocked });
   if (opportunity?.forecast === "weak") warnings.push({ id: "weak_forecast", text: GUIDANCE.weakForecast });
+  const recession = owned ? recessionGuidance(history) : null;
+  if (recession) warnings.push({ id: recession.id, text: recession.text, educationOnly: true });
+  const ex = bundle.market.expansion;
   return {
     contract: 1, policyVersion: SW.version,
     template: { businessTypeId: SW.businessTypeId, version: SW.templateVersion, name: SW.name },
     terms: {
       setupCostG: SW.setupCostG, reserveG: SW.minimumOperatingReserveG, entryCapitalG: SW.entryCapitalG, minimumLevel: SW.minimumLevel,
-      capacity: SW.capacity, cooldownHours: SW.cooldownMs / 3600000, maxCompletedPerWindow: SW.maxCompletedCycles, windowHours: SW.windowMs / 3600000,
+      capacity: bundle.market.capacity ?? SW.capacity, cooldownHours: SW.cooldownMs / 3600000, maxCompletedPerWindow: SW.maxCompletedCycles, windowHours: SW.windowMs / 3600000,
       minimumRiskBalanceG: SW.minimumRiskBalanceG,
       pause: "Pausing is free. It uses this opportunity, so it is not rerolled, and it starts the same six-hour wait. It does not count as a completed operation."
     },
@@ -57,7 +64,13 @@ export function buildMarketView({ config, bundle }) {
       graduated: Boolean(qualification.graduatedAt), levelMet, balanceG, hasBusiness: owned,
       meetsEntryCapital: balanceG >= SW.entryCapitalG
     },
-    supplier: owned ? business.decision.choiceId : null,
+    supplier,
+    supplierRisk: supplierRiskDisclosure(),
+    expansion: !owned || !ex ? null : ex.reviewRequired ? { reviewRequired: true } : {
+      upgradeId: expansionPolicy.upgradeId, policyVersion: expansionPolicy.version, costG: expansionPolicy.costG, extraCapacity: expansionPolicy.extraCapacity,
+      requirements: { minimumLevel: expansionPolicy.minimumLevel, minimumSettledCycles: expansionPolicy.minimumSettledCycles, minimumCumulativeNetG: expansionPolicy.minimumCumulativeNetG, minimumBalanceAfterG: expansionPolicy.minimumBalanceAfterG },
+      eligible: ex.eligible, reasons: ex.reasons, progress: ex.progress, capacity: ex.capacity, xp: 0
+    },
     opportunity: opportunity && { ...opportunity, strategies },
     gate: gate ? { ...gate, completedInWindow: operatedInWindow, reviewRequired: review } : null,
     health: owned ? { status: health(balanceG), balanceG } : null,

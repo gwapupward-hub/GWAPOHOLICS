@@ -12,6 +12,7 @@ import { operatingPolicyFor, settleCycle } from "./operations.mjs";
 import { policy as SW, openingDecision, opportunityGate, commitOpportunity, settleOpportunity, milestoneIntent } from "./phase-c-economics.mjs";
 import { gateInput } from "./market-view.mjs";
 import { planAward, validateJournal, progressionView, journalLevelProvider } from "./phase-d-xp.mjs";
+import { expansionPolicy, expansionDecision, capacityOf } from "./expansion.mjs";
 
 export { FounderError };
 
@@ -28,7 +29,7 @@ export { FounderError };
  */
 export const SESSION_GAP_MS = 30 * 60 * 1000;
 const PRESENCE_WRITE_INTERVAL_MS = 60 * 1000;
-export const COMMANDS = Object.freeze(["snapshot", "origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve"]);
+export const COMMANDS = Object.freeze(["snapshot", "origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve", "capacity_upgrade"]);
 
 function requireIdentity(userId) {
   if (!/^[1-9][0-9]{0,18}$/.test(String(userId || ""))) throw new FounderError("identity_required", "Valid Telegram identity required", 401);
@@ -84,6 +85,11 @@ async function loadBundle(ctx) {
     if (streetwear) {
       market.state = await tx.getMarketState(founder.founderId, business.businessId);
       market.history = await tx.listOpportunityHistory(founder.founderId, business.businessId, 10);
+      market.capacity = SW.capacity;
+      if (ctx.config.expansion?.enabled) {
+        try { market.expansion = await expansionFacts(ctx, market.state); market.capacity = market.expansion.capacity; }
+        catch { market.expansion = { reviewRequired: true }; }
+      }
     } else if (!business) market.levelMet = await readLevel(ctx).then((level) => (level === null ? null : level >= SW.minimumLevel));
   }
   return { founder, qualification, capital, latest, settlements, business, operations, market, progression: await readProgression(ctx) };
@@ -441,7 +447,7 @@ async function marketResolve(ctx, choiceId, opportunityNumber, policyVersion) {
   try {
     outcome = settleOpportunity({
       founderId: founder.founderId, businessId: business.businessId, businessTypeId: business.businessTypeId, templateVersion: business.version,
-      supplier: business.decision.choiceId, capacity: SW.capacity, balanceG: capital.balanceG, gate, commitment: state.open,
+      supplier: business.decision.choiceId, capacity: await capacityFor(ctx), balanceG: capital.balanceG, gate, commitment: state.open,
       number: opportunityNumber, version: policyVersion, choiceId, now
     });
   } catch (error) { throw phaseCError(error); }
@@ -449,7 +455,7 @@ async function marketResolve(ctx, choiceId, opportunityNumber, policyVersion) {
   if (outcome.kind === "paused") {
     await tx.insertOpportunityResolution({
       founderId: founder.founderId, businessId: business.businessId, number: outcome.number, version: outcome.version, kind: "paused",
-      choiceId: "pause", operatingTransactionId: null, resolvedAt: outcome.at, nextAt: outcome.nextAt
+      choiceId: "pause", operatingTransactionId: null, resolvedAt: outcome.at, nextAt: outcome.nextAt, balanceAtResolutionG: outcome.balanceBeforeG
     });
     return;
   }
@@ -463,7 +469,7 @@ async function marketResolve(ctx, choiceId, opportunityNumber, policyVersion) {
   });
   await tx.insertOpportunityResolution({
     founderId: founder.founderId, businessId: business.businessId, number: outcome.number, version: outcome.version, kind: "operated",
-    choiceId: outcome.choiceId, operatingTransactionId: transactionId, resolvedAt: outcome.at, nextAt: outcome.nextAt
+    choiceId: outcome.choiceId, operatingTransactionId: transactionId, resolvedAt: outcome.at, nextAt: outcome.nextAt, balanceAtResolutionG: outcome.balanceBeforeG
   });
   // First profit may follow earlier losses. The evidence is a receipt reference; the journal (Phase D) alone decides any award.
   const intent = milestoneIntent({ founderId: founder.founderId, businessId: business.businessId, kind: "v2_first_positive_cashflow_cycle", sourceId: transactionId, netG: outcome.netG, priorProfitable: state.everProfitable });
@@ -475,6 +481,41 @@ async function marketResolve(ctx, choiceId, opportunityNumber, policyVersion) {
     await awardXp(ctx, { kind: "v2_first_positive_cashflow_cycle", sourceId: transactionId });
   }
   if (outcome.netG < 0) await emit(ctx, "first_operating_loss", { properties: {} });
+}
+
+/** Streetwear capacity from canonical upgrade receipts; without the expansion gate it is the D3 capacity. */
+async function capacityFor(ctx) {
+  if (!ctx.config.expansion?.enabled) return SW.capacity;
+  try { return capacityOf((await ctx.tx.getOperations(ctx.founder.founderId)).upgrades); } catch { throw new FounderError("market_review_required", "Market history requires review", 409); }
+}
+
+/** EA-03 FD-07. Every eligibility fact comes from canonical founder-owned records inside this transaction. */
+async function expansionFacts(ctx, state) {
+  const { tx, founder } = ctx;
+  const [ops, totals, capital, level] = await Promise.all([tx.getOperations(founder.founderId), tx.getOperatingTotals(founder.founderId), tx.getCapital(founder.founderId), readLevel(ctx)]);
+  return expansionDecision({ level, balanceG: capital.balanceG, settledCycles: totals.settledCycles, cumulativeNetG: totals.cumulativeNetG,
+    upgrades: ops.upgrades, openOpportunity: Boolean(state?.open) });
+}
+
+const EXPANSION_ERRORS = Object.freeze({
+  already_expanded: "This business is already expanded", level_required: "Reach Level 6 first", settled_cycles_required: "Settle at least five operating cycles first",
+  cumulative_profit_required: "Earn at least 100 G cumulative net operating profit first", financial_distress: "Restore a healthy balance (250 G or more) first",
+  unsettled_operation: "Resolve the open opportunity first", insufficient_capital: "You need 300 G for the upgrade and 250 G left afterwards"
+});
+
+/** D5 expansion: one 300 G debit and one immutable upgrade receipt, together or not at all. No XP. */
+async function businessExpand(ctx, choiceId, policyVersion) {
+  if (!ctx.config.expansion?.enabled) throw new FounderError("expansion_unavailable", "Expansion is unavailable", 409);
+  const { business, state } = await requireStreetwear(ctx);
+  if (choiceId !== expansionPolicy.upgradeId || policyVersion !== expansionPolicy.version) throw new FounderError("upgrade_unavailable", "Review the current expansion terms", 409);
+  let decision;
+  try { decision = await expansionFacts(ctx, state); } catch { throw new FounderError("market_review_required", "Market history requires review", 409); }
+  if (!decision.eligible) { const r = decision.reasons[0]; throw new FounderError(r, EXPANSION_ERRORS[r], 409); }
+  const { founderId } = ctx.founder;
+  const balanceAfterG = await ctx.tx.creditCapital({ founderId, deltaG: -expansionPolicy.costG, now: ctx.now });
+  if (balanceAfterG !== decision.balanceAfterG) throw new Error("Expansion and capital balances disagree");
+  await ctx.tx.recordUpgrade(founderId, business.businessId, { transactionId: randomUUID(), upgradeId: expansionPolicy.upgradeId, policyVersion: expansionPolicy.version,
+    costG: expansionPolicy.costG, extraCapacity: expansionPolicy.extraCapacity, balanceBeforeG: decision.balanceBeforeG, balanceAfterG, occurredAt: ctx.now });
 }
 
 export async function executeFounderCommand({
@@ -491,7 +532,7 @@ export async function executeFounderCommand({
     if (!config.policy && command.startsWith("origin_")) throw new FounderError("origin_unavailable", "Origin qualification is not open", 409);
   }
   const hash = mutating
-    ? createHash("sha256").update(JSON.stringify({ command, caseId: caseId ?? null, choiceId: choiceId ?? null, ...(command === "business_open" ? { businessTypeId, templateVersion } : {}), ...(["operate","reinvest"].includes(command) ? { cycleNumber, policyVersion } : {}), ...(command === "market_commit" ? { policyVersion } : {}), ...(command === "market_resolve" ? { opportunityNumber, policyVersion } : {}) })).digest("hex")
+    ? createHash("sha256").update(JSON.stringify({ command, caseId: caseId ?? null, choiceId: choiceId ?? null, ...(command === "business_open" ? { businessTypeId, templateVersion } : {}), ...(["operate","reinvest"].includes(command) ? { cycleNumber, policyVersion } : {}), ...(command === "capacity_upgrade" ? { policyVersion } : {}), ...(command === "market_commit" ? { policyVersion } : {}), ...(command === "market_resolve" ? { opportunityNumber, policyVersion } : {}) })).digest("hex")
     : null;
 
   return store.transaction(uid, async (tx) => {
@@ -518,6 +559,7 @@ export async function executeFounderCommand({
       else if (command === "operate" || command === "reinvest") await manageBusiness(ctx, command, choiceId, cycleNumber, policyVersion);
       else if (command === "market_commit") await marketCommit(ctx, policyVersion, marketRolls);
       else if (command === "market_resolve") await marketResolve(ctx, choiceId, opportunityNumber, policyVersion);
+      else if (command === "capacity_upgrade") await businessExpand(ctx, choiceId, policyVersion);
       else await enterHubCommand(ctx);
     }
     const result = await snapshotOf(ctx, { impression: command === "enter_hub" });

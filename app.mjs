@@ -927,6 +927,14 @@ function handleFounderAction(action, button) {
       root.querySelector("#fh-recovery-title")?.focus();
       announcer.textContent = `${out.recovery.creditG} G added. Cash is now ${out.recovery.balanceAfterG} G. No XP is given for recovery.`;
     });
+  } else if (action === "fh-capacity-upgrade") {
+    founderStep(async () => {
+      founder = await founderCommand("capacity_upgrade", { choiceId: button.dataset.choice, policyVersion: Number(button.dataset.version) });
+      render();
+      haptic("medium");
+      root.querySelector("#fh-market-title")?.focus();
+      announcer.textContent = `Capacity expanded to ${founder.hub.market.terms.capacity} units. No XP is given for expansion.`;
+    });
   } else if (action === "fh-market-commit") {
     founderStep(async () => {
       founder = await founderCommand("market_commit", { policyVersion: Number(button.dataset.version) });

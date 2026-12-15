@@ -26,12 +26,12 @@ const fnOf = (s) => { const v = G1_STRATEGIES[s]; return typeof v === "string" ?
 
 function score(seed, founder, k, p) { let c = 0; for (let q = 0; q < 10; q++) c += unit(seed, founder, 10_000 + k * 10 + q, 57) < p; return c * 10; }
 
-export function recoveryLifecycle({ seed, founder, supplier, strategy, regime = "baseline", profile = "typical", days = 90 }) {
+export function recoveryLifecycle({ seed, founder, supplier, strategy, regime = "baseline", profile = "typical", days = 90, balanceEvidence = false, businessOwner = true }) {
   const p = PROFILES[profile], base = fnOf(strategy), log = [], history = [];
   const r = { comebackG: 0, comebackGrants: 0, sponsoredG: 0, sponsoredClaims: 0, attempts: 0, failures: 0, disciplineLessons: 0, distressEpisodes: 0, recoveredEpisodes: 0,
     distressedDays: 0, maxSingleEpisodeDays: 0, invalid: 0, denials: {} };
   let k = 0, retryAt = -Infinity, since = null, lastPassAt = -Infinity;
-  const recorder = (view) => { const c = base(view); log.push({ at: view.now ?? null, forecast: view.forecast, choice: c }); return c; };
+  const recorder = (view) => { const c = base(view); log.push(balanceEvidence ? { at: view.now ?? null, forecast: view.forecast, choice: c, balanceG: view.balance } : { at: view.now ?? null, forecast: view.forecast, choice: c }); return c; };
   const onDistress = ({ now, balance }) => {
     if (since === null) { since = now; r.distressEpisodes++; }
     if (now < retryAt) return 0;
@@ -42,7 +42,7 @@ export function recoveryLifecycle({ seed, founder, supplier, strategy, regime = 
     for (const kind of ["comeback", "sponsored"]) {
       const s = score(seed, founder, k++, p);
       const issuedAt = Math.max(now - 60_000, lastPassAt);
-      const d = recoveryDecision({ founderId: F, balanceG: balance, now, kind, history, integrityVerified: true, disciplineRequired,
+      const d = recoveryDecision({ founderId: F, balanceG: balance, now, kind, history, integrityVerified: true, businessOwner, disciplineRequired,
         assessment: { id: `a${k}`, founderId: F, kind, score: s, verified: true, issuedAt, completedAt: now, retryAllowed: true, disciplineVerified: lessonDone } });
       if (d.reason === "invalid_history" || d.reason === "invalid_input" || d.reason === "invalid_assessment") { r.invalid++; return 0; }
       if (["comeback_exhausted", "comeback_route_available", "not_distressed"].includes(d.reason)) continue;   // route not open: no attempt counted
@@ -64,8 +64,8 @@ export function recoveryLifecycle({ seed, founder, supplier, strategy, regime = 
 void DISCIPLINE_WINDOW_MS;
 
 const q = (xs, f) => { const s = xs.slice().sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.ceil(f * s.length) - 1))]; };
-export function runCohort(c, { founders, seed }) {
-  const rows = Array.from({ length: founders }, (_, f) => recoveryLifecycle({ seed, founder: f, ...c }));
+export function runCohort(c, { founders, seed, balanceEvidence = false }) {
+  const rows = Array.from({ length: founders }, (_, f) => recoveryLifecycle({ seed, founder: f, ...c, balanceEvidence }));
   const sum = (k) => rows.reduce((a, x) => a + x[k], 0), distressed = rows.filter((x) => x.distressEpisodes > 0);
   const denials = {}; for (const x of rows) for (const [d, n] of Object.entries(x.denials)) denials[d] = (denials[d] ?? 0) + n;
   return { ...c, founders, distressed: distressed.length, invalidTransitions: sum("invalid"),

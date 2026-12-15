@@ -33,8 +33,10 @@ export function createMemoryRecoveryStore(founderStore) {
             if (!result || result.founderId !== r.founderId || result.kind !== r.kind || !result.passed || result.score !== r.score || used(r.assessmentId) || r.xp !== 0) throw violation("v2_recovery_receipt_source");
             const history = [...rec().receipts.filter((x) => x.founderId === r.founderId).sort((a, b) => a.at - b.at), r];
             if (rec().receipts.some((x) => x.founderId === r.founderId && x.kind === r.kind && x.sequence === r.sequence)) throw violation("v2_recovery_receipts_sequence");
+            // The twin of the 008 guard (FD-03): a Comeback receipt needs a business owned by the same founder.
+            if (r.kind === "comeback" && !db().businesses.has(r.founderId)) throw violation("v2_comeback_requires_business");
             // The twin of the 007 guard: the whole history, new receipt included, must be one the policy itself could produce.
-            const check = recoveryDecision({ founderId: r.founderId, balanceG: 100, now: r.at, kind: "comeback", history, integrityVerified: true, assessment: null });
+            const check = recoveryDecision({ founderId: r.founderId, balanceG: 100, now: r.at, kind: "comeback", history, integrityVerified: true, businessOwner: true, assessment: null });
             if (check.reason === "invalid_history" || check.reason === "invalid_input") throw violation("v2_recovery_receipt_guard");
             rec().receipts.push(copy(r));
           },
@@ -43,13 +45,16 @@ export function createMemoryRecoveryStore(founderStore) {
             if (!business) return [];
             const commitments = db().commitments.get(business.businessId) ?? [];
             return (db().resolutions.get(business.businessId) ?? []).filter((r) => r.founderId === founderId && r.resolvedAt >= since)
-              .map((r) => ({ forecast: commitments.find((c) => c.number === r.number).forecast, choice: r.choiceId }));
+              .map((r) => ({ forecast: commitments.find((c) => c.number === r.number).forecast, choice: r.choiceId, ...(Number.isSafeInteger(r.balanceAtResolutionG) ? { balanceG: r.balanceAtResolutionG } : {}) }));
+          },
+          async ownsBusiness(founderId) { return db().businesses.has(founderId);
           },
           async verifyCapitalIntegrity(founderId) {
             const d = db(), credits = d.ledger.filter((l) => l.founderId === founderId).reduce((s, l) => s + l.creditDeltaG, 0);
             const business = d.businesses.get(founderId), cycles = d.cycles.get(founderId) ?? [];
             const recovery = rec().receipts.filter((r) => r.founderId === founderId).reduce((s, r) => s + r.creditG, 0);
-            return d.capital.get(founderId).balanceG === credits - (business?.setupCostG ?? 0) + cycles.reduce((s, c) => s + c.netG, 0) + recovery;
+            const upgrades = (d.upgrades.get(founderId) ?? []).reduce((s, u) => s + u.costG, 0);   // twin of the 004/007 identity: - upgrades
+            return d.capital.get(founderId).balanceG === credits - (business?.setupCostG ?? 0) + cycles.reduce((s, c) => s + c.netG, 0) - upgrades + recovery;
           }
         });
       });

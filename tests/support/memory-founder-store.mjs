@@ -64,6 +64,10 @@ export function createMemoryFounderStore({ commandBudget = { limit: 30, windowSe
             const rows = db.cycles.get(founderId) ?? [];
             return { upgrades:copy(db.upgrades.get(founderId) ?? []), history: copy(rows.slice(-10).reverse()), totalXp: rows.reduce((n,r)=>n+r.xp,0), everProfitable: rows.some(r=>r.netG>0) };
           },
+          async getOperatingTotals(founderId) {
+            const rows = db.cycles.get(founderId) ?? [];
+            return { settledCycles: rows.length, cumulativeNetG: rows.reduce((n, r) => n + r.netG, 0) };
+          },
           async recordUpgrade(founderId,businessId,receipt) {
             const rows = db.upgrades.get(founderId) ?? [];
             if (db.businesses.get(founderId)?.businessId !== businessId || rows.some(r=>r.upgradeId===receipt.upgradeId))
@@ -99,14 +103,16 @@ export function createMemoryFounderStore({ commandBudget = { limit: 30, windowSe
             if (list.some((c) => !resolved.some((r) => r.number === c.number))) throw violation("v2_market_commitment_open");
             db.commitments.set(businessId, [...list, copy({ founderId, businessId, number, version, market, forecast, committedAt })]);
           },
-          async insertOpportunityResolution({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId, resolvedAt, nextAt }) {
+          async insertOpportunityResolution({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId, resolvedAt, nextAt, balanceAtResolutionG = null }) {
             const list = db.commitments.get(businessId) ?? [], resolved = db.resolutions.get(businessId) ?? [];
             const commitment = list.find((c) => c.number === number && c.founderId === founderId && c.version === version);
             if (!commitment || resolved.some((r) => r.number === number)) throw violation("v2_opportunity_resolutions_pkey");
             const cycle = operatingTransactionId ? (db.cycles.get(founderId) ?? []).find((c) => c.transactionId === operatingTransactionId) : null;
             if ((kind === "operated") !== Boolean(cycle) || (kind === "paused") !== (choiceId === "pause") || !(nextAt > resolvedAt)
                 || (cycle && (cycle.settledAt !== resolvedAt || cycle.nextAt !== nextAt || cycle.choiceId !== choiceId))) throw violation("v2_opportunity_resolution_match");
-            db.resolutions.set(businessId, [...resolved, copy({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId: operatingTransactionId ?? null, resolvedAt, nextAt })]);
+            // Migration 008 guard: the balance at resolution is the authoritative balance the decision was made with.
+            if (balanceAtResolutionG !== null && balanceAtResolutionG !== (cycle ? cycle.balanceBeforeG : db.capital.get(founderId).balanceG)) throw violation("v2_resolution_balance_match");
+            db.resolutions.set(businessId, [...resolved, copy({ founderId, businessId, number, version, kind, choiceId, operatingTransactionId: operatingTransactionId ?? null, resolvedAt, nextAt, balanceAtResolutionG })]);
           },
           async listOpportunityHistory(founderId, businessId, limit) {
             const commitments = db.commitments.get(businessId) ?? [], cycles = db.cycles.get(founderId) ?? [];

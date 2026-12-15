@@ -58,7 +58,7 @@ test("the hosted API entry, the deployment guard and the command list gained not
     assert.equal(guard.git.deploymentEnabled[branch], false, branch);
   }
   assert.ok(!COMMANDS.some((c) => /xp|award|level|grant|claim|recovery/i.test(c)), "no public award command exists");
-  assert.deepEqual(COMMANDS, ["snapshot", "origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve"]);
+  assert.deepEqual(COMMANDS, ["snapshot", "origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve", "capacity_upgrade"]); // EA-03 FD-07: the approved D5 expansion, zero XP
 });
 
 // ------------------------------------------------------------------------------------------------ level boundaries

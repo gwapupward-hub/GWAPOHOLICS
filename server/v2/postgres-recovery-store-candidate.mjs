@@ -6,7 +6,7 @@ const MS = (col, alias) => `(floor(extract(epoch from ${col}) * 1000))::bigint A
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 export class RecoveryStoreError extends Error { constructor(code) { super(code); this.code = code; this.status = 409; } }
 
-export function createPostgresRecoveryStore(pool, { commandBudget = { limit: 30, windowSeconds: 60 } } = {}) {
+export function createPostgresRecoveryStore(pool, { commandBudget = { limit: 30, windowSeconds: 60 }, resolutionBalanceSchema = false } = {}) {
   if (!pool || typeof pool.connect !== "function") throw new Error("Database pool required");
   return {
     async transaction(telegramUserId, fn) {
@@ -79,10 +79,13 @@ export function createPostgresRecoveryStore(pool, { commandBudget = { limit: 30,
               [r.receiptId, r.founderId, r.kind, r.sequence, r.assessmentId, r.policyVersion, r.score, r.balanceBeforeG, r.creditG, r.economicDenial, r.at]);
           },
           async listRecentDecisions(founderId, since) {
-            const r = await q(`SELECT c.forecast, r.choice_id FROM v2_opportunity_resolutions r
+            const r = await q(`SELECT c.forecast, r.choice_id${resolutionBalanceSchema ? ", r.balance_at_resolution_g" : ""} FROM v2_opportunity_resolutions r
                 JOIN v2_market_commitments c ON c.business_id = r.business_id AND c.opportunity_number = r.opportunity_number
               WHERE r.founder_id = $1 AND r.resolved_at >= ${TS(2)} ORDER BY r.opportunity_number`, [founderId, since]);
-            return r.rows.map((x) => ({ forecast: x.forecast, choice: x.choice_id }));
+            return r.rows.map((x) => (x.balance_at_resolution_g == null ? { forecast: x.forecast, choice: x.choice_id } : { forecast: x.forecast, choice: x.choice_id, balanceG: num(x.balance_at_resolution_g) }));
+          },
+          async ownsBusiness(founderId) {
+            return (await q("SELECT EXISTS (SELECT 1 FROM v2_businesses WHERE owner_founder_id = $1) AS owner", [founderId])).rows[0].owner === true;
           },
           async verifyCapitalIntegrity(founderId) {
             const r = await q(`SELECT NOT EXISTS (SELECT 1 FROM v2_origin_reconciliation_issues WHERE founder_id = $1)

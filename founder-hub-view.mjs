@@ -291,15 +291,45 @@ function marketPanel(market) {
       <p>Each plan is paid for before any sale. You can serve at most ${fmt(terms.capacity)} units. Unsold stock is written down with no carryover.</p>
       ${opportunity.strategies.map((o) => `<button type="button" class="cta secondary" data-action="fh-market-resolve" data-choice="${esc(o.id)}"
         data-opportunity="${opportunity.number}" data-version="${market.policyVersion}" ${o.affordable ? "" : "disabled"}>${esc(PLAN_LABEL[o.id] ?? o.id)} plan ·
-        stock ${fmt(o.stock)}, pay ${fmt(o.costG)} G, sell at ${fmt(o.unitPriceG)} G each</button>`).join("")}
+        stock ${fmt(o.stock)}, pay ${fmt(o.costG)} G, sell at ${fmt(o.unitPriceG)} G each${Number.isSafeInteger(o.worstCaseNetG) ? ` · worst case ${o.worstCaseNetG < 0 ? "−" : ""}${fmt(Math.abs(o.worstCaseNetG))} G` : ""}</button>`).join("")}
       <button type="button" class="cta secondary" data-action="fh-market-resolve" data-choice="pause" data-opportunity="${opportunity.number}"
         data-version="${market.policyVersion}">Pause this opportunity · free</button>
       <p class="fh-note">${esc(terms.pause)}</p>` : gate?.open
       ? `<p>No opportunity is open. Ask for the next forecast when you are ready.</p>
          <button type="button" class="cta primary" data-action="fh-market-commit" data-version="${market.policyVersion}">See the next market forecast</button>`
       : `<p>${esc(GATE_COPY[gate?.reason] ?? GATE_COPY.review_required)}${opens && gate?.reason !== "review_required" ? ` Next opening: ${esc(opens)}.` : ""}</p>`}
+    ${expansionPanel(market.expansion)}
     <h3 tabindex="-1" id="market-receipt">Operating receipts</h3>
     ${history.length ? `<ol>${history.map(marketReceipt).join("")}</ol>` : "<p>No opportunity has been settled yet. Profit is not guaranteed; a loss is possible.</p>"}</section>`;
+}
+
+const EXPANSION_REASON = Object.freeze({
+  already_expanded: "Capacity is already expanded.", level_required: "Reach Level 6.", settled_cycles_required: "Settle at least five operating cycles.",
+  cumulative_profit_required: "Earn at least 100 G cumulative net operating profit.", financial_distress: "Restore a healthy balance of 250 G or more.",
+  unsettled_operation: "Resolve the open opportunity first.", insufficient_capital: "Keep at least 250 G after paying 300 G."
+});
+/** EA-03 FD-07: D5 expansion. Every missing condition is listed; past recovery help is never one of them. */
+export function expansionPanel(ex) {
+  if (!ex) return "";
+  if (ex.reviewRequired) return `<section class="fh-note" id="fh-expansion"><h3>Capacity expansion</h3><p>Expansion needs a history review. Nothing was charged.</p></section>`;
+  const p = ex.progress;
+  return `<section class="fh-note" id="fh-expansion" aria-labelledby="fh-expansion-title"><h3 tabindex="-1" id="fh-expansion-title">Capacity expansion</h3>
+    <p>Capacity now: ${fmt(ex.capacity)} units. One upgrade: pay ${fmt(ex.costG)} G for +${fmt(ex.extraCapacity)} units. It earns no XP and does not guarantee returns.</p>
+    <p>Progress: Level ${p.level === null ? "unknown" : fmt(p.level)} of ${fmt(ex.requirements.minimumLevel)} · cycles ${fmt(p.settledCycles)} of ${fmt(ex.requirements.minimumSettledCycles)} · net profit ${p.cumulativeNetG < 0 ? "−" : ""}${fmt(Math.abs(p.cumulativeNetG))} of ${fmt(ex.requirements.minimumCumulativeNetG)} G.</p>
+    ${ex.eligible ? `<button type="button" class="cta primary" data-action="fh-capacity-upgrade" data-choice="${esc(ex.upgradeId)}" data-version="${ex.policyVersion}">Expand capacity · pay ${fmt(ex.costG)} G</button>`
+      : `<ul>${ex.reasons.map((r) => `<li data-reason="${esc(r)}">${esc(EXPANSION_REASON[r] ?? "Not available yet.")}</li>`).join("")}</ul>`}</section>`;
+}
+const PLAN_NAME = Object.freeze({ conservative: "Conservative", balanced: "Balanced", aggressive: "Aggressive" });
+/** EA-03 FD-02: verified weak-market downside for each supplier and plan, from the engine. The founder still chooses freely. */
+export function supplierRiskPanel(risk) {
+  if (!risk) return "";
+  const signed = (n) => `${n < 0 ? "−" : ""}${fmt(Math.abs(n))} G`;
+  return `<section class="fh-note" id="fh-supplier-risk" aria-labelledby="fh-supplier-risk-title"><h3 id="fh-supplier-risk-title">Supplier risk in a weak market</h3>
+    <p>${esc(risk.copy.recommendation)}</p><p>${esc(risk.copy.flexibleRisk)}</p><p>${esc(risk.copy.workingCapital)}</p>
+    ${risk.downside.map((d) => `<table class="fh-risk" data-supplier="${esc(d.supplier)}"><caption>${d.supplier === "scheduled" ? "Scheduled (recommended)" : "Flexible"}</caption>
+      <thead><tr><th scope="col">Plan</th><th scope="col">Weak-market result</th><th scope="col">Worst cases in a row from 250 G</th></tr></thead>
+      <tbody>${d.plans.map((x) => `<tr><th scope="row">${esc(PLAN_NAME[x.choiceId] ?? x.choiceId)}</th><td>${fmt(x.weakUnitsSold)} sold · ${signed(x.weakNetG)}</td><td>${fmt(x.worstCaseRunFromReserve)}</td></tr>`).join("")}</tbody></table>`).join("")}
+    <p class="fh-note">${esc(risk.copy.notAdvice)}</p></section>`;
 }
 
 const RECOVERY_REASON = Object.freeze({
@@ -406,6 +436,7 @@ export function founderHubPage(state, { name = "Founder" } = {}) {
     ${offer ? `<details class="fh-receipts" id="fh-offer"><summary>Review ${esc(offer.name)} opening terms</summary>
       <p>Pay ${fmt(offer.setupCostG)} G once. Keep at least ${fmt(offer.minimumOperatingReserveG)} G in operating reserve.</p>
       ${openingTerms(offer)}
+      ${supplierRiskPanel(hub.market?.supplierRisk)}
       <fieldset><legend>${esc(offer.supplierDecision.prompt)}</legend>
         ${offer.supplierDecision.options.map(option => `<label class="quiz-option"><input type="radio" name="supplier-choice" value="${esc(option.id)}" required />
           <span><strong>${esc(option.label)}</strong> · ${esc(option.detail)}</span></label>`).join("")}</fieldset>

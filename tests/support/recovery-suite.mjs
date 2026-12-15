@@ -194,11 +194,20 @@ export function defineRecoverySuite(label, factory) {
     await assert.rejects(() => rec(env, o.uid, "recovery_assessment_start", { kind: "comeback" }, o.now), code("integrity_review_required"));
   });
 
-  t("a 0 G graduate without a business is topped up to 250 G but still cannot open: 750 G entry stays separate", async (env) => {
-    const o = await owner(env, { balance: 0, open: false });
-    const p = await assess(env, o.uid, "comeback", o.now);
-    assert.equal((await rec(env, o.uid, "recovery_claim", { kind: "comeback", attemptId: p.assessmentId }, o.now + 2 * MIN)).balanceAfterG, 250);
-    await assert.rejects(() => play(env, o.uid, "business_open", OPEN, o.now + 3 * MIN), (e) => e.code === "insufficient_capital");
-    await assert.rejects(() => rec(env, o.uid, "recovery_assessment_start", { kind: "sponsored" }, o.now + 4 * MIN), code("not_distressed"));
+  t("EA-03 FD-03 / CE-13: a 0 G graduate without a business gets no Comeback; best-score Origin replay is the route and still pays", async (env) => {
+    const uid = String(++uidCounter);
+    const h = harness({ store: env.founderStore, config: phaseCConfig, telegramUserId: uid, seed: SEED, startAt: 1_800_000_000_000 });
+    await h.playRun(pickerForScore(0)); await h.send("enter_hub");
+    const now = h.now + 1000;
+    const st = await rec(env, uid, "recovery_status", {}, now);
+    assert.equal(st.balanceG, 0); assert.equal(st.businessOwner, false); assert.equal(st.originReplayRoute, true);
+    assert.equal(st.comebackPreview, "comeback_business_required"); assert.equal(st.sponsoredPreview, "origin_replay_available");
+    await assert.rejects(() => rec(env, uid, "recovery_assessment_start", { kind: "comeback" }, now + MIN), code("comeback_business_required"));
+    await assert.rejects(() => rec(env, uid, "recovery_assessment_start", { kind: "sponsored" }, now + 2 * MIN), code("origin_replay_available"));
+    // The legitimate route is untouched: an improved replay is credited (best-score delta only), with no recovery receipt.
+    h.advance(3 * MIN); const after = await h.playRun(pickerForScore(800));
+    assert.equal(after.capital.balanceG, 800);
+    const again = await rec(env, uid, "recovery_status", {}, h.now + 1000);
+    assert.equal(again.distressed, false); assert.equal(again.comeback.grantsUsed, 0);
   });
 }

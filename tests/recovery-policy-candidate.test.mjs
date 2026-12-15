@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { recoveryDecision, sponsoredPayout } from "../server/v2/recovery-policy-candidate.mjs";
 import { pairedRegression } from "../scripts/gwap-econometrics-paired-risk.mjs";
 const DAY=86400000,T=10*DAY;
-const input=(kind,balanceG,now,history=[],extra={})=>({founderId:"f",kind,balanceG,now,history,integrityVerified:true,assessment:{id:"a"+now,founderId:"f",kind,score:100,verified:true,issuedAt:now,completedAt:now,retryAllowed:true},...extra});
+const input=(kind,balanceG,now,history=[],extra={})=>({founderId:"f",kind,balanceG,now,history,integrityVerified:true,businessOwner:true,assessment:{id:"a"+now,founderId:"f",kind,score:100,verified:true,issuedAt:now,completedAt:now,retryAllowed:true},...extra});
 test("score curve exhaustive monotonic and bounded",()=>{
  for(const c of [0,5,10,20]){let prev=0;for(let s=0;s<=100;s++){const p=sponsoredPayout(s,c);assert.ok(p>=prev&&p<=c);if(s<80)assert.equal(p,0);prev=p;}assert.equal(prev,c);}
  assert.deepEqual([20,10,5].map(c=>sponsoredPayout(80,c)),[10,5,2]);

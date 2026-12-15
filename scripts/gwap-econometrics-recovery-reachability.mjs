@@ -19,7 +19,7 @@ const DAY = 86_400_000, T0 = 1_900_000_000_000, F = "founder-1";
 export const ROUTE_HORIZON_DAYS = 365;
 const receipt = (kind, at, balanceBeforeG, creditG, score, i) => ({ founderId: F, kind, assessmentId: `h-${kind}-${i}-${at}`, score, at, balanceBeforeG, creditG, xp: 0, policyVersion: 1, economicDenial: null });
 const assessment = (kind, now, score) => ({ id: `a-${kind}-${now}`, founderId: F, kind, score, verified: true, issuedAt: now, completedAt: now, retryAllowed: true, disciplineVerified: true });
-const decide = (kind, balanceG, now, history, score, extra = {}) => recoveryDecision({ founderId: F, balanceG, now, kind, history, assessment: assessment(kind, now, score), integrityVerified: true, ...extra });
+const decide = (kind, balanceG, now, history, score, extra = {}) => recoveryDecision({ founderId: F, balanceG, now, kind, history, assessment: assessment(kind, now, score), integrityVerified: true, businessOwner: true, ...extra });
 /** Two exhausted Comeback grants, long before the analysis window. */
 const EXHAUSTED = [receipt("comeback", T0 - 60 * DAY, 0, 250, 100, 1), receipt("comeback", T0 - 50 * DAY, 0, 250, 100, 2)];
 
@@ -69,7 +69,7 @@ function route(balance, history, { retryBlockedUntil = -Infinity, disciplineRequ
     if (now < retryBlockedUntil) continue;                      // temporary: a failed attempt blocks a new one for 24 h
     lessonDone = true;                                           // one discipline lesson, never a denial
     for (const kind of ["comeback", "sponsored"]) {
-      const r = recoveryDecision({ founderId: F, balanceG: b, now, kind, history: h, integrityVerified: true, disciplineRequired, assessment: { ...assessment(kind, now, 80), disciplineVerified: lessonDone } });
+      const r = recoveryDecision({ founderId: F, balanceG: b, now, kind, history: h, integrityVerified: true, businessOwner: true, disciplineRequired, assessment: { ...assessment(kind, now, 80), disciplineVerified: lessonDone } });
       if (r.allowed) { h.push(r.receipt); b = r.balanceAfterG; break; }
       if (r.reason === "invalid_history" || r.reason === "invalid_input") throw new Error("enumerated an infeasible history");
     }
@@ -125,7 +125,7 @@ export function lockoutVerification() {
   }
   // integrity: an unverified capital chain refuses every route (operator intervention, never an economic denial)
   for (let b = 0; b < 100; b++) for (const kind of ["comeback", "sponsored"]) {
-    const r = recoveryDecision({ founderId: F, balanceG: b, now: T0, kind, history: [], integrityVerified: false, assessment: assessment(kind, T0, 100) });
+    const r = recoveryDecision({ founderId: F, balanceG: b, now: T0, kind, history: [], integrityVerified: false, businessOwner: true, assessment: assessment(kind, T0, 100) });
     if (r.reason === "integrity_review_required") out.integrityStatesRefused++;
   }
   return out;

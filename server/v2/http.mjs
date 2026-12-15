@@ -16,11 +16,12 @@ import { RecoveryStoreError } from "./postgres-recovery-store-candidate.mjs";
 import { betaAdmits } from "../beta-access.mjs";
 
 const RECOVERY = ["recovery_assessment_start", "recovery_assessment_submit", "recovery_claim"];
-const MUTATING = ["origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve", ...RECOVERY];
+const MUTATING = ["origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve", "capacity_upgrade", ...RECOVERY];
 const KEYS = Object.freeze({
   market_commit: ["command", "requestId", "policyVersion"],
   market_resolve: ["command", "requestId", "choiceId", "opportunityNumber", "policyVersion"],
   reinvest: ["command", "requestId", "choiceId", "policyVersion"],
+  capacity_upgrade: ["command", "requestId", "choiceId", "policyVersion"],
   operate: ["command", "requestId", "choiceId", "cycleNumber", "policyVersion"],
   business_open: ["command", "requestId", "businessTypeId", "templateVersion", "choiceId"],
   // EA-02B. A client names the kind, the attempt and its letter answers; it can never send a score, balance or history.

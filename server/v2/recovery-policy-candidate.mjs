@@ -1,14 +1,17 @@
 // INACTIVE pure policy candidate. No API, store, database or award authority.
-// Trusted adapter must verify history, assessment, clocks, economic eligibility and retry evidence.
+// Trusted adapter must verify history, assessment, clocks, economic eligibility, business ownership and retry evidence.
+// EA-03 (FD-03): Comeback requires VERIFIED business ownership ("existing founder" = business owner). Before a business
+// exists the balance can only fall below 100 G through an Origin run score, and unlimited best-score-only Origin replay is
+// the route back (CE-13: a deliberate 0 G run must not buy a 250 G grant that a replay then adds to).
 const DAY=86400000,WEEK=7*DAY;
 export function sponsoredPayout(score,ceiling){if(!Number.isInteger(score)||score<0||score>100||![0,5,10,20].includes(ceiling))throw new RangeError("invalid score or ceiling");return score<80?0:Math.floor(ceiling*(score-60)/40);}
 export function recoveryDecision(input){
- const {founderId,balanceG,now,kind,history,assessment,disciplineRequired=false,integrityVerified,economicDenial=null}=input??{};
+ const {founderId,balanceG,now,kind,history,assessment,disciplineRequired=false,integrityVerified,economicDenial=null,businessOwner}=input??{};
  const deny=reason=>Object.freeze({allowed:false,reason,creditG:0,xp:0});
  const int=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
  const id=x=>typeof x==="string"&&/^[A-Za-z0-9_-]{1,96}$/.test(x);
  const time=x=>int(x,0,8640000000000000);
- if(!id(founderId)||!int(balanceG,0,Number.MAX_SAFE_INTEGER)||!time(now)||!["comeback","sponsored"].includes(kind)||!Array.isArray(history)||typeof disciplineRequired!=="boolean"||![null,"economic_ineligibility"].includes(economicDenial))return deny("invalid_input");
+ if(!id(founderId)||!int(balanceG,0,Number.MAX_SAFE_INTEGER)||!time(now)||!["comeback","sponsored"].includes(kind)||!Array.isArray(history)||typeof disciplineRequired!=="boolean"||typeof businessOwner!=="boolean"||![null,"economic_ineligibility"].includes(economicDenial))return deny("invalid_input");
  if(integrityVerified!==true)return deny("integrity_review_required");
  let grants=0,total=0,lastGrant=null,lastSponsor=null,previous=-1;const seen=new Set(),sponsors=[];
  for(const r of history){
@@ -28,10 +31,11 @@ export function recoveryDecision(input){
  const exhausted=grants>=2||total>=500;
  if(kind==="comeback"){
   if(exhausted)return deny("comeback_exhausted");
+  if(!businessOwner)return deny("comeback_business_required");
   if(economicDenial)return deny("comeback_economically_ineligible");
   if(lastGrant!==null&&now-lastGrant<WEEK)return deny("comeback_cooldown");
  }else{
-  if(!exhausted&&!economicDenial)return deny("comeback_route_available");
+  if(!exhausted&&!economicDenial)return deny(businessOwner?"comeback_route_available":"origin_replay_available");
   if(lastSponsor!==null&&now-lastSponsor<DAY)return deny("sponsored_cooldown");
  }
  if(!assessment||assessment.founderId!==founderId||assessment.kind!==kind||assessment.verified!==true||!id(assessment.id)||seen.has(assessment.id)||!int(assessment.score,0,100)||!time(assessment.completedAt)||assessment.completedAt>now||!time(assessment.issuedAt)||assessment.issuedAt>assessment.completedAt||assessment.issuedAt<previous)return deny("invalid_assessment");
