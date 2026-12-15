@@ -112,3 +112,39 @@ test("FD-08: cancellation and expiry release once and cannot follow settlement",
   const noRefund = { ...HYPOTHETICAL, cancelRefund: false };
   assert.equal(releaseDelegated({ semantics: noRefund, reservation: r, now: T0 + H, reason: "cancelled" }).refundG, 0);
 });
+
+test("FD-03 / CE-13 evidence: no founder without a business reaches Comeback in any checked state; owners still do", async () => {
+  const { ce13Remediation } = await import("../scripts/gwap-econometrics-ea03.mjs");
+  const r = ce13Remediation();
+  assert.equal(r.statesChecked, 3000);
+  assert.equal(r.comebackAllowedWithoutBusiness, 0);
+  assert.equal(r.sponsoredAllowedBeforeExhaustionWithoutBusiness, 0);
+  assert.equal(r.ownerComebackAllowedOf100, 100);
+  assert.equal(r.decisionTally["none:comeback:comeback_business_required"], 500);
+  assert.equal(r.decisionTally["none:sponsored:origin_replay_available"], 500);
+});
+
+test("FD-13: recession guidance is education-only and needs 3 weak markets among the last 4 operated cycles", async () => {
+  const { recessionGuidance } = await import("../server/v2/supplier-risk.mjs");
+  const op = (market) => ({ kind: "operated", market }), pause = { kind: "paused", market: "weak" };
+  assert.equal(recessionGuidance([op("weak"), op("weak"), op("normal"), op("strong")]), null);
+  assert.equal(recessionGuidance([op("weak"), pause, op("weak"), op("normal")]), null, "pauses are not operated cycles");
+  const g = recessionGuidance([op("weak"), op("normal"), op("weak"), op("weak"), op("strong")]);
+  assert.equal(g.educationOnly, true);
+  assert.doesNotMatch(g.text, /\b\d+\s*G\b/, "no amounts, no reward, no penalty");
+  assert.match(g.text, /next market is not predicted/);
+  assert.equal(recessionGuidance([op("normal"), op("normal"), op("weak"), op("weak"), op("weak")]), null, "only the newest four operated cycles count");
+  assert.equal(recessionGuidance(undefined), null);
+});
+
+test("FD-03 UI: a founder without a business below 100 G is pointed to Origin replay, not offered a Comeback lesson", async () => {
+  const { recoveryPanel } = await import("../founder-hub-view.mjs");
+  const rc = { distressed: true, balanceG: 40, originReplayRoute: true, businessOwner: false, comebackPreview: "comeback_business_required", sponsoredPreview: "origin_replay_available",
+    comeback: { grantsUsed: 0, grantedG: 0 }, sponsored: { claimsInLast7Days: 0, grantedInLast7DaysG: 0 }, openAssessments: [], readyAssessments: [], retryAt: {}, disciplineLessonRequired: false };
+  const html = recoveryPanel(rc);
+  assert.match(html, /data-route="origin-replay"/);
+  assert.match(html, /For business owners\. Before your first business, replay the Origin instead\./);
+  assert.match(html, /Before your first business, replay the Origin: every new personal best adds G\./);
+  assert.doesNotMatch(html, /data-action="fh-recovery-start"/, "no lesson can be started on a route that is closed");
+  assert.doesNotMatch(recoveryPanel({ ...rc, originReplayRoute: false, businessOwner: true, comebackPreview: "eligible" }), /data-route="origin-replay"/);
+});

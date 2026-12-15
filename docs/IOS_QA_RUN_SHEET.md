@@ -5,6 +5,24 @@
 **Environment:** authenticated Vercel Preview linked to the private test bot (**never** `?demo=1`)  
 **Android:** Deferred by founder decision; do not mark as verified.
 
+## EA-03 v2.1 candidate — physical iPhone checks (NOT YET RUN)
+
+**Candidate commit:** `EA03_CANDIDATE_SHA` (exact-commit CI: `docs/empire-ascension/ea-03/EA03_ACCEPTANCE_MATRIX.md`). **Status: NOT EXECUTED.** Automated Chromium/WebKit results are not device evidence.
+
+Prerequisites (founder actions; none done): (1) authorize an isolated test deployment of exactly this commit; (2) set `GWAP_BETA_MODE=restricted` with 1–15 founder-approved IDs (18+, founder-only, no external invitations); (3) point the existing @TestGwap_bot at that deployment. The v2 candidate features below run only under their test flags, so the deployment owner must decide which flags that isolated deployment may set.
+
+| # | Check on device | Expected | Result |
+|---|---|---|---|
+| E1 | Before opening a business, open the offer and read "Supplier risk in a weak market" | Scheduled marked recommended; both suppliers' weak-market losses shown; nothing pre-selected; no sideways scrolling | |
+| E2 | Plan buttons show "worst case −X G" | values match the risk table for your supplier | |
+| E3 | Capacity expansion panel (healthy owner, Level 6, 5 cycles, ≥ 100 G net) | tap once → cash −300 G, capacity 14, no XP; a second tap is not offered | |
+| E4 | Same panel when below 250 G | lists every missing condition; nothing is charged | |
+| E5 | A founder without a business, below 100 G | no Comeback lesson offered; Origin replay offered instead | |
+| E6 | Kill Telegram mid-expansion and reopen | exactly one 300 G debit | |
+| E7 | Steps 8 (Continue My Story) and 19 (offline operations) | not available (awaiting founder specification) — record as N/A, not FAIL | |
+
+Evidence fields: tester alias, device and iOS version, Telegram version, deployment ID, commit SHA (must equal the candidate), UTC time. Never record Telegram IDs, `initData` or screenshots containing them.
+
 ## Read-only deployment baseline (2026-11-15)
 
 Vercel project: `gwap-telegram-business-sim`. Latest inspected READY Preview deployment: `dpl_3xuNUweQitt1mnFzGM3xymxnw9zh`, commit `8ce4ef2baded429fee0de6de40076767c3fc8bfe`, branch `feat/v1-private-beta-release-candidate`, target Preview (`null`). The default branch currently has later changes. **Never assume the Preview contains all changes merged into main.** Re-verify deployed commit and bot-linked URL before executing any acceptance check. No production promotion under this worksheet.

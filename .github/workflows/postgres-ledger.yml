@@ -32,8 +32,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-      - name: Install database driver
-        run: npm install --no-audit --no-fund
+      - name: Install database driver (exact versions from package-lock.json; EA-03 FD-12)
+        run: npm ci --no-audit --no-fund
       - name: Exercise real Postgres transactions with disposable test data
         run: node --test tests/integration/postgres-ledger.test.mjs
       # v2.1-A Founder Entry: separate process (shares the disposable database), needs CREATE DATABASE

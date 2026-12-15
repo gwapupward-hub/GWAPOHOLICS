@@ -338,6 +338,8 @@ const RECOVERY_REASON = Object.freeze({
   comeback_exhausted: "Both lifetime grants are used.",
   comeback_cooldown: "Opens again seven days after your last grant.",
   comeback_route_available: "Opens after both Comeback grants are used.",
+  comeback_business_required: "For business owners. Before your first business, replay the Origin instead.",
+  origin_replay_available: "Before your first business, replay the Origin: every new personal best adds G.",
   sponsored_cooldown: "One claim every 24 hours.",
   sponsored_weekly_limit: "This week's 35 G limit is reached.",
   integrity_review_required: "Your capital record needs an operator review first. Your saved progress is safe."
@@ -371,6 +373,7 @@ export function recoveryPanel(rc) {
     ${rc.openAssessments.map(recoveryLesson).join("")}
     ${rc.readyAssessments.map((a) => `<p>${esc(KIND_LABEL[a.kind])} lesson passed at ${fmt(a.score)}%. Claim by ${when(a.usableUntil)}.</p>
       <button type="button" class="cta primary" data-action="fh-recovery-claim" data-kind="${esc(a.kind)}" data-attempt="${esc(a.assessmentId)}">Claim ${esc(KIND_LABEL[a.kind])}</button>`).join("")}
+    ${rc.originReplayRoute ? `<p class="fh-capital" role="note" data-route="origin-replay">You have not opened a business yet, so your way back is the Origin. Replay it as often as you like: only a new personal best adds G, and replays cost nothing.</p>` : ""}
     <ul class="fh-reqs" aria-label="Recovery routes">${route("comeback", rc.comebackPreview, "Start the Comeback lesson")}${route("sponsored", rc.sponsoredPreview, "Start the Sponsored lesson")}</ul>
     <p class="fh-note">Replaying the Origin is always free and is the other way to raise capital: only a new personal best adds G.</p></section>`;
 }
