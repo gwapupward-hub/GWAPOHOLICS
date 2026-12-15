@@ -13,6 +13,7 @@ import { send, authorizedMutation, jsonBody, exactKeys } from "../http.mjs";
 import { executeFounderCommand, FounderError } from "./founder-service.mjs";
 import { executeRecoveryCommand, RecoveryError } from "./recovery-service-candidate.mjs";
 import { RecoveryStoreError } from "./postgres-recovery-store-candidate.mjs";
+import { betaAdmits } from "../beta-access.mjs";
 
 const RECOVERY = ["recovery_assessment_start", "recovery_assessment_submit", "recovery_claim"];
 const MUTATING = ["origin_start_run", "origin_start_quest", "origin_choose", "enter_hub", "business_open", "operate", "reinvest", "market_commit", "market_resolve", ...RECOVERY];
@@ -65,7 +66,7 @@ function fail(res, error) {
   send(res, 503, { error: "founder_service_unavailable" });
 }
 
-export async function handleFounder(req, res, { config, sessionSecret, previousSessionSecret, store, recoveryStore, env, now = Date.now(), newSeed, levelProvider, marketRolls } = {}) {
+export async function handleFounder(req, res, { config, sessionSecret, previousSessionSecret, store, recoveryStore, env, betaAllowedUserIds = null, now = Date.now(), newSeed, levelProvider, marketRolls } = {}) {
   // Disabled feature: indistinguishable from a missing route, no cookie parsing, no database access.
   if (!config?.founderHubEnabled) { send(res, 404, { error: "not_found" }); return; }
   if (!["GET", "POST"].includes(req.method)) { send(res, 405, { error: "method_not_allowed" }); return; }
@@ -76,6 +77,7 @@ export async function handleFounder(req, res, { config, sessionSecret, previousS
     session = parseSessionCookie(req.headers?.cookie, { secret: sessionSecret, previousSecret: previousSessionSecret, now });
   } catch { send(res, 503, { error: "founder_service_unavailable" }); return; }
   if (!session) { send(res, 401, { error: "sign_in_required" }); return; }
+  if (!betaAdmits(betaAllowedUserIds, session.userId)) { send(res, 403, { error: "beta_invite_required" }); return; }
 
   let input = { command: "snapshot" };
   if (req.method === "POST") {

@@ -2,7 +2,7 @@ name: PostgreSQL ledger integration
 on:
   pull_request:
   push:
-    branches: [feat/v1-private-beta-release-candidate]
+    branches: [feat/v1-private-beta-release-candidate, claude/gwapoholics-v2-sprint-1-0kr1uk]
 permissions:
   contents: read
 jobs:

@@ -1,7 +1,7 @@
 name: Mobile browser smoke
 on:
   push:
-    branches: [feat/season1-brand-backlash-cinematic]
+    branches: [feat/season1-brand-backlash-cinematic, claude/gwapoholics-v2-sprint-1-0kr1uk]
   pull_request:
 permissions:
   contents: read
